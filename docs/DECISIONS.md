@@ -33,3 +33,11 @@ At start-up, widgets are not opened until the rules have been checked once. Othe
 ## 8. The app is only published after it was installed and opened (2026-12-27)
 
 The release workflow installs, opens and removes each installer on its own kind of machine. If one fails, nothing is published.
+
+## 9. The name is Deskmood (2026-12-27)
+
+The owner chose it. It is used for the repository, the subdomain, the app id, the data folder and the installers. An earlier working name was never released.
+
+## 10. Interface tests and installer tests use separate machines (2026-12-27)
+
+On GitHub's Intel Macs, macOS stopped reporting and changing the wallpaper for every program after the end-to-end tests had run, so the installer test that followed could not pass. Apple silicon was not affected. Each kind of test now gets a fresh machine, and a release needs both to pass.
