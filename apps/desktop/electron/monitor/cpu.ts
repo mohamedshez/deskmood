@@ -2,28 +2,51 @@ import os from 'node:os';
 
 type Times = { busy: number; total: number };
 
-const read = (): Times =>
-  os.cpus().reduce<Times>(
-    (sum, { times }) => {
-      const total = times.user + times.nice + times.sys + times.idle + times.irq;
-      return { busy: sum.busy + total - times.idle, total: sum.total + total };
-    },
-    { busy: 0, total: 0 },
-  );
+const readThreads = (): Times[] =>
+  os.cpus().map(({ times }) => {
+    const total = times.user + times.nice + times.sys + times.idle + times.irq;
+    return { busy: total - times.idle, total };
+  });
+
+const add = (times: readonly Times[]): Times =>
+  times.reduce((sum, one) => ({ busy: sum.busy + one.busy, total: sum.total + one.total }), { busy: 0, total: 0 });
+
+/** The share of the time between two readings that was busy, or null when no time passed. */
+function share(before: Times | undefined, now: Times): number | null {
+  if (!before || now.total <= before.total) return null;
+  return Math.min(100, Math.max(0, ((now.busy - before.busy) / (now.total - before.total)) * 100));
+}
 
 /** Average processor use since the previous call. Costs nothing, so it can run all the time. */
 export class CpuMeter {
   private last: Times | null = null;
 
-  constructor(private readonly times: () => Times = read) {}
+  constructor(private readonly times: () => Times = () => add(readThreads())) {}
 
   percent(): number | null {
     const now = this.times();
     const before = this.last;
     this.last = now;
-    if (!before || now.total <= before.total) return null;
-    const share = ((now.busy - before.busy) / (now.total - before.total)) * 100;
-    return Math.min(100, Math.max(0, share));
+    return share(before ?? undefined, now);
+  }
+}
+
+/** The same for the whole processor and for each thread, in the order the system lists them. */
+export class ThreadMeter {
+  private last: Times[] = [];
+
+  constructor(private readonly times: () => Times[] = readThreads) {}
+
+  read(): { percent: number | null; threadPercents: number[] } {
+    const now = this.times();
+    // Threads can come and go on a virtual machine. Then the two lists are not about the same threads.
+    const before = this.last.length === now.length ? this.last : [];
+    this.last = now;
+    const each = now.map((times, index) => share(before[index], times));
+    return {
+      percent: before.length > 0 ? share(add(before), add(now)) : null,
+      threadPercents: each.every((percent) => percent !== null) ? each : [],
+    };
   }
 }
 

@@ -4,6 +4,7 @@ import { BUILT_IN_LOOKS, WIDGET_IDS, type Look, type Result } from '@deskmood/co
 import type { Bridge } from './bridge';
 import type { Controller } from './controller';
 import { isInside } from './files';
+import { coresInWords, hardwareInWords } from './monitor/hardware/summary';
 import type { DesktopSystem, Wallpaper } from './os/types';
 import { platform } from './os';
 import { messageOf } from './result';
@@ -27,6 +28,7 @@ export function writeSelfTest(file: string, version: string, checks: Check[]): 0
 
 /** Slow machines need several seconds to answer. The time it took is part of the report. */
 const WALLPAPER_WAIT_MS = 15_000;
+const HARDWARE_WAIT_MS = 25_000;
 
 async function until(condition: () => boolean | Promise<boolean>, ms: number, problem: string): Promise<void> {
   const end = Date.now() + ms;
@@ -95,10 +97,17 @@ async function runChecks({ controller, bridge, system, changesAllowed }: Parts, 
     });
   }
 
+  // A virtual machine without a graphics card passes. A reader that gave nothing does not.
+  await check('Hardware', async () => {
+    const { problem, note, snapshot } = await controller.snapshots.checkHardware(HARDWARE_WAIT_MS);
+    if (problem) throw new Error(problem);
+    return [hardwareInWords(snapshot.cpu, snapshot.gpus), note].filter(Boolean).join(' ');
+  });
+
   await check('System figures', async () => {
     const { cpu, memory, disks } = await controller.snapshots.read();
     if (!(memory.usedBytes > 0 && memory.usedBytes <= memory.totalBytes)) throw new Error('The memory figures make no sense.');
-    return `${cpu.cores} processor cores, ${disks.length} disks`;
+    return `${coresInWords(cpu)}, ${disks.length} disks`;
   });
 
   const { widgets } = controller.settings;

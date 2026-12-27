@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import type { Snapshot } from '@deskmood/core';
+import { exampleHardware } from './preview-hardware';
 import { addSnapshot, niceMax, segments, snapshotAt } from './history';
 
 const at = (seconds: number, percent: number | null = 50): Snapshot => ({
   at: seconds * 1000,
-  cpu: { model: 'Test', percent, temperature: null, cores: 4 },
+  cpu: { ...exampleHardware('virtual', 'windows', () => 0).cpu, percent },
   memory: { usedBytes: 1, totalBytes: 2 },
   gpus: [],
   disks: [],

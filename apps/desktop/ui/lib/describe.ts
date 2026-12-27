@@ -39,7 +39,8 @@ export const PATTERN_TEXT: Record<Pattern, string> = {
 
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
 
-const join = (parts: string[], word: string) =>
+/** “a, b or c” */
+export const join = (parts: string[], word: string) =>
   parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${word} ${parts.at(-1)}`;
 
 function daysText(days: number[]): string {

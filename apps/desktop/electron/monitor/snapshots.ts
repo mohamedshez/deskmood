@@ -1,14 +1,15 @@
 import os from 'node:os';
 import type { Platform, Snapshot } from '@deskmood/core';
-import { battery, cpuTemperature, fsSize, graphics, mem, networkStats } from 'systeminformation';
-import { CpuMeter } from './cpu';
+import { battery, fsSize, mem, networkStats } from 'systeminformation';
+import { ThreadMeter } from './cpu';
+import { hardwareFor, type Hardware } from './hardware';
 
 const EVERY_MS = 2000;
-/** Disks, battery, graphics and temperature change slowly, and reading them starts other programs. */
+/** Disks and battery change slowly, and reading them starts other programs. */
 const SLOW_EVERY_MS = 15_000;
 const MIN_DISK_BYTES = 1024 ** 3;
 
-type Slow = Pick<Snapshot, 'gpus' | 'disks' | 'battery'> & { temperature: number | null };
+type Slow = Pick<Snapshot, 'disks' | 'battery'>;
 type Disk = { fs: string; mount: string; size: number; used: number; available: number };
 
 const figure = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null);
@@ -45,15 +46,15 @@ export class Snapshots {
   private slow: Slow | null = null;
   private slowAt = 0;
   private slowReading = false;
-  private graphicsReported = true;
-  private readonly cpu = new CpuMeter();
+  private readonly cpu = new ThreadMeter();
 
   constructor(
     private readonly platform: Platform,
     private readonly onBattery: () => boolean,
     private readonly publish: (snapshot: Snapshot) => void,
+    private readonly hardware: Hardware = hardwareFor(platform),
   ) {
-    this.cpu.percent();
+    this.cpu.read();
   }
 
   setWanted(wanted: boolean): void {
@@ -61,8 +62,10 @@ export class Snapshots {
     if (this.timer) {
       clearInterval(this.timer);
       this.timer = null;
+      this.hardware.stop();
       return;
     }
+    this.hardware.start();
     const tick = () => {
       if (!this.reading) void this.read().then((snapshot) => this.timer && this.publish(snapshot));
     };
@@ -72,23 +75,41 @@ export class Snapshots {
 
   /** Callers that arrive during a reading share it, so readings never overlap. */
   read(): Promise<Snapshot> {
-    this.reading ??= this.gather().finally(() => {
+    this.reading ??= this.withHardware(() => this.gather()).finally(() => {
       this.reading = null;
     });
     return this.reading;
   }
 
+  /** For the self-test: what is wrong with reading the hardware, or null, what is missing, and the figures. */
+  checkHardware(ms: number): Promise<{ problem: string | null; note: string | null; snapshot: Snapshot }> {
+    return this.withHardware(async () => {
+      const problem = await this.hardware.problem(ms);
+      // Collected here, while the reader still runs, because the live figures end with it.
+      return { problem, note: this.hardware.note(), snapshot: await this.gather() };
+    });
+  }
+
+  /** A single reading, while nobody is looking, starts the hardware reader only for itself. */
+  private async withHardware<T>(work: () => Promise<T>): Promise<T> {
+    if (!this.timer) this.hardware.start();
+    try {
+      return await work();
+    } finally {
+      if (!this.timer) this.hardware.stop();
+    }
+  }
+
   private async gather(): Promise<Snapshot> {
     if (!this.slow) this.slow = await this.readSlow();
     else if (Date.now() - this.slowAt > SLOW_EVERY_MS && !this.slowReading) void this.refreshSlow();
-    const [memory, network] = await Promise.all([this.readMemory(), orNull(networkStats())]);
-    const { temperature, ...slow } = this.slow;
-    const cores = os.cpus();
+    const [memory, network, { cpu, gpus }] = await Promise.all([this.readMemory(), orNull(networkStats()), this.hardware.read()]);
     this.latest = {
       at: Date.now(),
-      cpu: { model: cores[0]?.model.trim() ?? 'Processor', percent: this.cpu.percent(), temperature, cores: cores.length },
+      cpu: { ...cpu, ...this.cpu.read() },
+      gpus,
       memory,
-      ...slow,
+      ...this.slow,
       network: { downBytesPerSecond: figure(network?.[0]?.rx_sec), upBytesPerSecond: figure(network?.[0]?.tx_sec) },
       uptimeSeconds: Math.round(os.uptime()),
     };
@@ -103,29 +124,9 @@ export class Snapshots {
   }
 
   private async readSlow(): Promise<Slow> {
-    const gpus = await this.readGraphics();
-    const [disks, power, heat] = await Promise.all([orNull(fsSize()), readBattery(), orNull(cpuTemperature())]);
+    const [disks, power] = await Promise.all([orNull(fsSize()), readBattery()]);
     this.slowAt = Date.now();
-    return {
-      gpus,
-      disks: visibleDisks(disks ?? [], this.platform),
-      battery: power && { ...power, onBattery: this.onBattery() },
-      // Some computers answer 0 when they have no sensor to read.
-      temperature: figure(heat?.main) || null,
-    };
-  }
-
-  private async readGraphics(): Promise<Snapshot['gpus']> {
-    if (!this.graphicsReported && this.slow) return this.slow.gpus;
-    const found = await orNull(graphics());
-    const gpus = (found?.controllers ?? []).map((gpu) => ({
-      model: gpu.model || gpu.vendor || 'Graphics',
-      percent: figure(gpu.utilizationGpu),
-      temperature: figure(gpu.temperatureGpu),
-    }));
-    // This is the slowest reading. Without live figures the names are all there is, and they do not change.
-    this.graphicsReported = gpus.some((gpu) => gpu.percent !== null || gpu.temperature !== null);
-    return gpus;
+    return { disks: visibleDisks(disks ?? [], this.platform), battery: power && { ...power, onBattery: this.onBattery() } };
   }
 
   private async readMemory(): Promise<Snapshot['memory']> {

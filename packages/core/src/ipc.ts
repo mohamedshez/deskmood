@@ -10,12 +10,45 @@ export type Result<T = void> = { ok: true; value: T } | { ok: false; error: stri
 
 export type Platform = 'macos' | 'windows' | 'linux';
 
+/** What the computer says about its processor. null means it does not report that figure. */
+export type Processor = {
+  model: string;
+  vendor: string | null;
+  /** Real cores. Threads are what the system shows as processors. */
+  cores: number | null;
+  threads: number;
+  /** Only for processors that mix two kinds of core. */
+  coreKinds: { performance: number; efficiency: number } | null;
+  baseMhz: number | null;
+  /** Average speed over all threads now. */
+  mhz: number | null;
+  /** The largest shared cache. */
+  cacheBytes: number | null;
+  percent: number | null;
+  /** Use of each thread, in the order the system lists them. */
+  threadPercents: number[];
+  temperature: number | null;
+};
+
+export type Graphics = {
+  model: string;
+  vendor: string | null;
+  kind: 'built-in' | 'separate' | 'virtual' | null;
+  driver: string | null;
+  /** Memory of its own, not what it borrows from the computer. */
+  memoryBytes: number | null;
+  memoryUsedBytes: number | null;
+  percent: number | null;
+  temperature: number | null;
+  fanRpm: number | null;
+};
+
 /** One figure per part. null means this computer does not report it. */
 export type Snapshot = {
   at: number;
-  cpu: { model: string; percent: number | null; temperature: number | null; cores: number };
+  cpu: Processor;
   memory: { usedBytes: number; totalBytes: number };
-  gpus: { model: string; percent: number | null; temperature: number | null }[];
+  gpus: Graphics[];
   disks: { name: string; usedBytes: number; totalBytes: number }[];
   network: { downBytesPerSecond: number | null; upBytesPerSecond: number | null };
   battery: { percent: number; charging: boolean; onBattery: boolean } | null;

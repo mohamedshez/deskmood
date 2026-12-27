@@ -4,11 +4,15 @@ export const NOT_REPORTED = 'Not reported by this computer';
 
 export const percent = (value: number): string => `${Math.round(value)}%`;
 
+const MIB = 1024 ** 2;
 const GIB = 1024 ** 3;
 const oneDecimal = (value: number) => (value >= 100 ? Math.round(value) : Math.round(value * 10) / 10).toString();
 
-/** Memory is sold in binary gigabytes on every system. */
-export const memorySize = (bytes: number): string => `${oneDecimal(bytes / GIB)} GB`;
+/** Memory is sold in binary units on every system. Small amounts, such as a cache, get a smaller unit. */
+export function memorySize(bytes: number): string {
+  if (bytes >= GIB) return `${oneDecimal(bytes / GIB)} GB`;
+  return bytes > 0 && bytes < MIB ? `${oneDecimal(bytes / 1024)} KB` : `${oneDecimal(bytes / MIB)} MB`;
+}
 
 /** Disk sizes follow the system's own file manager: Windows counts in 1024s, the others in 1000s. */
 export function diskSize(bytes: number, platform: Platform): string {

@@ -3,12 +3,13 @@
 import type { Snapshot } from '@deskmood/core';
 import { useHistory } from '../../lib/app';
 import { percent } from '../../lib/format';
+import { graphicsPercent } from '../../lib/hardware';
 import type { FaceProps } from './widget-face';
 
 export const mainFigures = (now: Snapshot | undefined) => [
   { label: 'Processor', value: now?.cpu.percent ?? null },
   { label: 'Memory', value: now ? (now.memory.usedBytes / now.memory.totalBytes) * 100 : null },
-  { label: 'Graphics', value: now?.gpus.find((g) => g.percent !== null)?.percent ?? null },
+  { label: 'Graphics', value: graphicsPercent(now) },
 ];
 
 export function SystemFace({ paint }: FaceProps) {

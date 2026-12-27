@@ -12,11 +12,13 @@ import {
   type Snapshot,
 } from '@deskmood/core';
 import { applyPatch } from './patch';
+import { HARDWARE, exampleHardware, type Hardware } from './preview-hardware';
 import { exampleRules } from './rules';
 
 /**
  * Stands in for the main process while the pages are worked on in a browser. Never part of the built app.
- * Address options: ?platform=windows, ?scene=first-run, ?scene=fresh, ?scene=limited, ?look=ferry, ?arranging=1
+ * Address options: ?platform=windows, ?scene=first-run, ?scene=fresh, ?scene=limited, ?look=ferry, ?arranging=1,
+ * ?hardware=intel, amd, virtual or many
  */
 
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -37,7 +39,7 @@ const capabilities = (limited: boolean): Capability[] => [
     id: 'temperatures',
     label: 'Temperatures',
     state: limited ? 'unavailable' : 'limited',
-    detail: limited ? 'This computer does not report any.' : 'Processor only. The graphics chip does not report one.',
+    detail: limited ? 'This computer does not report any.' : 'Not every part reports one.',
   },
   limited
     ? { id: 'gpu', label: 'Graphics use', state: 'unavailable', detail: 'The graphics driver does not report how busy it is.' }
@@ -68,15 +70,14 @@ function exampleSettings(scene: string | null, look: string): Settings {
   );
 }
 
-function makeSnapshot(at: number, limited: boolean): Snapshot {
+function makeSnapshot(at: number, limited: boolean, hardware: Hardware, platform: Platform): Snapshot {
   const t = at / 1000;
   const wave = (speed: number, low: number, high: number) =>
     low + ((Math.sin(t / speed) + Math.sin(t / (speed * 2.7)) + 2) / 4) * (high - low);
   return {
     at,
-    cpu: { model: 'Example processor', percent: wave(7, 6, 62), temperature: limited ? null : wave(30, 44, 61), cores: 10 },
+    ...exampleHardware(hardware, platform, wave),
     memory: { usedBytes: wave(40, 14, 17) * GIB, totalBytes: 32 * GIB },
-    gpus: [{ model: 'Example graphics', percent: limited ? null : wave(11, 2, 38), temperature: null }],
     disks: [
       { name: 'Main disk', usedBytes: 612e9, totalBytes: 994e9 },
       { name: 'Archive', usedBytes: 1.71e12, totalBytes: 2e12 },
@@ -92,6 +93,7 @@ export function createPreviewApi(options: URLSearchParams): DeskmoodApi {
   const limited = scene === 'limited';
   const asked = options.get('platform');
   const platform: Platform = asked === 'windows' || asked === 'linux' ? asked : 'macos';
+  const hardware = HARDWARE.find((h) => h === options.get('hardware')) ?? (limited ? 'virtual' : 'intel');
   const listeners = new Set<(state: AppState) => void>();
 
   let settings = exampleSettings(scene, options.get('look') ?? 'marshal');
@@ -201,8 +203,8 @@ export function createPreviewApi(options: URLSearchParams): DeskmoodApi {
     },
     onSnapshot(listener) {
       const now = Date.now();
-      for (let ago = 120; ago >= 0; ago -= 2) listener(makeSnapshot(now - ago * 1000, limited));
-      const ticking = setInterval(() => listener(makeSnapshot(Date.now(), limited)), 2000);
+      for (let ago = 120; ago >= 0; ago -= 2) listener(makeSnapshot(now - ago * 1000, limited, hardware, platform));
+      const ticking = setInterval(() => listener(makeSnapshot(Date.now(), limited, hardware, platform)), 2000);
       return () => clearInterval(ticking);
     },
     onRenderRequest: () => () => {},

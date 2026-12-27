@@ -3,6 +3,7 @@
 import { BUILT_IN_LOOKS, allLooks, type Capability, type Look, type Settings, type Snapshot } from '@deskmood/core';
 import { useAppState, useHistory } from '../../lib/app';
 import { fileName, memorySize, percent } from '../../lib/format';
+import { graphicsPercent } from '../../lib/hardware';
 import { LookCanvas } from '../look-canvas';
 import { LookTile } from '../look-tile';
 
@@ -101,11 +102,11 @@ const LookRow = ({ looks }: { looks: readonly Look[] }) => (
 );
 
 function LiveFigures({ now }: { now: Snapshot }) {
-  const graphics = now.gpus.find((g) => g.percent !== null)?.percent;
+  const graphics = graphicsPercent(now);
   const figures = [
     { label: 'Processor', value: now.cpu.percent === null ? null : percent(now.cpu.percent) },
     { label: 'Memory', value: memorySize(now.memory.usedBytes), of: `of ${memorySize(now.memory.totalBytes)}` },
-    { label: 'Graphics', value: graphics == null ? null : percent(graphics) },
+    { label: 'Graphics', value: graphics === null ? null : percent(graphics) },
     ...(now.battery ? [{ label: 'Battery', value: percent(now.battery.percent), of: now.battery.charging ? 'charging' : '' }] : []),
   ];
   return (

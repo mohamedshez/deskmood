@@ -70,7 +70,7 @@ function Starting() {
 const READS = [
   ['Looks', 'Your wallpaper and light or dark setting, once, so they can be put back', 'In the data folder'],
   ['Your own picture', 'The one file you choose', 'It stays where it is. Its location is in the data folder'],
-  ['Monitor and widgets', 'Processor, memory, graphics, disk, network and battery figures', 'In memory for two minutes, then gone'],
+  ['Monitor and widgets', 'Names and figures of the processor, graphics, memory, disks, network and battery', 'In memory for two minutes, then gone'],
   ['Rules', 'The time, battery, how long you have been away, and names of running programs', 'Your rules are in the data folder. The list of programs is not kept'],
   ['Note', 'What you type in it', 'In the data folder, and in backups you save'],
   ['Updates', 'The latest version number, from GitHub, only when you press the button', 'Not kept'],
