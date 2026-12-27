@@ -12,7 +12,7 @@ export function StatusLines() {
   if (!state.problem && !paused && !effects) return null;
 
   return (
-    <div data-status className={`border-b border-line px-8 pb-2.5 text-small ${state.platform === 'macos' ? 'pt-2.5 md:pt-11' : 'pt-2.5'}`}>
+    <div data-status className="mx-4 mb-1 rounded-control border border-line bg-card px-4 py-2 text-small md:mx-8">
       {state.problem && (
         <p role="alert" className="flex items-start gap-2 font-semibold text-bad">
           <TriangleAlert size={16} aria-hidden className="mt-0.5 flex-none" />

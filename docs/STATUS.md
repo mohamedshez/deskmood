@@ -6,17 +6,16 @@ _Last updated 2026-12-27._
 
 Checked on an Apple silicon Mac:
 
-- Both builds, type check, lint, 340 unit tests and 10 end-to-end tests pass.
+- Both builds, type check, lint, 498 unit tests and 10 end-to-end tests pass.
 - The Mac (Apple silicon) installer builds. The packaged app passes its own 15 checks without changing the desktop.
-- The Windows, Ubuntu and Apple silicon installers of commit 02b4bb5 were installed, opened and removed on GitHub's machines. Later changes still have to go through that.
+- The Windows, Ubuntu and Apple silicon installers of commit ff983ff were installed, opened and removed on GitHub's machines. The hardware details and the card design came later; the release run tests them the same way before it publishes.
+- Every page of the card design was looked at in light and dark, at 1120 and 480 px, with sample data. Tab reaches every control with a visible outline.
 - Website: home, download and privacy pages load without errors, in light and dark and at 375 px.
-
-## Blocked on the owner
-
-- **The website token.** The hosting project and the DNS record are ready. `site.yml` still needs the `VERCEL_TOKEN` secret, which only the owner can create.
 
 ## Not tested
 
+- Processor and graphics details on people's own Windows and Ubuntu computers with Intel, AMD or NVIDIA hardware. GitHub's machines are virtual and have no real graphics card.
+- Clicking the Close button of a tall window on a Mac after the top bar grew. The cause is fixed in the styles, but only the style was checked.
 - A real Wayland session on Ubuntu, and the newer PowerShell and login code on a person's Windows computer.
 - Really changing and restoring a wallpaper or light and dark mode on a person's computer, and the macOS prompt to control System Events.
 - Starting at login, plugging screens in and out, sleep and wake, display scaling, audible sound, file dialogs, tray, dragging widgets.
@@ -34,7 +33,7 @@ Checked on an Apple silicon Mac:
 
 ## Next
 
-1. Run the installer tests on Windows, Ubuntu and Apple silicon.
-2. Release 0.1.0 and put the website live.
+1. Release 0.1.0 (`release.yml`) and put the website live (`site.yml`), both from `main`.
+2. Try the app on real Windows computers with Intel and AMD hardware.
 
 Ideas and open risks are in `docs/LATER.md`.

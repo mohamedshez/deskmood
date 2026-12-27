@@ -44,18 +44,18 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
   return (
     <Modal title={known ? 'Edit rule' : 'Make a rule'} onClose={onClose} className="w-[44rem]">
       <form
-        className="space-y-6"
+        className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
       >
-        <label className="block">
-          Name
-          <input className="field mt-1 w-full" value={rule.name} maxLength={60} onChange={(e) => setRule({ ...rule, name: e.target.value })} />
+        <label className="block rounded-card bg-panel p-4">
+          <span className="text-lead font-bold">Name</span>
+          <input className="field mt-2 w-full" value={rule.name} maxLength={60} onChange={(e) => setRule({ ...rule, name: e.target.value })} />
         </label>
 
-        <fieldset>
+        <fieldset className="rounded-card bg-panel p-4">
           <legend className="sr-only">When</legend>
           <div className="mb-2 flex flex-wrap items-center gap-2 text-lead">
             <span className="font-bold">When</span>
@@ -76,9 +76,9 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
               'this is true'
             )}
           </div>
-          <ul className="border-b border-line">
+          <ul className="divide-y divide-line">
             {when.map((condition, i) => (
-              <li key={keys[i]} className="flex items-start gap-2 border-t border-line py-2.5">
+              <li key={keys[i]} className="flex items-start gap-2 py-3">
                 <ConditionFields condition={condition} onChange={(next) => setRule({ ...rule, when: when.with(i, next) })} />
                 {when.length > 1 && (
                   <IconButton label={`Remove condition ${i + 1}`} onClick={() => removeCondition(i)}>
@@ -89,7 +89,7 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
             ))}
           </ul>
           {when.length < MOST_CONDITIONS && (
-            <Button className="mt-3" onClick={addCondition}>
+            <Button className="mt-1 bg-card!" onClick={addCondition}>
               <Plus size={16} aria-hidden />
               Add a condition
             </Button>
@@ -98,7 +98,7 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
 
         <Then rule={rule} onChange={(then) => setRule({ ...rule, then })} />
 
-        <div className="actions space-y-3 border-t border-line pt-5">
+        <div className="actions space-y-3 pt-2">
           <p className="max-w-[62ch]" aria-live="polite">
             {problem ? <span className="text-muted">{problem}</span> : ruleSentence(rule, settings.customLooks)}
           </p>
@@ -119,8 +119,11 @@ function Then({ rule, onChange }: { rule: Rule; onChange: (then: Rule['then']) =
   const { settings } = useAppState();
   const { then } = rule;
   return (
-    <fieldset>
-      <legend className="mb-2 text-lead font-bold">then</legend>
+    <fieldset className="rounded-card bg-panel p-4">
+      <legend className="sr-only">then</legend>
+      <p aria-hidden className="mb-3 text-lead font-bold">
+        Then
+      </p>
       <div className="space-y-2.5">
         <label className="flex flex-wrap items-center gap-2">
           change the look to
@@ -217,7 +220,7 @@ function Days({ days, onChange }: { days: number[]; onChange: (days: number[]) =
       {WEEK.map((day) => (
         <label
           key={day}
-          className="rounded-control border border-muted px-2 py-0.5 text-small has-checked:bg-ink has-checked:font-semibold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+          className="rounded-control border border-muted bg-card px-2 py-0.5 text-small has-checked:bg-ink has-checked:font-semibold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
         >
           <input type="checkbox" className="sr-only" aria-label={DAYS[day]} checked={days.includes(day)} onChange={() => toggle(day)} />
           {DAYS[day]?.slice(0, 3)}

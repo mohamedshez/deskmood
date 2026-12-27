@@ -45,3 +45,11 @@ The end-to-end tests can leave a machine in a state that changes what the instal
 ## 11. No version for Macs with Intel in 0.1.0 (2026-12-27)
 
 The owner left it out. On GitHub's Intel Macs the installer test could not pass: macOS stopped reporting and changing the wallpaper for every program, plain system scripts included, and why is not proven. The website and README say there is no Intel version yet.
+
+## 12. Windows hardware is read through one hidden PowerShell process (2026-12-27)
+
+Processor and graphics names, and live figures, come from Windows itself, so any Intel or AMD model works without a list of models to keep up to date. The process runs only while someone is looking at the figures. It asks for no serial numbers. Processor temperature on Windows needs a driver with full access to the computer, so the app says it is not available instead of installing one.
+
+## 13. The app looks like a studio, with cards (2026-12-27)
+
+The owner asked for the feel of an appearance studio: grouped sidebar, search, a large live preview and rounded cards. It replaces the earlier rule of square corners and no cards. The colours, stripes and type stay our own, and every screen has to work in light and in dark.

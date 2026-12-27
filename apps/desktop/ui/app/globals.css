@@ -4,7 +4,8 @@
   --color-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
-  --radius-control: 6px;
+  --radius-control: 8px;
+  --radius-card: 14px;
   --text-small: 0.8125rem;
   --text-small--line-height: 1.45;
   --text-body: 0.9375rem;
@@ -21,6 +22,7 @@
   --font-sans: var(--font-archivo), system-ui, sans-serif;
   --color-paper: var(--paper);
   --color-panel: var(--panel);
+  --color-card: var(--card);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -28,13 +30,16 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
 }
 
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fbfbf9, #17191b);
-  --panel: light-dark(#f0f1ee, #202326);
-  --line: light-dark(#d5d8d3, #363b3f);
+  /* The window, then what lies on it, then what is set into a card. lib/accent.ts repeats --panel and --ink. */
+  --paper: light-dark(#f3f4f1, #121416);
+  --card: light-dark(#ffffff, #1b1e20);
+  --panel: light-dark(#e9ebe7, #272b2e);
+  --line: light-dark(#d9dcd6, #32373a);
   --ink: light-dark(#16191b, #f1f2ef);
   --muted: light-dark(#5a6166, #a3abb0);
   --good: light-dark(#1f7a4d, #6bcb98);
@@ -58,10 +63,13 @@
 }
 
 @utility page {
-  padding: 3.5rem 2rem 4rem;
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 1.5rem 2rem 3rem;
 
-  [data-status] + & {
-    padding-top: 2rem;
+  @media (width < 48rem) {
+    padding-inline: 1rem;
   }
 }
 
@@ -71,7 +79,7 @@
   bottom: -1.5rem;
   margin-bottom: -1.5rem;
   padding-bottom: 1.5rem;
-  background: var(--paper);
+  background: var(--card);
 }
 
 @layer base {
@@ -107,6 +115,8 @@
   dialog {
     margin: auto;
     color: var(--ink);
+    /* The top bar moves the window on a Mac, and would take the clicks of a dialog that lies over it. */
+    -webkit-app-region: no-drag;
   }
   dialog:modal {
     overscroll-behavior: contain;
@@ -140,7 +150,7 @@
     width: 2.5rem;
     height: 1.375rem;
     border: 1.5px solid var(--muted);
-    border-radius: 6px;
+    border-radius: 999px;
     background: var(--paper);
   }
   .switch::before {
@@ -149,7 +159,7 @@
     inset-block: 2.5px;
     left: 2.5px;
     width: 0.875rem;
-    border-radius: 3px;
+    border-radius: 999px;
     background: var(--muted);
   }
   .switch:checked {
@@ -169,7 +179,7 @@
     width: 1.0625rem;
     height: 1.0625rem;
     flex: none;
-    accent-color: var(--ink);
+    accent-color: var(--accent);
   }
 
   .slider {
@@ -182,17 +192,19 @@
     cursor: pointer;
   }
   .slider::-webkit-slider-runnable-track {
-    height: 4px;
+    height: 6px;
+    border-radius: 3px;
     /* A hard stop, not a blend: the filled part, then the rest. */
-    background: linear-gradient(to right, var(--ink) var(--fill), var(--line) var(--fill));
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
   }
   .slider::-webkit-slider-thumb {
     appearance: none;
-    width: 10px;
-    height: 20px;
-    margin-top: -8px;
-    border-radius: 3px;
-    background: var(--ink);
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border: 4px solid var(--accent);
+    border-radius: 999px;
+    background: var(--card);
   }
   .slider:disabled {
     opacity: 0.45;
@@ -203,7 +215,7 @@
     min-height: 2.125rem;
     min-width: 0;
     border: 1px solid var(--muted);
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 0.25rem 0.625rem;
     background: var(--paper);
     color: var(--ink);
@@ -219,6 +231,8 @@
     height: 2.125rem;
     padding: 0;
     border: 1px solid var(--muted);
+    border-radius: 8px;
+    overflow: hidden;
     background: none;
     cursor: pointer;
   }

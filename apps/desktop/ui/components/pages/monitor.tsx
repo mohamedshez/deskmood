@@ -22,7 +22,7 @@ import {
   type Read,
 } from '../../lib/hardware';
 import { niceMax } from '../../lib/history';
-import { PageTitle, Section } from '../controls';
+import { Cards, PageTitle, Section } from '../controls';
 import { HistoryChart } from '../history-chart';
 import { ThreadGrid } from '../thread-grid';
 
@@ -50,18 +50,20 @@ export function Monitor() {
       <PageTitle note="The last two minutes, with the lowest and highest in that time. Nothing here is written to disk or sent anywhere.">
         Monitor
       </PageTitle>
-      <ProcessorPart history={history} />
-      {now.gpus.length === 0 && (
-        <Part title="Graphics" facts={[]}>
-          <p>{settled(history) ? NOT_REPORTED : STILL_READING}</p>
-        </Part>
-      )}
-      {now.gpus.map((gpu, i) => (
-        <GraphicsPart key={i} title={cardTitle(now.gpus, i)} model={gpu.model} history={history} card={cardReader(now.gpus, i)} />
-      ))}
-      <div className="grid gap-x-12 gap-y-10 border-t border-line pt-7 pb-12 sm:grid-cols-2 sm:[&>:first-child]:col-span-2">
+      <Cards>
+        <ProcessorPart history={history} />
+        {now.gpus.length === 0 && (
+          <Part title="Graphics" facts={[]}>
+            <p>{settled(history) ? NOT_REPORTED : STILL_READING}</p>
+          </Part>
+        )}
+        {now.gpus.map((gpu, i) => (
+          <GraphicsPart key={i} title={cardTitle(now.gpus, i)} model={gpu.model} history={history} card={cardReader(now.gpus, i)} />
+        ))}
         <HistoryChart
           title="Memory"
+          // Fills the row that the graphics cards leave open.
+          className={now.gpus.length > 0 && now.gpus.length % 2 === 0 ? 'lg:col-span-2' : ''}
           detail={`${memorySize(memoryTotal)} in total. ${rangeText(history, (s) => s.memory.usedBytes, memorySize) ?? ''}`}
           read={(s) => s.memory.usedBytes}
           max={memoryTotal}
@@ -69,64 +71,85 @@ export function Monitor() {
         />
         <HistoryChart title="Download" detail="All network connections" read={down} max={networkMax} show={rate} />
         <HistoryChart title="Upload" detail="Same scale as download" read={up} max={networkMax} show={rate} />
-      </div>
-
-      <Section title="Disks">
-        <Disks disks={now.disks} />
-      </Section>
-      <Section title="Battery">
-        {now.battery ? (
-          <p>
-            <span className="font-semibold tabular-nums">{percent(now.battery.percent)}</span>,{' '}
-            {now.battery.charging ? 'charging' : now.battery.onBattery ? 'running on battery' : 'plugged in, not charging'}
-          </p>
-        ) : (
-          <p>{NOT_REPORTED}</p>
-        )}
-      </Section>
-      <Section title="Running for">
-        <p className="tabular-nums">{duration(now.uptimeSeconds)}</p>
-      </Section>
-      <Section title="As a table" note="One reading every ten seconds.">
-        <Figures history={history} />
-      </Section>
+        <Section title="Disks" className="self-stretch">
+          <Disks disks={now.disks} />
+        </Section>
+        <div className="grid gap-4 self-stretch">
+          <Section title="Battery">
+            {now.battery ? (
+              <>
+                <p>
+                  <span className="text-figure font-semibold tabular-nums">{percent(now.battery.percent)}</span>,{' '}
+                  {now.battery.charging ? 'charging' : now.battery.onBattery ? 'running on battery' : 'plugged in, not charging'}
+                </p>
+                <Meter value={now.battery.percent} />
+              </>
+            ) : (
+              <p>{NOT_REPORTED}</p>
+            )}
+          </Section>
+          <Section title="Running for">
+            <p className="text-figure font-semibold tabular-nums">{duration(now.uptimeSeconds)}</p>
+          </Section>
+        </div>
+        <Section title="As a table" note="One reading every ten seconds." className="lg:col-span-2">
+          <Figures history={history} />
+        </Section>
+      </Cards>
     </div>
   );
 }
 
 const cardTitle = (gpus: readonly Graphics[], i: number) => (gpus.length > 1 ? `Graphics ${i + 1}` : 'Graphics');
 
-type PartProps = { title: string; name?: string; facts: Fact[]; gaps?: string | null; chart?: ReactNode; children?: ReactNode };
+type PartProps = {
+  title: string;
+  name?: string;
+  facts: Fact[];
+  gaps?: string | null;
+  chart?: ReactNode;
+  /** Takes the full width, with the chart beside the facts. */
+  wide?: boolean;
+  children?: ReactNode;
+};
 
 /** One piece of hardware: its name, what it is, and what it is doing. */
-function Part({ title, name, facts, gaps, chart, children }: PartProps) {
+function Part({ title, name, facts, gaps, chart, wide, children }: PartProps) {
   return (
-    <section className="space-y-6 border-t border-line py-7">
-      <div>
-        <h2 className="text-lead font-bold">{title}</h2>
-        {name && <p>{name}</p>}
-      </div>
-      <div className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
-        {chart}
-        {facts.length > 0 && (
-          <dl className="grid content-start gap-y-2">
-            {facts.map((f) => (
-              <div key={f.label} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-4">
-                <dt className="text-muted">{f.label}</dt>
-                <dd className="tabular-nums">
-                  <span className="font-semibold">{f.value}</span>
-                  {f.range && <span className="block text-small text-muted">{f.range}</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
+    <Section
+      title={title}
+      note={name && <span className="wrap-anywhere">{name}</span>}
+      className={wide ? 'lg:col-span-2' : 'self-stretch'}
+    >
+      {(chart || facts.length > 0) && (
+        <div className={`grid gap-x-10 gap-y-5 ${wide ? 'md:grid-cols-2' : ''}`}>
+          {chart}
+          {facts.length > 0 && (
+            <dl className="content-start divide-y divide-line">
+              {facts.map((f) => (
+                <div key={f.label} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-4 py-2 first:pt-0">
+                  <dt className="text-muted">{f.label}</dt>
+                  <dd className="wrap-anywhere tabular-nums">
+                    <span className="font-semibold">{f.value}</span>
+                    {f.range && <span className="block text-small text-muted">{f.range}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      )}
       {children}
       {gaps && <p className="max-w-[65ch] text-small text-muted">{gaps}</p>}
-    </section>
+    </Section>
   );
 }
+
+const Meter = ({ value }: { value: number }) => (
+  <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-panel">
+    <div className="h-full rounded-full bg-accent" style={{ width: `${value}%` }} />
+  </div>
+);
 
 const STILL_READING = 'Some figures are still being read.';
 
@@ -142,6 +165,7 @@ function ProcessorPart({ history }: { history: readonly Snapshot[] }) {
   const gaps = processorGaps(cpu, platform);
   return (
     <Part
+      wide
       title="Processor"
       name={hardwareName(cpu.model, 'A processor without a name')}
       facts={processorFacts(history)}
@@ -177,13 +201,13 @@ function Disks({ disks }: { disks: Snapshot['disks'] }) {
       {disks.map((d) => (
         <li key={d.name}>
           <p className="flex flex-wrap justify-between gap-x-4 tabular-nums">
-            <span className="font-semibold">{d.name}</span>
+            <span className="font-semibold wrap-anywhere">{d.name}</span>
             <span>
               {diskSize(d.usedBytes, platform)} of {diskSize(d.totalBytes, platform)} used
             </span>
           </p>
-          <div aria-hidden className="mt-1.5 h-2 bg-line">
-            <div className="h-full bg-accent" style={{ width: percent((d.usedBytes / d.totalBytes) * 100) }} />
+          <div className="mt-2">
+            <Meter value={(d.usedBytes / d.totalBytes) * 100} />
           </div>
         </li>
       ))}

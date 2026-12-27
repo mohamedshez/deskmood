@@ -39,7 +39,7 @@ function UndoBar({ offer, onDone }: { offer: Offer; onDone: () => void }) {
     <div
       ref={ref}
       popover="manual"
-      className="inset-auto right-6 bottom-6 m-0 max-w-[calc(100vw-3rem)] border border-ink bg-paper py-2 pr-2 pl-4 text-ink"
+      className="inset-auto right-6 bottom-6 m-0 max-w-[calc(100vw-3rem)] rounded-card border border-muted bg-card py-2 pr-2 pl-4 text-ink"
     >
       <div className="flex items-center gap-3">
         <span>{offer.text}</span>

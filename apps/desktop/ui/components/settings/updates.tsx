@@ -24,7 +24,7 @@ export function Updates() {
   }
 
   return (
-    <Section title="Updates" note="Checked only when you ask.">
+    <Section title="Updates" note="Checked only when you ask." className="self-stretch">
       <div className="flex flex-wrap items-center gap-4">
         <Button disabled={busy} onClick={() => void check()}>
           {busy ? 'Checking' : 'Check for an update'}

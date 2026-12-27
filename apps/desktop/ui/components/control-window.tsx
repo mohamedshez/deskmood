@@ -16,6 +16,7 @@ import { Sounds } from './pages/sounds';
 import { Widgets } from './pages/widgets';
 import { Sidebar } from './sidebar';
 import { StatusLines } from './status-lines';
+import { TopBar } from './top-bar';
 import { UndoProvider } from './undo';
 import { Welcome } from './welcome';
 
@@ -67,19 +68,24 @@ function Frame() {
 
   return (
     <div style={accentStyle(currentLook)} className="bg-paper">
-      {platform === 'macos' && <div className="drag fixed inset-x-0 top-0 z-10 h-10" />}
       {settings.welcomed ? (
         <UndoProvider>
           <div className="min-h-dvh md:grid md:h-dvh md:grid-cols-[13.5rem_minmax(0,1fr)]">
             <Sidebar view={view} />
-            <main key={view} className="flex min-w-0 flex-col md:overflow-y-auto">
-              <StatusLines />
-              <Page />
-            </main>
+            <div className="flex min-w-0 flex-col md:min-h-0">
+              <TopBar />
+              <main key={view} className="flex min-w-0 flex-1 flex-col md:min-h-0 md:overflow-y-auto">
+                <StatusLines />
+                <Page />
+              </main>
+            </div>
           </div>
         </UndoProvider>
       ) : (
-        <Welcome />
+        <>
+          {platform === 'macos' && <div className="drag fixed inset-x-0 top-0 z-10 h-10" />}
+          <Welcome />
+        </>
       )}
     </div>
   );

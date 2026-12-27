@@ -8,8 +8,9 @@ import { HISTORY_SECONDS, segments, snapshotAt, type Point } from '../lib/histor
 
 type Props = {
   title: string;
-  /** Two when the chart stands alone, three inside a part with its own heading. */
+  /** Two when the chart is a card of its own, three inside a part with its own heading. */
   level?: 2 | 3;
+  className?: string;
   detail?: string;
   read: (s: Snapshot) => number | null;
   /** The figure at the top of the chart. */
@@ -21,7 +22,7 @@ const path = (line: Point[]) => line.map((p, i) => `${i ? 'L' : 'M'}${p.x * 100}
 const area = (line: Point[]) => `${path(line)}L${(line.at(-1)?.x ?? 0) * 100} 100L${(line[0]?.x ?? 0) * 100} 100Z`;
 
 /** One reading over the last two minutes. Point at it, or use the arrow keys, to read a moment. */
-export function HistoryChart({ title, level = 2, detail, read, max, show }: Props) {
+export function HistoryChart({ title, level = 2, className = '', detail, read, max, show }: Props) {
   const history = useHistory();
   const Heading = `h${level}` as const;
   const [secondsAgo, setSecondsAgo] = useState<number | null>(null);
@@ -55,7 +56,7 @@ export function HistoryChart({ title, level = 2, detail, read, max, show }: Prop
   const lines = segments(history, read, max);
 
   return (
-    <section className="min-w-0">
+    <section className={`min-w-0 ${level === 2 ? 'self-stretch rounded-card border border-line bg-card p-5' : ''} ${className}`}>
       <Heading className={level === 2 ? 'text-lead font-bold' : 'font-semibold'}>{title}</Heading>
       <p className="min-h-5 text-small text-muted tabular-nums">{detail}</p>
       {never ? (
@@ -132,7 +133,7 @@ export function HistoryChart({ title, level = 2, detail, read, max, show }: Prop
 
 const Dot = ({ y }: { y: number }) => (
   <span
-    className="absolute left-0 size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-accent ring-2 ring-paper"
+    className="absolute left-0 size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-accent ring-2 ring-card"
     style={{ bottom: `${Math.min(1, Math.max(0, y)) * 100}%` }}
   />
 );

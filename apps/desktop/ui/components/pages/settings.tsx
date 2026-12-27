@@ -1,7 +1,7 @@
 'use client';
 
 import { useAppState, useRun, useSave, useStore } from '../../lib/app';
-import { Choice, ErrorText, LinkButton, PageTitle, Section, Switch } from '../controls';
+import { Cards, Choice, ErrorText, LinkButton, PageTitle, Section, Switch } from '../controls';
 import { Backup } from '../settings/backup';
 import { Report } from '../settings/report';
 import { Updates } from '../settings/updates';
@@ -16,15 +16,17 @@ export function SettingsPage() {
   return (
     <div className="page">
       <PageTitle>Settings</PageTitle>
-      <Theme />
-      <Starting />
-      <Backup />
-      <Section title="Privacy" note="Nothing you make or do is sent anywhere.">
-        <Privacy />
-      </Section>
-      <Report />
-      <Updates />
-      <About />
+      <Cards>
+        <Theme />
+        <Starting />
+        <Backup />
+        <Report />
+        <Section title="Privacy" note="Nothing you make or do is sent anywhere." className="lg:col-span-2">
+          <Privacy />
+        </Section>
+        <Updates />
+        <About />
+      </Cards>
     </div>
   );
 }
@@ -33,7 +35,7 @@ function Theme() {
   const { settings } = useAppState();
   const { save, error } = useSave();
   return (
-    <Section title="This window">
+    <Section title="This window" className="self-stretch">
       <Choice legend="Theme" hideLegend value={settings.theme} options={THEMES} onChange={(theme) => void save({ theme })} />
       <ErrorText>{error}</ErrorText>
     </Section>
@@ -47,7 +49,7 @@ function Starting() {
   const start = capabilities.find((c) => c.id === 'launch-at-login');
   const place = platform === 'macos' ? 'menu bar' : platform === 'windows' ? 'notification area' : 'top bar';
   return (
-    <Section title="Starting and closing">
+    <Section title="Starting and closing" className="self-stretch">
       <Switch
         label="Start when I sign in"
         note={start && start.state !== 'ready' ? start.detail : undefined}
@@ -112,7 +114,7 @@ function About() {
   const { version, osName, dataFolder } = useAppState();
   const { run, error } = useRun();
   return (
-    <Section title="About">
+    <Section title="About" className="self-stretch">
       <p>
         Version {version}, on {osName}
       </p>

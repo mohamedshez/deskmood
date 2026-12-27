@@ -44,7 +44,7 @@ export function ThreadGrid({ percents }: { percents: readonly number[] }) {
       >
         <div
           aria-hidden
-          className="grid gap-0.5"
+          className="grid gap-1"
           style={{
             gridTemplateColumns: `repeat(auto-fit, minmax(${cellWidth(percents.length)}, 1fr))`,
             maxWidth: `${percents.length * 4}rem`,
@@ -53,7 +53,7 @@ export function ThreadGrid({ percents }: { percents: readonly number[] }) {
           {percents.map((load, i) => (
             <div
               key={i}
-              className={`flex h-8 items-end bg-line ${picked === i + 1 ? 'outline-2 outline-ink' : ''}`}
+              className={`flex h-10 items-end overflow-hidden rounded-[4px] bg-panel ${picked === i + 1 ? 'outline-2 outline-ink' : ''}`}
               onPointerEnter={() => pick(i + 1)}
             >
               <div className="w-full bg-accent" style={{ height: `${Math.min(100, Math.max(0, load))}%` }} />

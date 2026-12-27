@@ -26,7 +26,7 @@ export function Modal({ title, onClose, children, className = 'w-[32rem]' }: Pro
         e.preventDefault();
         onClose();
       }}
-      className={`max-h-[calc(100dvh-3rem)] max-w-[calc(100vw-3rem)] overflow-y-auto border border-line bg-paper p-6 ${className}`}
+      className={`max-h-[calc(100dvh-3rem)] max-w-[calc(100vw-3rem)] overflow-y-auto rounded-card border border-line bg-card p-6 ${className}`}
     >
       <div className="mb-5 flex items-start justify-between gap-4">
         <h1 id={heading} className="display text-[1.375rem] leading-tight">

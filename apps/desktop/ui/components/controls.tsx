@@ -5,8 +5,8 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 const BUTTON =
   'inline-flex min-h-9 items-center justify-center gap-2 rounded-control px-3.5 py-1.5 font-semibold disabled:opacity-45';
 const KIND = {
-  main: 'bg-ink text-paper hover:enabled:bg-ink/85',
-  plain: 'border border-muted hover:enabled:bg-panel',
+  main: 'bg-accent text-accent-ink hover:enabled:opacity-90',
+  plain: 'border border-line bg-panel hover:enabled:border-muted',
   danger: 'bg-bad text-paper hover:enabled:bg-bad/85',
 } as const;
 
@@ -21,7 +21,7 @@ export function IconButton({ label, className = '', ...props }: ComponentProps<'
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex size-8 flex-none items-center justify-center rounded-control text-muted hover:enabled:bg-line hover:enabled:text-ink disabled:opacity-35 ${className}`}
+      className={`inline-flex size-8 flex-none items-center justify-center rounded-control text-muted hover:enabled:bg-panel hover:enabled:text-ink disabled:opacity-35 ${className}`}
       {...props}
     />
   );
@@ -151,11 +151,11 @@ export function Choice<T extends string>({ legend, hideLegend, value, options, o
   return (
     <fieldset>
       <legend className={hideLegend ? 'sr-only' : 'mb-1.5'}>{legend}</legend>
-      <div className="inline-flex overflow-clip rounded-control border border-muted">
+      <div className="inline-flex flex-wrap gap-1 rounded-control border border-line bg-panel p-1">
         {options.map((o) => (
           <label
             key={o.value}
-            className="border-l border-muted px-3 py-1 first:border-l-0 has-checked:bg-ink has-checked:font-semibold has-checked:text-paper has-focus-visible:underline has-focus-visible:decoration-2 has-focus-visible:underline-offset-4"
+            className="rounded-[5px] px-3 py-1 text-muted hover:text-ink has-checked:bg-ink has-checked:font-semibold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
           >
             <input type="radio" name={legend} className="sr-only" checked={o.value === value} onChange={() => onChange(o.value)} />
             {o.label}
@@ -168,22 +168,25 @@ export function Choice<T extends string>({ legend, hideLegend, value, options, o
 
 export function PageTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (
-    <header className="mb-8">
-      <h1 className="display text-title">{children}</h1>
+    <header className="mb-6">
+      <h1 className="display text-[2rem] leading-tight">{children}</h1>
       {note && <p className="mt-2 max-w-[62ch] text-muted">{note}</p>}
     </header>
   );
 }
 
-/** A heading on the left and its content on the right, under a single line. */
-export function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+/** A card: a heading, one line about it, then its content. */
+export function Section({ title, note, children, className = '' }: { title: string; note?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className="grid gap-x-10 gap-y-3 border-t border-line py-7 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <div>
-        <h2 className="text-lead font-bold">{title}</h2>
-        {note && <p className="mt-1 text-small text-muted">{note}</p>}
-      </div>
-      <div className="min-w-0 space-y-4">{children}</div>
+    <section className={`min-w-0 rounded-card border border-line bg-card p-5 ${className}`}>
+      <h2 className="text-lead font-bold">{title}</h2>
+      {note && <p className="mt-0.5 max-w-[70ch] text-small text-muted">{note}</p>}
+      <div className="mt-4 min-w-0 space-y-4">{children}</div>
     </section>
   );
+}
+
+/** Lays cards out side by side where there is room. A card with `lg:col-span-2` takes the full width. */
+export function Cards({ children }: { children: ReactNode }) {
+  return <div className="grid items-start gap-4 lg:grid-cols-2">{children}</div>;
 }
