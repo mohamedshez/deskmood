@@ -1,8 +1,9 @@
-import { contrast, readableOn, type Look } from '@livery/core';
+import { contrast, readableOn, type Look } from '@deskmood/core';
 
+/** The surface an accent stands out on least, in each theme: --panel in globals.css. */
 const SURFACE = {
-  light: { panel: '#F0F1EE', ink: '#16191B' },
-  dark: { panel: '#202326', ink: '#F1F2EF' },
+  light: { panel: '#E9EBE7', ink: '#16191B' },
+  dark: { panel: '#272B2E', ink: '#F1F2EF' },
 } as const;
 
 /** How far a colour is from grey, 0 to 255. */

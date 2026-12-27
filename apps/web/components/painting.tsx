@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { Look } from '@livery/core';
+import type { Look } from '@deskmood/core';
 import { lookShapes } from '../lib/svg-painter';
 
 type Props = {

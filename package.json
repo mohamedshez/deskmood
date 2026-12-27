@@ -1,5 +1,5 @@
 {
-  "name": "livery-workspace",
+  "name": "deskmood-workspace",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
@@ -12,13 +12,13 @@
     "apps/desktop"
   ],
   "scripts": {
-    "web": "npm run dev -w @livery/web",
-    "desktop": "npm run dev -w @livery/desktop",
+    "web": "npm run dev -w @deskmood/web",
+    "desktop": "npm run dev -w @deskmood/desktop",
     "test": "vitest run",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "build:web": "npm run build -w @livery/web",
-    "build:desktop": "npm run build -w @livery/desktop"
+    "build:web": "npm run build -w @deskmood/web",
+    "build:desktop": "npm run build -w @deskmood/desktop"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

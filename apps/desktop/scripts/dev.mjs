@@ -65,7 +65,7 @@ if (await portInUse()) {
 // Started with node directly, not through npx, so stopping it stops the server itself.
 start(process.execPath, [require.resolve('next/dist/bin/next'), 'dev', 'ui', '--hostname', 'localhost', '--port', String(PORT)]);
 await buildMain();
-if (await ready()) start(require('electron'), ['.'], { LIVERY_UI_URL: address });
+if (await ready()) start(require('electron'), process.platform === 'linux' ? ['.', '--ozone-platform=x11'] : ['.'], { DESKMOOD_UI_URL: address });
 else if (!stopping) {
   console.error(`The interface did not start on ${address}.`);
   stop(1);

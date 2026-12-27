@@ -14,26 +14,43 @@ $theme = Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\
 @{ file = $desktop.WallPaper; style = $desktop.WallpaperStyle; tile = $desktop.TileWallpaper; kind = $kind.BackgroundType; apps = $theme.AppsUseLightTheme; system = $theme.SystemUsesLightTheme } | ConvertTo-Json -Compress
 `;
 
-/** Action 20 sets the wallpaper. Flags 3 save it and tell other programs. An empty path shows the plain colour. */
-export const SET_WALLPAPER = `
-$ErrorActionPreference = 'Stop'
-$desktop = 'HKCU:\\Control Panel\\Desktop'
-Set-ItemProperty $desktop WallpaperStyle $env:LIVERY_STYLE
-Set-ItemProperty $desktop TileWallpaper $env:LIVERY_TILE
-Add-Type -Namespace Desktop -Name Wallpaper -MemberDefinition '[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)] public static extern bool SystemParametersInfo(uint action, uint size, string value, uint flags);'
-if (-not [Desktop.Wallpaper]::SystemParametersInfo(20, 0, [string]$env:LIVERY_PICTURE, 3)) { throw 'Windows refused the picture.' }
+/** Left alone, Windows PowerShell prints an error as a record of several lines, and its last line is not the reason. */
+const orReason = (script: string) => `try {${script}} catch {
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+[Console]::Error.WriteLine(($_.Exception.Message -replace '\\s+', ' '))
+exit 1
+}
 `;
 
-export const SET_APPEARANCE = `
+/** Action 20 sets the wallpaper. Flags 3 save it and tell other programs. An empty path shows the plain colour. */
+export const SET_WALLPAPER = orReason(`
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+$desktop = 'HKCU:\\Control Panel\\Desktop'
+Set-ItemProperty $desktop WallpaperStyle $env:DESKMOOD_STYLE
+Set-ItemProperty $desktop TileWallpaper $env:DESKMOOD_TILE
+Add-Type -Namespace Desktop -Name Wallpaper -MemberDefinition '[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)] public static extern bool SystemParametersInfo(uint action, uint size, string value, uint flags);'
+if (-not [Desktop.Wallpaper]::SystemParametersInfo(20, 0, [string]$env:DESKMOOD_PICTURE, 3)) { throw 'Windows refused the picture.' }
+`);
+
+export const SET_APPEARANCE = orReason(`
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 $theme = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'
 if (-not (Test-Path $theme)) { New-Item $theme -Force | Out-Null }
-Set-ItemProperty $theme AppsUseLightTheme ([int]$env:LIVERY_APPS) -Type DWord
-Set-ItemProperty $theme SystemUsesLightTheme ([int]$env:LIVERY_SYSTEM) -Type DWord
+Set-ItemProperty $theme AppsUseLightTheme ([int]$env:DESKMOOD_APPS) -Type DWord
+Set-ItemProperty $theme SystemUsesLightTheme ([int]$env:DESKMOOD_SYSTEM) -Type DWord
 Add-Type -Namespace Desktop -Name Broadcast -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr wParam, string lParam, uint flags, uint timeout, out UIntPtr result);'
 $result = [UIntPtr]::Zero
 [Desktop.Broadcast]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'ImmersiveColorSet', 2, 1000, [ref]$result) | Out-Null
+`);
+
+export const READ_PROGRAMS = `
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+Get-CimInstance Win32_Process -Filter "SessionId <> 0 AND ProcessId <> $PID" -Property Name | ForEach-Object { $_.Name }
 `;
+
 
 const readSchema = z.object({
   file: z.string().nullable(),
@@ -44,14 +61,16 @@ const readSchema = z.object({
   system: z.number().nullable(),
 });
 
-/** Program names from tasklist's CSV. Session 0 holds system services, which nobody writes a rule about. */
-export const parseTasklist = (csv: string): string[] =>
-  uniqueSorted(
-    csv.split(/\r?\n/).flatMap((line) => {
-      const [name, , , session] = [...line.matchAll(/"([^"]*)"/g)].map((match) => match[1] ?? '');
-      return name && session !== '0' ? [name] : [];
-    }),
-  );
+/** Programs in tasklist's CSV. Session 0 holds system services, which nobody writes a rule about. */
+const tasks = (csv: string): { name: string; pid: string }[] =>
+  csv.split(/\r?\n/).flatMap((line) => {
+    const [name, pid = '', , session] = [...line.matchAll(/"([^"]*)"/g)].map((match) => match[1] ?? '');
+    return name && session !== '0' ? [{ name, pid }] : [];
+  });
+export const parseTasklist = (csv: string): string[] => uniqueSorted(tasks(csv).map(({ name }) => name));
+
+/** tasklist writes in the console's old code page, so only plain names arrive whole. A "?" stands for a lost letter. */
+const isPlain = (name: string) => /^[ -~]+$/.test(name) && !name.includes('?');
 
 export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\\Windows'): DesktopSystem {
   // Full paths, so a program with the same name in the current folder is never started instead.
@@ -62,6 +81,7 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
       ['-NoProfile', '-NonInteractive', '-Command', script],
       { env, changes, timeoutMs: TIMEOUT_MS },
     );
+  let special = { tasks: '', names: [] as string[] };
   const read = async () => readSchema.parse(JSON.parse(await powershell(READ)));
 
   return {
@@ -77,7 +97,7 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
       const first = pictures[0];
       if (!first || first.kind === 'unknown') return;
       const file = first.kind === 'file' ? first.file : '';
-      await powershell(SET_WALLPAPER, { LIVERY_PICTURE: file, LIVERY_STYLE: options['style'] ?? '10', LIVERY_TILE: options['tile'] ?? '0' }, true);
+      await powershell(SET_WALLPAPER, { DESKMOOD_PICTURE: file, DESKMOOD_STYLE: options['style'] ?? '10', DESKMOOD_TILE: options['tile'] ?? '0' }, true);
     },
 
     async getAppearance() {
@@ -87,11 +107,24 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
 
     async setAppearance({ mode, options }) {
       const light = mode === 'light' ? '1' : '0';
-      await powershell(SET_APPEARANCE, { LIVERY_APPS: options['apps'] ?? light, LIVERY_SYSTEM: options['system'] ?? light }, true);
+      await powershell(SET_APPEARANCE, { DESKMOOD_APPS: options['apps'] ?? light, DESKMOOD_SYSTEM: options['system'] ?? light }, true);
     },
 
     async runningApps() {
-      return parseTasklist(await run(path.win32.join(system32, 'tasklist.exe'), ['/fo', 'csv', '/nh'], { timeoutMs: TIMEOUT_MS }));
+      const csv = await run(path.win32.join(system32, 'tasklist.exe'), ['/fo', 'csv', '/nh'], { timeoutMs: TIMEOUT_MS });
+      const damaged = tasks(csv).filter(({ name }) => !isPlain(name));
+      if (damaged.length === 0) return parseTasklist(csv);
+      // PowerShell knows the real names but is slow, so it is asked only when these programs change.
+      const now = damaged.map(({ name, pid }) => `${pid} ${name}`).join('\n');
+      if (special.tasks !== now) {
+        try {
+          const names = (await powershell(READ_PROGRAMS)).split(/\r?\n/).filter((name) => name && !isPlain(name));
+          special = { tasks: now, names };
+        } catch {
+          return parseTasklist(csv);
+        }
+      }
+      return uniqueSorted([...parseTasklist(csv).filter(isPlain), ...special.names]);
     },
 
     async limits() {

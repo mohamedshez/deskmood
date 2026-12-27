@@ -3,6 +3,11 @@ export type Picture = { kind: 'file'; file: string } | { kind: 'colour' } | { ki
 
 export type Wallpaper = {
   pictures: Picture[];
+  /**
+   * Which display each picture belongs to, in the same order, on systems with a picture per display.
+   * When it is given to setWallpaper, only these displays are changed, and those not connected are passed over.
+   */
+  screens?: string[] | undefined;
   /** Settings of this system that travel with the picture, such as how it is fitted. */
   options: Record<string, string>;
   /** False when the system shows something an app cannot put back, such as a moving wallpaper. */
@@ -16,7 +21,7 @@ export type Support = { state: 'ready' | 'limited' | 'unavailable'; detail: stri
 /** Everything that differs between systems. One file per system implements it. */
 export interface DesktopSystem {
   getWallpaper(): Promise<Wallpaper>;
-  /** With fewer pictures than screens, the first one fills the rest. Missing options mean "fill the screen". */
+  /** With fewer pictures than displays and no display named, the first one fills the rest. Missing options mean "fill the screen". */
   setWallpaper(wallpaper: Wallpaper): Promise<void>;
   getAppearance(): Promise<Appearance>;
   setAppearance(appearance: Appearance): Promise<void>;

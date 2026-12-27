@@ -12,7 +12,7 @@ export function StatusLines() {
   if (!state.problem && !paused && !effects) return null;
 
   return (
-    <div data-status className={`border-b border-line px-8 pb-2.5 text-small ${state.platform === 'macos' ? 'pt-2.5 md:pt-11' : 'pt-2.5'}`}>
+    <div data-status className="mx-4 mb-1 rounded-control border border-line bg-card px-4 py-2 text-small md:mx-8">
       {state.problem && (
         <p role="alert" className="flex items-start gap-2 font-semibold text-bad">
           <TriangleAlert size={16} aria-hidden className="mt-0.5 flex-none" />
@@ -20,7 +20,7 @@ export function StatusLines() {
         </p>
       )}
       <div aria-live="polite">
-        {paused && <p>Everything is paused. Widgets are hidden, sounds are muted and rules wait. Your look stays.</p>}
+        {paused && <p>Everything is paused. Widgets are hidden, sounds are muted and rules wait. No rule chooses your look.</p>}
         {effects && (
           <p>
             {effects}{' '}

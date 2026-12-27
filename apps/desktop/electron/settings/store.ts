@@ -1,10 +1,15 @@
-import { existsSync, readFileSync, renameSync } from 'node:fs';
+import { copyFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
-import { defaultSettings, settingsSchema, type Settings } from '@livery/core';
+import { defaultSettings, settingsSchema, type Settings } from '@deskmood/core';
 import { fileTime, writeAtomic } from '../files';
 import { messageOf } from '../result';
+import { isMissing, readSaved } from './saved-file';
 
 const SAVE_DELAY_MS = 400;
+
+/** Why the saved file is not in use, and the word that goes into its new name. */
+const REASONS = { damaged: 'was damaged', unopened: 'could not be opened' } as const;
+type Reason = keyof typeof REASONS;
 
 type Options = { onProblem: (problem: string | null) => void; now?: () => Date };
 
@@ -15,6 +20,8 @@ export class SettingsStore {
   private dirty = false;
   /** What went wrong while loading, kept so a later successful save does not hide it. */
   private loadProblem: string | null = null;
+  /** Set while a file that could not be used is still in its place. Saving would then destroy it. */
+  private inTheWay: Reason | null = null;
 
   constructor(
     private readonly folder: string,
@@ -40,6 +47,8 @@ export class SettingsStore {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     if (!this.dirty) return;
+    if (this.inTheWay) this.setAside(this.inTheWay);
+    if (this.inTheWay) return this.options.onProblem(this.loadProblem);
     try {
       writeAtomic(this.file, `${JSON.stringify(this.current, null, 2)}\n`);
       this.dirty = false;
@@ -49,30 +58,50 @@ export class SettingsStore {
     }
   }
 
+  /** True when the saved settings could not be used, so the defaults were not the user's choice. */
+  get startedOver(): boolean {
+    return this.loadProblem !== null;
+  }
+
   private load(): Settings {
-    if (!existsSync(this.file)) return defaultSettings();
-    let text: string;
+    let text: string | null;
     try {
-      text = readFileSync(this.file, 'utf8');
-    } catch (error) {
-      this.loadProblem = `Your settings file could not be opened, so the defaults are in use. ${messageOf(error)}`;
+      text = readSaved(this.file);
+    } catch {
+      this.setAside('unopened');
       return defaultSettings();
     }
+    if (text === null) return defaultSettings();
     try {
       return settingsSchema.parse(JSON.parse(text));
     } catch {
-      this.loadProblem = this.setAside();
+      this.setAside('damaged');
       return defaultSettings();
     }
   }
 
-  private setAside(): string {
-    const name = `settings.damaged-${fileTime((this.options.now ?? (() => new Date()))())}.json`;
+  /** Gives the file another name, or at least copies it, so that saving cannot destroy it. */
+  private setAside(reason: Reason): void {
+    const name = `settings.${reason}-${fileTime((this.options.now ?? (() => new Date()))())}.json`;
+    const aside = path.join(this.folder, name);
+    const problem = `Your settings file ${REASONS[reason]}, so the defaults are in use.`;
     try {
-      renameSync(this.file, path.join(this.folder, name));
-      return `Your settings file was damaged, so the defaults are in use. The damaged file is kept in the data folder as ${name}.`;
+      try {
+        renameSync(this.file, aside);
+      } catch {
+        copyFileSync(this.file, aside);
+      }
+      this.inTheWay = null;
+      this.loadProblem = `${problem} The ${reason === 'damaged' ? 'damaged' : 'old'} file is kept in the data folder as ${name}.`;
     } catch (error) {
-      return `Your settings file is damaged and could not be moved aside. ${messageOf(error)}`;
+      if (isMissing(error)) {
+        // Someone else took it away, so there is nothing left that saving could destroy.
+        this.inTheWay = null;
+        this.loadProblem = problem;
+        return;
+      }
+      this.inTheWay = reason;
+      this.loadProblem = `${problem} It could not be moved aside, so changes are not being saved. ${messageOf(error)}`;
     }
   }
 }

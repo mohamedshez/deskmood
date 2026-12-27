@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN_LOOKS, contrast } from '@livery/core';
+import { BUILT_IN_LOOKS, contrast } from '@deskmood/core';
 import { accentFor, lookVariables, PAPER } from './look-colours';
 
 describe.each(BUILT_IN_LOOKS)('$name', (look) => {

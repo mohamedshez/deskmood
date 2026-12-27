@@ -1,4 +1,4 @@
-import { contrast, readableOn, type Look, type WidgetId } from '@livery/core';
+import { contrast, readableOn, type Look, type WidgetId } from '@deskmood/core';
 
 /** Sizes at scale 1. The main process makes its windows the same size. */
 export const WIDGET_SIZE: Record<WidgetId, { width: number; height: number }> = {

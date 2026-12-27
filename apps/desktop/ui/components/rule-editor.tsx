@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { allLooks, type Condition, type Rule } from '@livery/core';
+import { allLooks, findLook, type Condition, type Rule } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../lib/app';
 import { DAYS, ruleSentence } from '../lib/describe';
 import { CONDITION_TEXT, newCondition, ruleProblem } from '../lib/rules';
@@ -16,11 +16,23 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
   const store = useStore();
   const { settings } = useAppState();
   const [rule, setRule] = useState(start);
+  // One key for each condition. Number fields keep their own text, so a row must not take over a removed row's fields.
+  const [keys, setKeys] = useState(() => start.when.map(() => crypto.randomUUID()));
   const { run, error, busy } = useRun();
   const problem = ruleProblem(rule);
   // Decided once: saving adds the rule before this closes, and the title must not change.
   const [known] = useState(() => settings.rules.some((r) => r.id === start.id));
   const { when } = rule;
+
+  function addCondition() {
+    setRule({ ...rule, when: [...when, newCondition('on-battery')] });
+    setKeys([...keys, crypto.randomUUID()]);
+  }
+
+  function removeCondition(i: number) {
+    setRule({ ...rule, when: when.toSpliced(i, 1) });
+    setKeys(keys.toSpliced(i, 1));
+  }
 
   async function save() {
     const next = { ...rule, name: rule.name.trim() };
@@ -32,18 +44,18 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
   return (
     <Modal title={known ? 'Edit rule' : 'Make a rule'} onClose={onClose} className="w-[44rem]">
       <form
-        className="space-y-6"
+        className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
       >
-        <label className="block">
-          Name
-          <input className="field mt-1 w-full" value={rule.name} maxLength={60} onChange={(e) => setRule({ ...rule, name: e.target.value })} />
+        <label className="block rounded-card bg-panel p-4">
+          <span className="text-lead font-bold">Name</span>
+          <input className="field mt-2 w-full" value={rule.name} maxLength={60} onChange={(e) => setRule({ ...rule, name: e.target.value })} />
         </label>
 
-        <fieldset>
+        <fieldset className="rounded-card bg-panel p-4">
           <legend className="sr-only">When</legend>
           <div className="mb-2 flex flex-wrap items-center gap-2 text-lead">
             <span className="font-bold">When</span>
@@ -64,12 +76,12 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
               'this is true'
             )}
           </div>
-          <ul className="border-b border-line">
+          <ul className="divide-y divide-line">
             {when.map((condition, i) => (
-              <li key={i} className="flex items-start gap-2 border-t border-line py-2.5">
+              <li key={keys[i]} className="flex items-start gap-2 py-3">
                 <ConditionFields condition={condition} onChange={(next) => setRule({ ...rule, when: when.with(i, next) })} />
                 {when.length > 1 && (
-                  <IconButton label={`Remove condition ${i + 1}`} onClick={() => setRule({ ...rule, when: when.toSpliced(i, 1) })}>
+                  <IconButton label={`Remove condition ${i + 1}`} onClick={() => removeCondition(i)}>
                     <X size={16} aria-hidden />
                   </IconButton>
                 )}
@@ -77,7 +89,7 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
             ))}
           </ul>
           {when.length < MOST_CONDITIONS && (
-            <Button className="mt-3" onClick={() => setRule({ ...rule, when: [...when, newCondition('on-battery')] })}>
+            <Button className="mt-1 bg-card!" onClick={addCondition}>
               <Plus size={16} aria-hidden />
               Add a condition
             </Button>
@@ -86,7 +98,7 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
 
         <Then rule={rule} onChange={(then) => setRule({ ...rule, then })} />
 
-        <div className="actions space-y-3 border-t border-line pt-5">
+        <div className="actions space-y-3 pt-2">
           <p className="max-w-[62ch]" aria-live="polite">
             {problem ? <span className="text-muted">{problem}</span> : ruleSentence(rule, settings.customLooks)}
           </p>
@@ -107,13 +119,19 @@ function Then({ rule, onChange }: { rule: Rule; onChange: (then: Rule['then']) =
   const { settings } = useAppState();
   const { then } = rule;
   return (
-    <fieldset>
-      <legend className="mb-2 text-lead font-bold">then</legend>
+    <fieldset className="rounded-card bg-panel p-4">
+      <legend className="sr-only">then</legend>
+      <p aria-hidden className="mb-3 text-lead font-bold">
+        Then
+      </p>
       <div className="space-y-2.5">
         <label className="flex flex-wrap items-center gap-2">
           change the look to
           <select className="field" value={then.lookId ?? ''} onChange={(e) => onChange({ ...then, lookId: e.target.value || null })}>
             <option value="">no change</option>
+            {then.lookId !== null && !findLook(then.lookId, settings.customLooks) && (
+              <option value={then.lookId}>a look that was deleted</option>
+            )}
             {allLooks(settings.customLooks).map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}
@@ -202,7 +220,7 @@ function Days({ days, onChange }: { days: number[]; onChange: (days: number[]) =
       {WEEK.map((day) => (
         <label
           key={day}
-          className="rounded-control border border-muted px-2 py-0.5 text-small has-checked:bg-ink has-checked:font-semibold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+          className="rounded-control border border-muted bg-card px-2 py-0.5 text-small has-checked:bg-ink has-checked:font-semibold has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
         >
           <input type="checkbox" className="sr-only" aria-label={DAYS[day]} checked={days.includes(day)} onChange={() => toggle(day)} />
           {DAYS[day]?.slice(0, 3)}

@@ -1,4 +1,4 @@
-import type { Facts, Rule } from '@livery/core';
+import type { Facts, Rule } from '@deskmood/core';
 
 const nothing: Rule['then'] = { lookId: null, hideWidgets: false, muteSounds: false, pauseEffects: false };
 

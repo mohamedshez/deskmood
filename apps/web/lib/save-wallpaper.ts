@@ -1,4 +1,4 @@
-import { BRAND, drawLook, type Look } from '@livery/core';
+import { BRAND, drawLook, type Look } from '@deskmood/core';
 
 export type Size = { width: number; height: number };
 

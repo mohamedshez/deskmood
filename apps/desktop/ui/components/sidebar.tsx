@@ -1,61 +1,64 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
-import { BRAND } from '@livery/core';
+import { AppWindow, Activity, House, Palette, Settings, Volume2, Workflow, type LucideIcon } from 'lucide-react';
+import { BRAND, DEFAULT_LOOK } from '@deskmood/core';
 import { useAppState, useSave } from '../lib/app';
-import { VIEWS, VIEW_TEXT, type View } from '../lib/views';
-import { CommandPalette } from './command-palette';
+import { VIEW_GROUPS, VIEW_TEXT, type View } from '../lib/views';
 import { ErrorText } from './controls';
+import { LookCanvas } from './look-canvas';
+
+const ICONS: Record<View, LucideIcon> = {
+  home: House,
+  looks: Palette,
+  widgets: AppWindow,
+  sounds: Volume2,
+  monitor: Activity,
+  rules: Workflow,
+  settings: Settings,
+};
 
 export function Sidebar({ view }: { view: View }) {
-  const { settings, platform } = useAppState();
+  const { settings, platform, version } = useAppState();
   const { save, error } = useSave();
-  const [finding, setFinding] = useState(false);
-  const mac = platform === 'macos';
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'k' || !(mac ? e.metaKey : e.ctrlKey)) return;
-      e.preventDefault();
-      if (!document.querySelector('dialog[open]')) setFinding(true);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mac]);
 
   return (
-    <div className={`flex flex-col border-line bg-panel px-3 pb-5 max-md:border-b md:overflow-y-auto md:border-r ${mac ? 'pt-12' : 'pt-6'}`}>
-      <p className="display px-3 text-[1.375rem] leading-none">{BRAND.name}</p>
+    <div className="flex flex-col border-line bg-card px-3 pb-4 max-md:border-b md:overflow-y-auto md:border-r">
+      {/* On a Mac the window's own buttons sit here, and the space around them moves the window. */}
+      <div className={platform === 'macos' ? 'drag h-11 flex-none' : 'h-4 flex-none'} />
+      <p className="display flex items-center gap-2.5 px-2 text-[1.25rem] leading-none">
+        <span aria-hidden className="block size-8 flex-none overflow-hidden rounded-control">
+          <LookCanvas look={DEFAULT_LOOK} className="size-full" />
+        </span>
+        {BRAND.name}
+      </p>
 
-      <nav aria-label="Pages" className="mt-6">
-        <ul className="flex flex-wrap md:flex-col">
-          {VIEWS.map((v) => (
-            <li key={v}>
-              <a
-                href={`#${v}`}
-                aria-current={v === view ? 'page' : undefined}
-                className="relative block px-3 py-1.5 text-muted hover:text-ink aria-[current=page]:font-bold aria-[current=page]:text-ink aria-[current=page]:before:absolute aria-[current=page]:before:bg-accent max-md:aria-[current=page]:before:inset-x-3 max-md:aria-[current=page]:before:bottom-0 max-md:aria-[current=page]:before:h-1 md:aria-[current=page]:before:inset-y-1.5 md:aria-[current=page]:before:-left-3 md:aria-[current=page]:before:w-1.5"
-              >
-                {VIEW_TEXT[v]}
-              </a>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="Pages" className="mt-5 flex flex-wrap gap-x-1 md:flex-col md:gap-y-4">
+        {VIEW_GROUPS.map(({ title, views }) => (
+          <div key={title ?? 'first'}>
+            {title && <p className="mb-1 px-3 text-small text-muted max-md:hidden">{title}</p>}
+            <ul className="flex flex-wrap gap-0.5 md:flex-col">
+              {views.map((v) => {
+                const Icon = ICONS[v];
+                return (
+                  <li key={v}>
+                    <a
+                      href={`#${v}`}
+                      aria-current={v === view ? 'page' : undefined}
+                      className="relative flex items-center gap-3 rounded-control px-3 py-2 text-muted hover:bg-panel hover:text-ink aria-[current=page]:bg-panel aria-[current=page]:font-bold aria-[current=page]:text-ink aria-[current=page]:before:absolute aria-[current=page]:before:inset-y-2 aria-[current=page]:before:left-0 aria-[current=page]:before:w-1 aria-[current=page]:before:rounded-control aria-[current=page]:before:bg-accent"
+                    >
+                      <Icon size={18} aria-hidden className="flex-none" />
+                      {VIEW_TEXT[v]}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
-      <div className="space-y-4 px-3 pt-6 md:mt-auto">
-        <button
-          type="button"
-          onClick={() => setFinding(true)}
-          aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
-          className="flex w-full items-center gap-2 text-muted hover:text-ink"
-        >
-          <Search size={16} aria-hidden />
-          Find
-          <kbd className="ml-auto font-sans text-small">{mac ? '⌘K' : 'Ctrl K'}</kbd>
-        </button>
-        <label className="flex items-center justify-between gap-1 border-t border-line pt-4 text-[0.875rem] font-semibold whitespace-nowrap">
+      <div className="space-y-3 pt-6 md:mt-auto">
+        <label className="flex items-center justify-between gap-1 rounded-control border border-line px-3 py-2.5 text-[0.875rem] font-semibold whitespace-nowrap">
           Pause everything
           <input
             type="checkbox"
@@ -66,8 +69,8 @@ export function Sidebar({ view }: { view: View }) {
           />
         </label>
         <ErrorText>{error}</ErrorText>
+        <p className="px-3 text-small text-muted">Version {version}</p>
       </div>
-      {finding && <CommandPalette onClose={() => setFinding(false)} />}
     </div>
   );
 }

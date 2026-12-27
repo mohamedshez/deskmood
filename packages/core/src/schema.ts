@@ -115,7 +115,7 @@ export type Settings = z.infer<typeof settingsSchema>;
 export const defaultSettings = (): Settings => settingsSchema.parse({});
 
 export const backupSchema = z.object({
-  kind: z.literal('livery-backup'),
+  kind: z.literal('deskmood-backup'),
   createdAt: z.string(),
   appVersion: z.string(),
   settings: settingsSchema,

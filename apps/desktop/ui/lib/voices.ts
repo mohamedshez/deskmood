@@ -1,4 +1,4 @@
-import type { Cue, Voice } from '@livery/core';
+import type { Cue, Voice } from '@deskmood/core';
 
 type Partial = { type: OscillatorType; from: number; to?: number; at?: number; gain: number; length: number; attack?: number };
 

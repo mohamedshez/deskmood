@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BRAND, CHECKSUMS_FILE, DOWNLOADS, latestDownload, type DownloadId } from '@livery/core';
+import { BRAND, CHECKSUMS_FILE, DOWNLOADS, latestDownload, type DownloadId } from '@deskmood/core';
 import { PageTitle } from '../../components/page-title';
 import { Command, Steps, Topic } from '../../components/steps';
 
@@ -48,7 +48,7 @@ export default function DownloadPage() {
         </ul>
         <p className="mt-5 max-w-[66ch] text-muted">
           Not sure which Mac you have? Open the Apple menu and choose About This Mac. A chip whose name starts with Apple
-          is Apple silicon. If it says Intel, take the Intel one.
+          is Apple silicon. There is no version for Macs with Intel yet.
         </p>
       </div>
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { BRAND, type LiveryApi } from '@livery/core';
+import { BRAND, type DeskmoodApi } from '@deskmood/core';
 import { AppProvider, useAppState } from '../lib/app';
 import { accentStyle } from '../lib/accent';
 import { renderPng } from '../lib/render';
@@ -16,6 +16,7 @@ import { Sounds } from './pages/sounds';
 import { Widgets } from './pages/widgets';
 import { Sidebar } from './sidebar';
 import { StatusLines } from './status-lines';
+import { TopBar } from './top-bar';
 import { UndoProvider } from './undo';
 import { Welcome } from './welcome';
 
@@ -30,7 +31,7 @@ const PAGES: Record<View, () => React.ReactNode> = {
 };
 
 /** This window also draws wallpapers and plays sounds for the main process. */
-function serveMainProcess(api: LiveryApi) {
+function serveMainProcess(api: DeskmoodApi) {
   const stopRender = api.onRenderRequest((request) => {
     void renderPng(request).then((png) => api.finishRender(request.id, png));
   });
@@ -67,19 +68,24 @@ function Frame() {
 
   return (
     <div style={accentStyle(currentLook)} className="bg-paper">
-      {platform === 'macos' && <div className="drag fixed inset-x-0 top-0 z-10 h-10" />}
       {settings.welcomed ? (
         <UndoProvider>
           <div className="min-h-dvh md:grid md:h-dvh md:grid-cols-[13.5rem_minmax(0,1fr)]">
             <Sidebar view={view} />
-            <main key={view} className="flex min-w-0 flex-col md:overflow-y-auto">
-              <StatusLines />
-              <Page />
-            </main>
+            <div className="flex min-w-0 flex-col md:min-h-0">
+              <TopBar />
+              <main key={view} className="flex min-w-0 flex-1 flex-col md:min-h-0 md:overflow-y-auto">
+                <StatusLines />
+                <Page />
+              </main>
+            </div>
           </div>
         </UndoProvider>
       ) : (
-        <Welcome />
+        <>
+          {platform === 'macos' && <div className="drag fixed inset-x-0 top-0 z-10 h-10" />}
+          <Welcome />
+        </>
       )}
     </div>
   );

@@ -18,9 +18,9 @@ describe('systemFrom', () => {
 });
 
 describe('installerFor', () => {
-  it('offers the Intel file only when the browser says Intel', () => {
+  it('offers a Mac with Intel nothing, because there is no version for it', () => {
     expect(installerFor({ system: 'mac', intel: false })).toBe('mac-arm64');
-    expect(installerFor({ system: 'mac', intel: true })).toBe('mac-x64');
+    expect(installerFor({ system: 'mac', intel: true })).toBeNull();
   });
   it('offers nothing for phones', () => {
     expect(installerFor({ system: 'phone', intel: false })).toBeNull();

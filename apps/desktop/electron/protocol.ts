@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { isInside } from './files';
 
 export const SCHEME = 'app';

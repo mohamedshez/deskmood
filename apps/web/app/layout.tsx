@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Archivo } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { LookProvider } from '../components/look-provider';
 import { SiteFooter } from '../components/site-footer';
 import { DESCRIPTION } from '../lib/words';

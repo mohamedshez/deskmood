@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { picture } from '../os/types';
 import { tempFolder } from '../testing/folder';
 import { FakeSystem } from '../testing/system';
@@ -104,5 +104,45 @@ describe('OriginalStore', () => {
     system.setWallpaper = async () => Promise.reject(new Error('Refused'));
     await expect(store.restore(system)).rejects.toThrow('Refused');
     expect(open().summary).not.toBeNull();
+  });
+});
+
+describe('a record that cannot be used', () => {
+  const recordOf = (folder: string) => path.join(folder, 'original.json');
+
+  it('is not written over while it cannot be opened, and is used once it can be', async () => {
+    const { folder, drawings, system, open, file } = setUp();
+    const store = open();
+    await store.record(system);
+    store.markChanged('wallpaper');
+    const text = readFileSync(recordOf(folder), 'utf8');
+    // A folder under that name cannot be read as a file on any system.
+    rmSync(recordOf(folder));
+    mkdirSync(recordOf(folder));
+    const onProblem = vi.fn();
+    const later = new OriginalStore(folder, drawings, onProblem);
+    expect(onProblem).toHaveBeenCalledWith(expect.stringMatching(/could not be opened/));
+    system.wallpaper = picture('/other.png');
+    await expect(later.record(system)).rejects.toThrow(/could not be opened/);
+    await expect(later.restore(system)).rejects.toThrow(/could not be opened/);
+
+    rmSync(recordOf(folder), { recursive: true });
+    writeFileSync(recordOf(folder), text);
+    expect(await later.restore(system)).toBeNull();
+    expect(onProblem).toHaveBeenLastCalledWith(null);
+    expect(system.wallpaper.pictures).toEqual([{ kind: 'file', file }]);
+  });
+
+  it('is kept aside when it is damaged, and the user is told where the pictures are', async () => {
+    const { folder, drawings, system } = setUp();
+    writeFileSync(recordOf(folder), '{"recordedAt": "20');
+    const onProblem = vi.fn();
+    const store = new OriginalStore(folder, drawings, onProblem);
+    const kept = readdirSync(folder).find((name) => name.startsWith('original.damaged-')) ?? '';
+    expect(readFileSync(path.join(folder, kept), 'utf8')).toBe('{"recordedAt": "20');
+    expect(onProblem).toHaveBeenCalledWith(expect.stringContaining(kept));
+    expect(onProblem).toHaveBeenCalledWith(expect.stringContaining(path.join(folder, 'original')));
+    await store.record(system);
+    expect(store.summary).not.toBeNull();
   });
 });

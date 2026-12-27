@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import './globals.css';
 
 const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-archivo' });

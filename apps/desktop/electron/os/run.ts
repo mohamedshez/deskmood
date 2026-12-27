@@ -41,7 +41,7 @@ export const createRun =
     });
   };
 
-/** Records what would have been changed. Used with LIVERY_DRY_RUN=1. */
+/** Records what would have been changed. Used with DESKMOOD_DRY_RUN=1. */
 export class DryRun {
   constructor(private readonly file: string) {}
 

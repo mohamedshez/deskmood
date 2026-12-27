@@ -2,7 +2,7 @@
 
 One look for your whole desktop.
 
-Deskmood is a free, open source control panel for how a computer looks and behaves, on macOS, Windows and Ubuntu. A Deskmood is the paint scheme on a race car or a plane: one design carried across every surface. This does the same for a desktop: a matching wallpaper, a few small widgets, short sounds, and rules that switch things when you play, work or run on battery.
+Deskmood is a free, open source control panel for how a computer looks and behaves, on macOS, Windows and Ubuntu. Pick a look and the whole desktop follows it: a matching wallpaper, a few small widgets, short sounds, and rules that switch things when you play, work or run on battery.
 
 - Nothing changes until you ask. Every effect starts off.
 - Your original wallpaper and appearance are recorded before the first change, so you can put them back.
@@ -14,12 +14,11 @@ Website: <https://deskmood.shez.app>
 
 | Your computer | Needs | Download |
 | --- | --- | --- |
-| Mac with Apple silicon | macOS 13 or later | [Deskmood-mac-apple-silicon.dmg](https://github.com/mohamedshez/Deskmood/releases/latest/download/Deskmood-mac-apple-silicon.dmg) |
-| Mac with Intel | macOS 13 or later | [Deskmood-mac-intel.dmg](https://github.com/mohamedshez/Deskmood/releases/latest/download/Deskmood-mac-intel.dmg) |
-| Windows | Windows 10 or 11, 64-bit | [Deskmood-windows-setup.exe](https://github.com/mohamedshez/Deskmood/releases/latest/download/Deskmood-windows-setup.exe) |
-| Ubuntu | Latest LTS, 64-bit | [Deskmood-ubuntu-amd64.deb](https://github.com/mohamedshez/Deskmood/releases/latest/download/Deskmood-ubuntu-amd64.deb) |
+| Mac with Apple silicon | macOS 13 or later | [Deskmood-mac-apple-silicon.dmg](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-mac-apple-silicon.dmg) |
+| Windows | Windows 10 or 11, 64-bit | [Deskmood-windows-setup.exe](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-windows-setup.exe) |
+| Ubuntu | Latest LTS, 64-bit | [Deskmood-ubuntu-amd64.deb](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-ubuntu-amd64.deb) |
 
-Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. "Chip: Apple" means Apple silicon.
+Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. "Chip: Apple" means Apple silicon. There is no version for Macs with Intel yet.
 
 ## First open
 
@@ -45,7 +44,7 @@ Ubuntu may say the package comes from a third party. The package adds an AppArmo
 
 ### Check your download
 
-Each release has a file called [SHA256SUMS.txt](https://github.com/mohamedshez/Deskmood/releases/latest/download/SHA256SUMS.txt). Work out the checksum of your download and compare it with the line for that file:
+Each release has a file called [SHA256SUMS.txt](https://github.com/mohamedshez/deskmood/releases/latest/download/SHA256SUMS.txt). Work out the checksum of your download and compare it with the line for that file:
 
 ```sh
 shasum -a 256 Deskmood-mac-apple-silicon.dmg     # macOS
@@ -67,8 +66,9 @@ The same letters and numbers mean the file arrived unchanged.
 | Putting your wallpaper back | Not if it was a moving or built-in macOS wallpaper | Not if it was a slideshow, Spotlight, or a different picture per screen | Yes |
 | Widgets | Yes | Yes | Yes, through X11, so some desktops may move them |
 | Processor, memory, disks, network | Yes | Yes | Yes |
-| How busy the graphics are | Depends on the computer | Depends on the computer | Depends on the computer |
-| Temperatures | Depends on the computer | Depends on the computer | Depends on the computer |
+| Processor and graphics names and details | Yes | Yes, for Intel, AMD and others | Yes |
+| How busy the graphics are | Depends on the computer | Depends on the graphics driver | Depends on the graphics driver |
+| Temperatures | Depends on the computer | Graphics only, when the driver reports it | Depends on the computer |
 | Open at login | Yes | Yes | Yes |
 
 When Deskmood cannot put a wallpaper back, it says so and you choose it again in the system settings. The app's home page lists what works on your own computer, so you do not have to guess.
@@ -78,8 +78,8 @@ When Deskmood cannot put a wallpaper back, it says so and you choose it again in
 You need [Node.js](https://nodejs.org) 24 or later.
 
 ```sh
-git clone https://github.com/mohamedshez/Deskmood.git
-cd Deskmood
+git clone https://github.com/mohamedshez/deskmood.git
+cd deskmood
 npm ci
 npm run desktop      # the app, reloading as you edit
 npm run web          # the website
@@ -88,7 +88,7 @@ npm run web          # the website
 To make an installer for the computer you are on:
 
 ```sh
-npm run package --workspace @Deskmood/desktop
+npm run package --workspace @deskmood/desktop
 ```
 
 It lands in `apps/desktop/release`. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks to run before you send a change.

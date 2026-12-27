@@ -1,4 +1,4 @@
-import type { Effects, Settings, SoundEvent, SoundRequest } from '@livery/core';
+import type { Effects, Settings, SoundEvent, SoundRequest } from '@deskmood/core';
 
 const LOW_BATTERY_PERCENT = 20;
 const BUSY_PERCENT = 90;

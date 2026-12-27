@@ -1,5 +1,5 @@
 import { readdirSync, utimesSync } from 'node:fs';
-import { BUILT_IN_LOOKS, type Look, type RenderRequest } from '@livery/core';
+import { BUILT_IN_LOOKS, type Look, type RenderRequest } from '@deskmood/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { tempFolder } from '../testing/folder';
 import { pngOf } from '../testing/system';

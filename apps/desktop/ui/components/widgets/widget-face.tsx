@@ -1,6 +1,6 @@
 'use client';
 
-import type { WidgetId } from '@livery/core';
+import type { WidgetId } from '@deskmood/core';
 import { useAppState } from '../../lib/app';
 import { WIDGET_SIZE, widgetPaint, type WidgetPaint } from '../../lib/widget-paint';
 import { ClockFace } from './clock-face';

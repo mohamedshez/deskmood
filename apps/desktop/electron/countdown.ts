@@ -1,4 +1,4 @@
-import type { AppState } from '@livery/core';
+import type { AppState } from '@deskmood/core';
 
 /** The one countdown timer. */
 export class Countdown {

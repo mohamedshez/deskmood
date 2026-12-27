@@ -17,7 +17,7 @@ export function Report() {
   }
 
   return (
-    <Section title="Report" note="Useful when you ask for help.">
+    <Section title="Report" note="Useful when you ask for help." className="self-stretch">
       <p className="max-w-[62ch]">
         A short text about this computer and what works on it. It leaves out names, notes, private paths and your programs. You see it
         before it is saved.
@@ -43,7 +43,7 @@ function ReportText({ text, onClose }: { text: string; onClose: () => void }) {
 
   return (
     <Modal title="Report" onClose={onClose} className="w-[44rem]">
-      <pre tabIndex={0} aria-label="Report text" className="max-h-[50vh] overflow-auto border border-line bg-panel p-4 font-sans text-small whitespace-pre-wrap">
+      <pre tabIndex={0} aria-label="Report text" className="max-h-[50vh] overflow-auto rounded-control border border-line bg-panel p-4 font-sans text-small whitespace-pre-wrap">
         {text}
       </pre>
       <div className="mt-5 flex flex-wrap items-center gap-3">

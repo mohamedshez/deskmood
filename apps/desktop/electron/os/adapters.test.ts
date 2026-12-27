@@ -76,7 +76,7 @@ describe('Windows', () => {
       {
         file: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
         args: ['-NoProfile', '-NonInteractive', '-Command', win.SET_WALLPAPER],
-        options: { env: { LIVERY_PICTURE: file, LIVERY_STYLE: '10', LIVERY_TILE: '0' }, changes: true, timeoutMs: 20_000 },
+        options: { env: { DESKMOOD_PICTURE: file, DESKMOOD_STYLE: '10', DESKMOOD_TILE: '0' }, changes: true, timeoutMs: 20_000 },
       },
     ]);
   });
@@ -84,7 +84,7 @@ describe('Windows', () => {
   it('puts back how a picture was fitted', async () => {
     const { system, commands } = open({ ...found, style: 6, tile: 1 });
     await system.setWallpaper(await system.getWallpaper());
-    expect(commands[1]?.options?.env).toEqual({ LIVERY_PICTURE: 'C:\\a.jpg', LIVERY_STYLE: '6', LIVERY_TILE: '1' });
+    expect(commands[1]?.options?.env).toEqual({ DESKMOOD_PICTURE: 'C:\\a.jpg', DESKMOOD_STYLE: '6', DESKMOOD_TILE: '1' });
   });
 
   it('tells a picture, a plain colour and a slideshow apart', async () => {
@@ -102,14 +102,67 @@ describe('Windows', () => {
     await system.setAppearance(before);
     await system.setAppearance({ mode: 'light', options: {} });
     expect(commands.slice(1).map((command) => command.options?.env)).toEqual([
-      { LIVERY_APPS: '0', LIVERY_SYSTEM: '1' },
-      { LIVERY_APPS: '1', LIVERY_SYSTEM: '1' },
+      { DESKMOOD_APPS: '0', DESKMOOD_SYSTEM: '1' },
+      { DESKMOOD_APPS: '1', DESKMOOD_SYSTEM: '1' },
     ]);
   });
 
   it('lists programs without system services', () => {
     const csv = '"System","4","Services","0","144 K"\r\n"Code.exe","10","Console","1","90,000 K"\r\n"Code.exe","11","Console","1","9 K"\r\nINFO: x\r\n';
     expect(win.parseTasklist(csv)).toEqual(['Code.exe']);
+  });
+
+  describe('program names', () => {
+    const line = (name: string) => `"${name}","10","Console","1","9 K"\r\n`;
+    const names = async (tasklist: string, powershell: () => string) => {
+      const { run, commands } = fakeRun(({ file }) => (file.endsWith('tasklist.exe') ? tasklist : powershell()));
+      return { apps: await win.windows(run, 'C:\\Windows').runningApps(), commands };
+    };
+
+    it.each(['B\uFFFDcher.exe', '????.exe'])('asks PowerShell when tasklist could not write a name: %s', async (damaged) => {
+      const { apps, commands } = await names(line('Code.exe') + line(damaged), () => 'Code.exe\r\nBücher.exe\r\nBücher.exe\r\n');
+      expect(apps).toEqual(['Bücher.exe', 'Code.exe']);
+      expect(commands[1]?.args.at(-1)).toBe(win.READ_PROGRAMS);
+      expect(commands[1]?.options?.changes).toBeFalsy();
+    });
+
+    it('asks again only when the programs with such names change', async () => {
+      let tasklist = line('B\uFFFDcher.exe');
+      const { run, commands } = fakeRun(({ file }) => (file.endsWith('tasklist.exe') ? tasklist : 'Bücher.exe\r\n'));
+      const system = win.windows(run, 'C:\\Windows');
+      const asked = () => commands.filter(({ file }) => file.endsWith('powershell.exe')).length;
+      await system.runningApps();
+      tasklist += line('Code.exe');
+      expect(await system.runningApps()).toEqual(['Bücher.exe', 'Code.exe']);
+      expect(asked()).toBe(1);
+      tasklist += line('S\uFFFDmtliche.exe');
+      await system.runningApps();
+      expect(asked()).toBe(2);
+    });
+
+    it('starts no PowerShell for plain names, because this runs every few seconds', async () => {
+      const { apps, commands } = await names(line('Code.exe'), () => '');
+      expect(apps).toEqual(['Code.exe']);
+      expect(commands).toHaveLength(1);
+    });
+
+    it('keeps the plain names when PowerShell is blocked', async () => {
+      const blocked = () => {
+        throw new Error('blocked');
+      };
+      expect((await names(line('Code.exe') + line('B\uFFFDcher.exe'), blocked)).apps).toContain('Code.exe');
+    });
+  });
+
+  it.each([
+    ['wallpaper', win.SET_WALLPAPER],
+    ['appearance', win.SET_APPEARANCE],
+  ])('ends a failed %s change with the reason on one line, not with an error record', (_, script) => {
+    const [work = '', failed = ''] = script.split('} catch {');
+    expect(work.trimStart()).toMatch(/^try \{\s+\$ErrorActionPreference = 'Stop'/);
+    expect(failed).toContain('[Console]::OutputEncoding = [Text.Encoding]::UTF8');
+    expect(failed).toContain("[Console]::Error.WriteLine(($_.Exception.Message -replace '\\s+', ' '))");
+    expect(failed).toMatch(/exit 1\s+\}\s*$/);
   });
 });
 

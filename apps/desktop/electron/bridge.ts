@@ -1,4 +1,4 @@
-import { CHANNEL } from '@livery/core';
+import { CHANNEL } from '@deskmood/core';
 import { ipcMain, type BrowserWindow, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { answer, type Calls, type Role } from './calls';
 import { isOurs } from './security';

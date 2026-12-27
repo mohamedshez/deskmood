@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { Copy, Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { BUILT_IN_LOOKS, type Look } from '@livery/core';
+import { BUILT_IN_LOOKS, type Look } from '@deskmood/core';
 import { useAppState, useRun, useSave, useStore } from '../../lib/app';
 import { dateAndTime, fileName } from '../../lib/format';
 import { copyOf, newLook, toggleFavourite } from '../../lib/looks';
-import { Button, Check, ErrorText, IconButton, PageTitle, Section } from '../controls';
+import { done, putBack } from '../../lib/put-back';
+import { Button, Cards, Check, ErrorText, IconButton, PageTitle, Section } from '../controls';
 import { LookEditor } from '../look-editor';
 import { LookTile } from '../look-tile';
 import { useUndo } from '../undo';
@@ -18,19 +19,22 @@ export function Looks() {
 
   return (
     <div className="page">
-      <PageTitle note="Press a look to apply it. Copy any look to make your own.">Looks</PageTitle>
-      <ApplyChoices />
-
-      <LookSheet title="Yours" looks={customLooks} custom onEdit={setEditing}>
-        <Button onClick={() => setEditing(newLook())}>
+      <div className="flex flex-wrap items-start justify-between gap-x-6">
+        <PageTitle note="Press a look to apply it. Copy any look to make your own.">Looks</PageTitle>
+        <Button kind="main" className="mb-6" onClick={() => setEditing(newLook())}>
           <Plus size={16} aria-hidden />
           Make a look
         </Button>
-      </LookSheet>
+      </div>
+
+      <LookSheet title="Yours" looks={customLooks} custom onEdit={setEditing} />
       <LookSheet title="Included" looks={BUILT_IN_LOOKS} onEdit={setEditing} />
 
-      <OwnPicture />
-      <PutBack />
+      <Cards>
+        <ApplyChoices />
+        <OwnPicture />
+        <PutBack />
+      </Cards>
       {editing && <LookEditor key={editing.id} start={editing} onClose={() => setEditing(null)} />}
     </div>
   );
@@ -41,22 +45,21 @@ function ApplyChoices() {
   const { save, error } = useSave();
   const { wallpaper, systemAppearance } = settings.apply;
   return (
-    <fieldset className="mb-10 border-y border-line py-4">
-      <legend className="sr-only">What applying a look changes</legend>
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
-        <span aria-hidden className="font-semibold">
-          Applying a look changes
-        </span>
-        <Check label="Wallpaper" checked={wallpaper} onChange={(on) => void save({ apply: { wallpaper: on } })} />
-        <Check
-          label="The system’s light or dark setting"
-          checked={systemAppearance}
-          onChange={(on) => void save({ apply: { systemAppearance: on } })}
-        />
-      </div>
-      {!wallpaper && !systemAppearance && <p className="mt-1 text-small text-muted">Only the widgets and this window will change.</p>}
+    <Section title="Applying a look changes" className="lg:col-span-2">
+      <fieldset>
+        <legend className="sr-only">What applying a look changes</legend>
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+          <Check label="Wallpaper" checked={wallpaper} onChange={(on) => void save({ apply: { wallpaper: on } })} />
+          <Check
+            label="The system’s light or dark setting"
+            checked={systemAppearance}
+            onChange={(on) => void save({ apply: { systemAppearance: on } })}
+          />
+        </div>
+      </fieldset>
+      {!wallpaper && !systemAppearance && <p className="text-small text-muted">Only the widgets and this window will change.</p>}
       <ErrorText>{error}</ErrorText>
-    </fieldset>
+    </Section>
   );
 }
 
@@ -65,10 +68,9 @@ type SheetProps = {
   looks: readonly Look[];
   custom?: boolean;
   onEdit: (look: Look) => void;
-  children?: React.ReactNode;
 };
 
-function LookSheet({ title, looks, custom = false, onEdit, children }: SheetProps) {
+function LookSheet({ title, looks, custom = false, onEdit }: SheetProps) {
   const { settings } = useAppState();
   const { save, error } = useSave();
   const store = useStore();
@@ -76,22 +78,29 @@ function LookSheet({ title, looks, custom = false, onEdit, children }: SheetProp
   const { customLooks, favourites } = settings;
 
   async function remove(look: Look) {
-    const before = { customLooks, favourites };
+    const at = customLooks.findIndex((l) => l.id === look.id);
+    const favouriteAt = favourites.indexOf(look.id);
+    // Other changes may be saved before the undo, so it adds the look to what is there by then.
+    const undo = async () => {
+      const now = store.getState()?.settings;
+      if (!now || now.customLooks.some((l) => l.id === look.id)) return done;
+      return store.save({
+        customLooks: putBack(now.customLooks, look, at),
+        ...(favouriteAt >= 0 && !now.favourites.includes(look.id) && { favourites: putBack(now.favourites, look.id, favouriteAt) }),
+      });
+    };
     const result = await save({
       customLooks: customLooks.filter((l) => l.id !== look.id),
       favourites: favourites.filter((f) => f !== look.id),
     });
-    if (result.ok) offerUndo({ text: `${look.name} was deleted.`, undo: () => store.save(before) });
+    if (result.ok) offerUndo({ text: `${look.name} was deleted.`, undo });
   }
 
   return (
-    <section className="mb-12">
-      <div className="mb-3 flex min-h-9 items-center justify-between gap-4">
-        <h2 className="text-lead font-bold">{title}</h2>
-        {children}
-      </div>
-      {looks.length === 0 && <p className="text-muted">None yet. Start from scratch here, or copy one of the looks below.</p>}
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-x-5 gap-y-6">
+    <section className="mb-8">
+      <h2 className="mb-3 text-lead font-bold">{title}</h2>
+      {looks.length === 0 && <p className="text-muted">None yet. Start from scratch, or copy one of the looks below.</p>}
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-4">
         {looks.map((look) => (
           <LookTile key={look.id} look={look}>
             <IconButton
@@ -125,13 +134,18 @@ function LookSheet({ title, looks, custom = false, onEdit, children }: SheetProp
 
 function OwnPicture() {
   const { api } = useStore();
-  const { picture } = useAppState().settings;
+  const { settings, currentLook, effects } = useAppState();
+  const { picture } = settings;
+  // A rule can be in effect without its look, after the original desktop was put back.
+  const covered = currentLook !== null && currentLook.id === effects.lookId && settings.apply.wallpaper;
   const { run, error, busy } = useRun();
   return (
-    <Section title="Your own picture" note="The look still colours the widgets.">
+    <Section title="Your own picture" note="The look still colours the widgets." className="self-stretch">
       {picture && (
         <p>
-          The wallpaper is <strong className="font-semibold break-all">{fileName(picture)}</strong>.
+          {covered ? 'A rule has changed the look. Your picture, ' : 'The wallpaper is '}
+          <strong className="font-semibold break-all">{fileName(picture)}</strong>
+          {covered ? ', comes back when the rule ends.' : '.'}
         </p>
       )}
       <div className="flex flex-wrap gap-3">
@@ -154,7 +168,7 @@ function PutBack() {
   const { original } = useAppState();
   const { run, error, busy } = useRun();
   return (
-    <Section title="Your original desktop">
+    <Section title="Your original desktop" className="self-stretch">
       {original ? (
         <>
           <p className="max-w-[62ch]">

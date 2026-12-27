@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN_LOOKS, lookSchema } from '@livery/core';
+import { BUILT_IN_LOOKS, lookSchema } from '@deskmood/core';
 import { composeSurface } from './composition';
 
 describe('composeSurface', () => {

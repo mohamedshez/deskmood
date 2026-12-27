@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BRAND, type AppState, type Settings } from '@livery/core';
+import { BRAND, type AppState, type Settings } from '@deskmood/core';
 import { app, dialog, screen, shell, type BrowserWindow } from 'electron';
 import type { Backups } from './backup';
 import { writeBackup } from './backup';

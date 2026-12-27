@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { BackupPreview } from '@livery/core';
+import type { BackupPreview } from '@deskmood/core';
 import { useRun, useStore } from '../../lib/app';
 import { dateAndTime, fileName } from '../../lib/format';
 import { Button, ErrorText, Section } from '../controls';
@@ -25,7 +25,7 @@ export function Backup() {
   }
 
   return (
-    <Section title="Backup" note="One file with your looks, rules, widgets, sounds and note.">
+    <Section title="Backup" note="One file with your looks, rules, widgets, sounds and note." className="self-stretch">
       <div className="flex flex-wrap items-center gap-3">
         <Button disabled={busy} onClick={() => void save()}>
           Save a backup

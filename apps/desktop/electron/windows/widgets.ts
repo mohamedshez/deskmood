@@ -1,4 +1,4 @@
-import { WIDGET_IDS, type AppState, type WidgetId } from '@livery/core';
+import { WIDGET_IDS, type AppState, type WidgetId } from '@deskmood/core';
 import { BrowserWindow, screen } from 'electron';
 import { platform } from '../os';
 import { lockContents, prepareSession, safePreferences, uiOrigin } from '../security';

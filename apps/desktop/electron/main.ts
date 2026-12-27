@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { app, Menu, protocol } from 'electron';
 import { Bridge } from './bridge';
 import { Controller } from './controller';
@@ -14,13 +14,21 @@ import { messageOf } from './result';
 import { SCHEME } from './protocol';
 import { selfTest, selfTestFile, writeSelfTest } from './self-test';
 import { AppTray } from './tray';
+import { runOnX11 } from './x11';
+
+// Before anything else, so the waiting process touches no folder, no display and no single-instance lock.
+// Not in development, where the end-to-end tests are attached to this very process.
+if (platform === 'linux' && app.isPackaged) {
+  const code = runOnX11(process.argv);
+  if (code !== null) app.exit(code);
+}
 
 const testFile = selfTestFile(process.argv);
-const changesAllowed = process.env['LIVERY_ALLOW_DESKTOP_CHANGES'] === '1';
+const changesAllowed = process.env['DESKMOOD_ALLOW_DESKTOP_CHANGES'] === '1';
 // A self-test changes nothing unless it was told it may.
-const isDryRun = process.env['LIVERY_DRY_RUN'] === '1' || (testFile !== null && !changesAllowed);
+const isDryRun = process.env['DESKMOOD_DRY_RUN'] === '1' || (testFile !== null && !changesAllowed);
 
-const chosenFolder = process.env['LIVERY_DATA_DIR'];
+const chosenFolder = process.env['DESKMOOD_DATA_DIR'];
 if (chosenFolder) app.setPath('userData', path.resolve(chosenFolder));
 else if (testFile) app.setPath('userData', mkdtempSync(path.join(os.tmpdir(), `${BRAND.slug}-self-test-`)));
 const folder = app.getPath('userData');
@@ -28,8 +36,6 @@ mkdirSync(folder, { recursive: true });
 // Keeps Chromium's own files out of the folder the user can open.
 app.setPath('sessionData', path.join(folder, 'browser'));
 
-// Widgets need to place themselves, which Wayland does not allow.
-if (platform === 'linux') app.commandLine.appendSwitch('ozone-platform', 'x11');
 // Sounds play without a click in the window first, because the window is often hidden.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (platform === 'windows') app.setAppUserModelId(BRAND.appId);

@@ -1,4 +1,4 @@
-import type { Result } from '@livery/core';
+import type { Result } from '@deskmood/core';
 
 export const done: Result = { ok: true, value: undefined };
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value });

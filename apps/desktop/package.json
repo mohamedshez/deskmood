@@ -1,11 +1,11 @@
 {
-  "name": "@livery/desktop",
-  "productName": "Livery",
-  "desktopName": "livery.desktop",
+  "name": "@deskmood/desktop",
+  "productName": "Deskmood",
+  "desktopName": "deskmood.desktop",
   "version": "0.1.0",
   "private": true,
   "description": "One look for your whole desktop.",
-  "homepage": "https://livery.shez.app",
+  "homepage": "https://deskmood.shez.app",
   "license": "MIT",
   "author": { "name": "Mohamed Shez", "email": "2903699+mohamedshez@users.noreply.github.com" },
   "main": "dist/main.cjs",
@@ -23,7 +23,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@livery/core": "0.1.0",
+    "@deskmood/core": "0.1.0",
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "^19",

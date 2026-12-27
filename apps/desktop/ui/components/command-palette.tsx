@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { WIDGET_IDS, allLooks, type Result } from '@livery/core';
+import { WIDGET_IDS, allLooks, type Result } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../lib/app';
 import { WIDGET_TEXT } from '../lib/describe';
 import { matching } from '../lib/search';
@@ -101,7 +101,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         e.preventDefault();
         onClose();
       }}
-      className="mt-[12vh] w-[34rem] max-w-[calc(100vw-3rem)] border border-ink bg-paper"
+      className="mt-[12vh] w-[34rem] max-w-[calc(100vw-3rem)] rounded-card border border-muted bg-card overflow-hidden"
     >
       <input
         autoFocus
@@ -127,7 +127,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             role="option"
             aria-selected={c === active}
             onClick={() => void start(c)}
-            className="flex cursor-pointer justify-between gap-4 px-5 py-1.5 not-aria-selected:hover:bg-panel aria-selected:bg-ink aria-selected:text-paper"
+            className="flex cursor-pointer justify-between gap-4 px-5 py-1.5 not-aria-selected:hover:bg-panel aria-selected:bg-accent aria-selected:text-accent-ink"
           >
             {c.label}
             <span className={c === active ? '' : 'text-muted'}>{c.group}</span>

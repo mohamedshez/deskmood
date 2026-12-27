@@ -3,19 +3,52 @@ import type { Cue, Look, Settings, SoundEvent, WidgetId } from './schema';
 
 /**
  * The contract between the desktop main process and its interface.
- * The preload script exposes `LiveryApi` as `window.livery`. Nothing else crosses the boundary.
+ * The preload script exposes `DeskmoodApi` as `window.deskmood`. Nothing else crosses the boundary.
  */
 
 export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string };
 
 export type Platform = 'macos' | 'windows' | 'linux';
 
+/** What the computer says about its processor. null means it does not report that figure. */
+export type Processor = {
+  model: string;
+  vendor: string | null;
+  /** Real cores. Threads are what the system shows as processors. */
+  cores: number | null;
+  threads: number;
+  /** Only for processors that mix two kinds of core. */
+  coreKinds: { performance: number; efficiency: number } | null;
+  baseMhz: number | null;
+  /** Average speed over all threads now. */
+  mhz: number | null;
+  /** The largest shared cache. */
+  cacheBytes: number | null;
+  percent: number | null;
+  /** Use of each thread, in the order the system lists them. */
+  threadPercents: number[];
+  temperature: number | null;
+};
+
+export type Graphics = {
+  model: string;
+  vendor: string | null;
+  kind: 'built-in' | 'separate' | 'virtual' | null;
+  driver: string | null;
+  /** Memory of its own, not what it borrows from the computer. */
+  memoryBytes: number | null;
+  memoryUsedBytes: number | null;
+  percent: number | null;
+  temperature: number | null;
+  fanRpm: number | null;
+};
+
 /** One figure per part. null means this computer does not report it. */
 export type Snapshot = {
   at: number;
-  cpu: { model: string; percent: number | null; temperature: number | null; cores: number };
+  cpu: Processor;
   memory: { usedBytes: number; totalBytes: number };
-  gpus: { model: string; percent: number | null; temperature: number | null }[];
+  gpus: Graphics[];
   disks: { name: string; usedBytes: number; totalBytes: number }[];
   network: { downBytesPerSecond: number | null; upBytesPerSecond: number | null };
   battery: { percent: number; charging: boolean; onBattery: boolean } | null;
@@ -78,7 +111,7 @@ export type SettingsPatch = {
   apply?: Partial<Settings['apply']>;
 };
 
-export interface LiveryApi {
+export interface DeskmoodApi {
   getState(): Promise<AppState>;
   updateSettings(patch: SettingsPatch): Promise<Result>;
 
@@ -133,16 +166,16 @@ export interface LiveryApi {
 
 /** Channel names. One request channel per method keeps validation in one table. */
 export const CHANNEL = {
-  call: 'livery:call',
-  state: 'livery:state',
-  snapshot: 'livery:snapshot',
-  render: 'livery:render',
-  rendered: 'livery:rendered',
-  sound: 'livery:sound',
+  call: 'deskmood:call',
+  state: 'deskmood:state',
+  snapshot: 'deskmood:snapshot',
+  render: 'deskmood:render',
+  rendered: 'deskmood:rendered',
+  sound: 'deskmood:sound',
 } as const;
 
 declare global {
   interface Window {
-    livery?: LiveryApi;
+    deskmood?: DeskmoodApi;
   }
 }

@@ -1,4 +1,4 @@
-import { DEFAULT_LOOK } from '@livery/core';
+import { DEFAULT_LOOK } from '@deskmood/core';
 import { lookSvg } from '../../lib/svg-painter';
 
 export const dynamic = 'force-static';

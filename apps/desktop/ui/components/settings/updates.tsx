@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Platform, UpdateInfo } from '@livery/core';
+import type { Platform, UpdateInfo } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../../lib/app';
 import { fileName, fileSize } from '../../lib/format';
 import { Button, ErrorText, LinkButton, Section } from '../controls';
@@ -24,7 +24,7 @@ export function Updates() {
   }
 
   return (
-    <Section title="Updates" note="Checked only when you ask.">
+    <Section title="Updates" note="Checked only when you ask." className="self-stretch">
       <div className="flex flex-wrap items-center gap-4">
         <Button disabled={busy} onClick={() => void check()}>
           {busy ? 'Checking' : 'Check for an update'}

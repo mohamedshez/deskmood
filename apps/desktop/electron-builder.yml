@@ -1,7 +1,7 @@
 # Installer names must match DOWNLOADS in packages/core/src/brand.ts.
 # build/packaging.test.ts compares the two.
-appId: app.shez.livery
-productName: Livery
+appId: app.shez.deskmood
+productName: Deskmood
 copyright: Copyright © 2026 Mohamed Shez
 directories:
   output: release
@@ -22,9 +22,6 @@ extraResources:
     to: tray
 electronLanguages:
   - en
-
-# Gives the two Mac installers their final names.
-afterAllArtifactBuild: ./build/name-installers.mjs
 
 # The app never updates itself, so no update feed is written.
 publish: null
@@ -48,11 +45,11 @@ mac:
   hardenedRuntime: false
   gatekeeperAssess: false
   extendInfo:
-    NSAppleEventsUsageDescription: Livery uses this to switch your Mac between light and dark when you apply a look, and to put it back.
+    NSAppleEventsUsageDescription: Deskmood uses this to switch your Mac between light and dark when you apply a look, and to put it back.
 dmg:
-  artifactName: Livery-mac-${arch}.dmg
+  artifactName: Deskmood-mac-apple-silicon.dmg
   writeUpdateInfo: false
-  title: Livery
+  title: Deskmood
   contents:
     - x: 150
       y: 200
@@ -68,7 +65,7 @@ win:
       arch: x64
   requestedExecutionLevel: asInvoker
 nsis:
-  artifactName: Livery-windows-setup.exe
+  artifactName: Deskmood-windows-setup.exe
   oneClick: false
   perMachine: false
   allowElevation: false
@@ -79,7 +76,10 @@ nsis:
 
 linux:
   icon: build/icons
-  executableName: livery
+  executableName: deskmood
+  # Chromium picks the display system before our code runs. See electron/x11.ts.
+  executableArgs:
+    - --ozone-platform=x11
   syncDesktopName: true
   category: Utility
   synopsis: One look for your whole desktop.
@@ -89,8 +89,8 @@ linux:
 # electron-builder's own package scripts install an AppArmor profile that lets
 # this one program use the Chromium sandbox on Ubuntu, so the sandbox stays on.
 deb:
-  artifactName: Livery-ubuntu-amd64.deb
-  packageName: livery
+  artifactName: Deskmood-ubuntu-amd64.deb
+  packageName: deskmood
   packageCategory: utils
   priority: optional
   recommends: []

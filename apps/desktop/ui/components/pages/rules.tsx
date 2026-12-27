@@ -1,14 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
-import type { Rule } from '@livery/core';
+import { AppWindow, ArrowDown, ArrowUp, BatteryMedium, Clock, Cpu, Hourglass, Pencil, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import type { Condition, Rule } from '@deskmood/core';
 import { useAppState, useSave, useStore } from '../../lib/app';
 import { ruleSentence } from '../../lib/describe';
+import { done, putBack } from '../../lib/put-back';
 import { exampleRules, move, newRule } from '../../lib/rules';
-import { Button, ErrorText, IconButton, PageTitle } from '../controls';
+import { Button, ErrorText, IconButton, PageTitle, Section } from '../controls';
 import { RuleEditor } from '../rule-editor';
 import { useUndo } from '../undo';
+
+const ICON: Record<Condition['type'], LucideIcon> = {
+  time: Clock,
+  'app-running': AppWindow,
+  'on-battery': BatteryMedium,
+  'cpu-above': Cpu,
+  idle: Hourglass,
+};
 
 export function Rules() {
   const { settings, platform } = useAppState();
@@ -18,36 +27,35 @@ export function Rules() {
 
   return (
     <div className="page">
-      <PageTitle note="Rules change things for you while something is true, and put them back afterwards.">Rules</PageTitle>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <p className="max-w-[58ch]">
-          When several rules want to change the look, the one highest in the list wins. Hiding widgets and muting sounds add up.
-        </p>
-        <Button kind={rules.length ? 'plain' : 'main'} onClick={() => setEditing(newRule())}>
+      <div className="flex flex-wrap items-start justify-between gap-x-8 max-sm:mb-6">
+        <PageTitle note="Rules change things for you while something is true, and put them back afterwards.">Rules</PageTitle>
+        <Button kind="main" onClick={() => setEditing(newRule())}>
           <Plus size={16} aria-hidden />
           Make a rule
         </Button>
       </div>
 
       {rules.length === 0 ? (
-        <p className="border-y border-line py-8 text-muted">No rules yet. Make one, or start from an example below.</p>
+        <p className="rounded-card border border-line bg-card p-5 text-muted">No rules yet. Make one, or start from an example below.</p>
       ) : (
-        <ol className="border-b border-line">
+        <ol className="space-y-4">
           {rules.map((rule, i) => (
             <RuleRow key={rule.id} rule={rule} index={i} onEdit={() => setEditing(rule)} />
           ))}
         </ol>
       )}
+      <p className="mt-3 mb-6 max-w-[70ch] text-small text-muted">
+        When several rules want to change the look, the one highest in the list wins. Hiding widgets and muting sounds add up.
+      </p>
 
       {examples.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-2 text-lead font-bold">Ready-made examples</h2>
-          <ul>
+        <Section title="Ready-made examples">
+          <ul className="divide-y divide-line">
             {examples.map((rule) => (
               <Example key={rule.name} rule={rule} />
             ))}
           </ul>
-        </section>
+        </Section>
       )}
       {editing && <RuleEditor key={editing.id} start={editing} onClose={() => setEditing(null)} />}
     </div>
@@ -64,23 +72,34 @@ function RuleRow({ rule, index, onEdit }: { rule: Rule; index: number; onEdit: (
 
   async function remove() {
     const result = await save({ rules: rules.filter((r) => r.id !== rule.id) });
-    if (result.ok) offerUndo({ text: `“${rule.name}” was deleted.`, undo: () => store.save({ rules }) });
+    // Other changes may be saved before the undo, so it adds the rule to what is there by then.
+    const undo = async () => {
+      const now = store.getState()?.settings.rules;
+      return !now || now.some((r) => r.id === rule.id) ? done : store.save({ rules: putBack(now, rule, index) });
+    };
+    if (result.ok) offerUndo({ text: `“${rule.name}” was deleted.`, undo });
   }
 
   return (
-    <li className="flex flex-wrap items-start gap-x-5 gap-y-2 border-t border-line py-4">
-      <span aria-hidden className="w-5 text-lead font-bold text-muted tabular-nums">
+    <li className={`flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border bg-card p-5 ${active ? 'border-good' : 'border-line'}`}>
+      <span aria-hidden className="w-3 font-bold text-muted tabular-nums">
         {index + 1}
       </span>
-      <div className="min-w-60 flex-1">
-        <p className="text-lead leading-snug font-bold">
+      <TriggerIcon rule={rule} />
+      <div className="min-w-52 flex-1">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lead leading-snug font-bold">
           {rule.name}
-          {active && <span className="ml-3 text-small font-semibold text-good">In effect now</span>}
+          {active && (
+            <span className="inline-flex items-center gap-1.5 text-small font-semibold text-good">
+              <span aria-hidden className="size-2 rounded-full bg-good" />
+              In effect now
+            </span>
+          )}
         </p>
-        <p className="max-w-[62ch] text-muted">{ruleSentence(rule, customLooks)}</p>
+        <p className="mt-0.5 max-w-[62ch] text-muted">{ruleSentence(rule, customLooks)}</p>
         <ErrorText>{error}</ErrorText>
       </div>
-      <div className="flex items-center gap-0.5">
+      <div className="ml-auto flex items-center gap-0.5">
         <IconButton label={`Move ${rule.name} up`} disabled={index === 0} onClick={() => void save({ rules: move(rules, index, index - 1) })}>
           <ArrowUp size={17} aria-hidden />
         </IconButton>
@@ -110,14 +129,25 @@ function RuleRow({ rule, index, onEdit }: { rule: Rule; index: number; onEdit: (
   );
 }
 
+/** Shows what the rule waits for. With several conditions it is the first one. */
+function TriggerIcon({ rule }: { rule: Rule }) {
+  const Icon = ICON[rule.when[0]?.type ?? 'time'];
+  return (
+    <span className="flex size-10 flex-none items-center justify-center rounded-control bg-panel">
+      <Icon size={19} aria-hidden />
+    </span>
+  );
+}
+
 function Example({ rule }: { rule: Rule }) {
   const { settings } = useAppState();
   const { save, error } = useSave();
   return (
-    <li className="flex items-start justify-between gap-6 border-t border-line py-3">
-      <div>
+    <li className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
+      <TriggerIcon rule={rule} />
+      <div className="min-w-0 flex-1">
         <p className="font-semibold">{rule.name}</p>
-        <p className="text-muted">{ruleSentence(rule, settings.customLooks)}</p>
+        <p className="text-small text-muted">{ruleSentence(rule, settings.customLooks)}</p>
         <ErrorText>{error}</ErrorText>
       </div>
       <Button aria-label={`Add ${rule.name}`} onClick={() => void save({ rules: [...settings.rules, rule] })}>

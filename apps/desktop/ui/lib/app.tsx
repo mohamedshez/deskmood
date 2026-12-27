@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, use, useEffect, useState, useSyncExternalStore } from 'react';
-import { BRAND, type AppState, type LiveryApi, type Result, type SettingsPatch, type Snapshot } from '@livery/core';
+import { BRAND, type AppState, type DeskmoodApi, type Result, type SettingsPatch, type Snapshot } from '@deskmood/core';
 import { findApi } from './bridge';
 import { createStore, type Store } from './store';
 
@@ -10,7 +10,7 @@ const StoreContext = createContext<Store | null>(null);
 type Props = {
   children: React.ReactNode;
   /** Runs before the first request to the main process, so listeners are ready for its first question. */
-  onConnect?: (api: LiveryApi) => () => void;
+  onConnect?: (api: DeskmoodApi) => () => void;
 };
 
 export function AppProvider({ children, onConnect }: Props) {

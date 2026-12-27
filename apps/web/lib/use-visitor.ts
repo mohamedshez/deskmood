@@ -11,7 +11,7 @@ let asked = false;
 const read = () =>
   (visitor ??= { system: systemFrom(navigator.userAgent, navigator.maxTouchPoints), intel: false });
 
-/** Only Chromium says whether a Mac has an Intel processor. Elsewhere both installers are offered. */
+/** Only Chromium says whether a Mac has an Intel processor. Elsewhere the page only names the Macs the app runs on. */
 function subscribe(changed: () => void) {
   const hints = (navigator as Navigator & { userAgentData?: ClientHints }).userAgentData;
   if (!asked && read().system === 'mac' && hints?.getHighEntropyValues) {

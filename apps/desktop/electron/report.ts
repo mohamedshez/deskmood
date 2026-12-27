@@ -1,4 +1,4 @@
-import { BRAND, SOUND_EVENTS, WIDGET_IDS, type AppState } from '@livery/core';
+import { BRAND, SOUND_EVENTS, WIDGET_IDS, type AppState } from '@deskmood/core';
 
 export type ReportFacts = {
   arch: string;

@@ -1,4 +1,4 @@
-import { BRAND, type Pattern } from '@livery/core';
+import { BRAND, type Pattern } from '@deskmood/core';
 
 export const DESCRIPTION = `${BRAND.name} gives your computer a wallpaper, desktop widgets and sounds that belong together. Free, for Mac, Windows and Ubuntu. No account.`;
 

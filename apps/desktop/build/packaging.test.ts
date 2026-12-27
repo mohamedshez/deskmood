@@ -1,14 +1,10 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BRAND, DOWNLOADS } from '@livery/core';
-import { afterAll, expect, it } from 'vitest';
-import nameInstallers from './name-installers.mjs';
+import { BRAND, DOWNLOADS } from '@deskmood/core';
+import { expect, it } from 'vitest';
+import { X11_SWITCH } from '../electron/x11';
 
 const config = readFileSync(fileURLToPath(new URL('../electron-builder.yml', import.meta.url)), 'utf8');
-const folder = mkdtempSync(join(tmpdir(), 'livery-names-'));
-afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 it('packages the app under the brand name and id', () => {
   expect(config).toContain(`\nappId: ${BRAND.appId}\n`);
@@ -16,17 +12,13 @@ it('packages the app under the brand name and id', () => {
   expect(config).toContain(`packageName: ${BRAND.slug}\n`);
 });
 
-it('gives the Windows and Ubuntu installers the names the website links to', () => {
-  expect(config).toContain(`artifactName: ${DOWNLOADS['windows-x64'].file}\n`);
-  expect(config).toContain(`artifactName: ${DOWNLOADS['linux-x64'].file}\n`);
+it('gives every installer the name the website links to', () => {
+  for (const { file } of Object.values(DOWNLOADS)) expect(config).toContain(`artifactName: ${file}\n`);
 });
 
-it('gives the Mac installers the names the website links to', () => {
-  const built = ['arm64', 'x64'].map((arch) => join(folder, `Livery-mac-${arch}.dmg`));
-  for (const path of built) writeFileSync(path, '');
-  nameInstallers({ artifactPaths: built });
-  expect(config).toContain('artifactName: Livery-mac-${arch}.dmg\n');
-  expect(readdirSync(folder).sort()).toEqual([DOWNLOADS['mac-arm64'].file, DOWNLOADS['mac-x64'].file].sort());
+it('opens on X11 from the Ubuntu applications menu, because Chromium chooses before any of our code runs', () => {
+  const linux = config.slice(config.indexOf('\nlinux:\n'), config.indexOf('\ndeb:\n'));
+  expect(linux).toContain(`\n  executableArgs:\n    - ${X11_SWITCH}\n`);
 });
 
 it('never turns the Chromium sandbox off', () => {

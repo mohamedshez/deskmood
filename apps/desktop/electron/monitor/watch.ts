@@ -1,4 +1,4 @@
-import type { Facts, Settings, SoundEvent } from '@livery/core';
+import type { Facts, Settings, SoundEvent } from '@deskmood/core';
 import { BusyCpu, Hourly, LowBattery } from './alerts';
 import { CpuMeter, SteadyCpu } from './cpu';
 

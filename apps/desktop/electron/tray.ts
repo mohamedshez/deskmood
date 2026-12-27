@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { BRAND, BUILT_IN_LOOKS, type AppState } from '@livery/core';
+import { BRAND, BUILT_IN_LOOKS, type AppState } from '@deskmood/core';
 import { app, Menu, nativeImage, Tray, type MenuItemConstructorOptions } from 'electron';
 import { platform } from './os';
 

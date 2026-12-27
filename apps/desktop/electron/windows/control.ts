@@ -1,4 +1,4 @@
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { app, BrowserWindow, nativeTheme } from 'electron';
 import { platform } from '../os';
 import { lockContents, prepareSession, safePreferences, uiOrigin } from '../security';

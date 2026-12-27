@@ -21,12 +21,24 @@ const results = [];
 const check = (name, ok, detail = '') => results.push({ name, result: ok ? 'passed' : 'failed', detail });
 check.skip = (name, reason) => results.push({ name, result: 'skipped', detail: reason });
 
-const start = (args, env) => spawn(platform.app, args, { env: { ...process.env, ...env }, stdio: 'inherit' });
+// On Linux a start without the X11 switch waits for a second process, so both are kept in a group and stopped together.
+const isGroup = process.platform === 'linux';
+const start = (args, env, program = platform.app) =>
+  spawn(program, args, { env: { ...process.env, ...env }, stdio: 'inherit', detached: isGroup });
+
+function stop(child, signal = 'SIGTERM') {
+  if (!isGroup || !child.pid) return child.kill(signal);
+  try {
+    process.kill(-child.pid, signal);
+  } catch (error) {
+    if (error.code !== 'ESRCH') throw error; // ESRCH: every process of the group has ended
+  }
+}
 
 function finished(child, seconds) {
   return new Promise((done, fail) => {
     const timer = setTimeout(() => {
-      child.kill('SIGKILL');
+      stop(child, 'SIGKILL');
       fail(new Error(`The app did not finish within ${seconds} seconds.`));
     }, seconds * 1000);
     child.once('error', fail);
@@ -39,15 +51,19 @@ function finished(child, seconds) {
 
 async function selfTest() {
   const file = join(resultFolder, 'self-test.json');
-  const code = await finished(start([`--self-test=${file}`], { LIVERY_ALLOW_DESKTOP_CHANGES: '1' }), 90);
+  const code = await finished(start([`--self-test=${file}`], { DESKMOOD_ALLOW_DESKTOP_CHANGES: '1' }), 90);
   if (!existsSync(file)) throw new Error(`The app wrote no self-test report. It ended with code ${code}.`);
   const report = JSON.parse(readFileSync(file, 'utf8'));
   for (const item of report.checks) check(`Self-test: ${item.name}`, item.ok, item.detail);
   check('The self-test passed', report.ok === true && code === 0, `Version ${report.version}, exit code ${code}`);
 }
 
+const dryRun = (folder) => ({ DESKMOOD_DRY_RUN: '1', DESKMOOD_DATA_DIR: join(process.env.RUNNER_TEMP, folder) });
+
 async function photograph() {
-  const child = start([], { LIVERY_DRY_RUN: '1', LIVERY_DATA_DIR: join(process.env.RUNNER_TEMP, 'livery-screenshot') });
+  const env = dryRun('deskmood-screenshot');
+  const [program, ...args] = platform.menuCommand?.() ?? [platform.app];
+  const child = start(args, env, program);
   let ended = false;
   child.once('exit', () => (ended = true));
   child.once('error', () => (ended = true));
@@ -63,11 +79,27 @@ async function photograph() {
     } catch (error) {
       check.skip('Screenshot', `This machine does not allow one: ${error.message}`);
     }
+    if (platform.whileRunningFromTerminal) {
+      const code = await finished(start([], env), 30);
+      check('A second start hands over to the open app', code === 0 && !ended, `Exit code ${code}`);
+    }
   } finally {
     if (!ended) {
-      child.kill();
+      stop(child);
       await wait(3000);
     }
+  }
+}
+
+async function openFromTerminal() {
+  const child = start([], dryRun('deskmood-terminal'));
+  child.once('error', () => undefined); // the check below then finds no process
+  try {
+    await wait(12_000);
+    platform.whileRunningFromTerminal(check);
+  } finally {
+    stop(child);
+    await wait(3000);
   }
 }
 
@@ -76,6 +108,7 @@ for (const [name, step] of [
   ['Install', () => platform.install(installer, check)],
   ['Self-test', selfTest],
   ['Open the app', photograph],
+  ...(platform.whileRunningFromTerminal ? [['Open the app from a terminal', openFromTerminal]] : []),
   ['Uninstall', () => platform.uninstall(check)],
 ]) {
   try {

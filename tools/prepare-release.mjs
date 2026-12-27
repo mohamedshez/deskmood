@@ -1,5 +1,5 @@
 /**
- * Checks that all four installers are there, then writes their checksums and the release notes.
+ * Checks that every installer is there, then writes their checksums and the release notes.
  * Usage: node tools/prepare-release.mjs <folder with the installers> <file for the notes>
  */
 import { createHash } from 'node:crypto';

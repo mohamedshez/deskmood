@@ -1,7 +1,7 @@
 'use client';
 
 import { useAppState, useRun, useSave, useStore } from '../../lib/app';
-import { Choice, ErrorText, LinkButton, PageTitle, Section, Switch } from '../controls';
+import { Cards, Choice, ErrorText, LinkButton, PageTitle, Section, Switch } from '../controls';
 import { Backup } from '../settings/backup';
 import { Report } from '../settings/report';
 import { Updates } from '../settings/updates';
@@ -16,15 +16,17 @@ export function SettingsPage() {
   return (
     <div className="page">
       <PageTitle>Settings</PageTitle>
-      <Theme />
-      <Starting />
-      <Backup />
-      <Section title="Privacy" note="Nothing you make or do is sent anywhere.">
-        <Privacy />
-      </Section>
-      <Report />
-      <Updates />
-      <About />
+      <Cards>
+        <Theme />
+        <Starting />
+        <Backup />
+        <Report />
+        <Section title="Privacy" note="Nothing you make or do is sent anywhere." className="lg:col-span-2">
+          <Privacy />
+        </Section>
+        <Updates />
+        <About />
+      </Cards>
     </div>
   );
 }
@@ -33,7 +35,7 @@ function Theme() {
   const { settings } = useAppState();
   const { save, error } = useSave();
   return (
-    <Section title="This window">
+    <Section title="This window" className="self-stretch">
       <Choice legend="Theme" hideLegend value={settings.theme} options={THEMES} onChange={(theme) => void save({ theme })} />
       <ErrorText>{error}</ErrorText>
     </Section>
@@ -47,7 +49,7 @@ function Starting() {
   const start = capabilities.find((c) => c.id === 'launch-at-login');
   const place = platform === 'macos' ? 'menu bar' : platform === 'windows' ? 'notification area' : 'top bar';
   return (
-    <Section title="Starting and closing">
+    <Section title="Starting and closing" className="self-stretch">
       <Switch
         label="Start when I sign in"
         note={start && start.state !== 'ready' ? start.detail : undefined}
@@ -70,7 +72,7 @@ function Starting() {
 const READS = [
   ['Looks', 'Your wallpaper and light or dark setting, once, so they can be put back', 'In the data folder'],
   ['Your own picture', 'The one file you choose', 'It stays where it is. Its location is in the data folder'],
-  ['Monitor and widgets', 'Processor, memory, graphics, disk, network and battery figures', 'In memory for two minutes, then gone'],
+  ['Monitor and widgets', 'Names and figures of the processor, graphics, memory, disks, network and battery', 'In memory for two minutes, then gone'],
   ['Rules', 'The time, battery, how long you have been away, and names of running programs', 'Your rules are in the data folder. The list of programs is not kept'],
   ['Note', 'What you type in it', 'In the data folder, and in backups you save'],
   ['Updates', 'The latest version number, from GitHub, only when you press the button', 'Not kept'],
@@ -112,7 +114,7 @@ function About() {
   const { version, osName, dataFolder } = useAppState();
   const { run, error } = useRun();
   return (
-    <Section title="About">
+    <Section title="About" className="self-stretch">
       <p>
         Version {version}, on {osName}
       </p>

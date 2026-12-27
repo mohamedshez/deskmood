@@ -1,6 +1,6 @@
 import { statSync } from 'node:fs';
 import path from 'node:path';
-import type { Platform } from '@livery/core';
+import type { Platform } from '@deskmood/core';
 
 const COMMON = ['png', 'jpg', 'jpeg'];
 export const pictureTypes = (platform: Platform): string[] =>

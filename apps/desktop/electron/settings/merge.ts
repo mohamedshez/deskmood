@@ -1,4 +1,4 @@
-import { SOUND_EVENTS, WIDGET_IDS, cueSchema, settingsSchema, widgetSchema, type Result, type Settings } from '@livery/core';
+import { SOUND_EVENTS, WIDGET_IDS, cueSchema, settingsSchema, widgetSchema, type Result, type Settings } from '@deskmood/core';
 import { z } from 'zod';
 import { fail, ok } from '../result';
 

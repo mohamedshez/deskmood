@@ -1,4 +1,4 @@
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { z } from 'zod';
 import type { Run } from './run';
 import { uniqueSorted, type DesktopSystem, type Picture } from './types';
@@ -13,28 +13,40 @@ const PERMISSION_TIMEOUT_MS = 60_000;
  */
 export const PLACEHOLDER = '/System/Library/CoreServices/DefaultDesktop.heic';
 
-export const READ_WALLPAPER = `
+/** The number of a display can change when it is connected again. Its UUID stays the same. */
+const DISPLAY_ID = `
 ObjC.import('AppKit');
-function run() {
-  const screens = $.NSScreen.screens;
-  const files = [];
-  for (let i = 0; i < screens.count; i++) {
-    const url = $.NSWorkspace.sharedWorkspace.desktopImageURLForScreen(screens.objectAtIndex(i));
-    files.push(url.isNil() ? null : ObjC.unwrap(url.path));
-  }
-  return JSON.stringify(files);
+ObjC.bindFunction('CGDisplayCreateUUIDFromDisplayID', ['@', ['unsigned int']]);
+ObjC.bindFunction('CFUUIDCreateString', ['@', ['void *', '@']]);
+function displayId(screen) {
+  const number = ObjC.unwrap(screen.deviceDescription.objectForKey('NSScreenNumber'));
+  const uuid = $.CGDisplayCreateUUIDFromDisplayID(number);
+  return uuid.isNil() ? 'display-' + number : ObjC.unwrap($.CFUUIDCreateString(null, uuid));
 }`;
 
-export const SET_WALLPAPER = `
-ObjC.import('AppKit');
+export const READ_WALLPAPER = `${DISPLAY_ID}
+function run() {
+  const screens = $.NSScreen.screens;
+  const found = [];
+  for (let i = 0; i < screens.count; i++) {
+    const screen = screens.objectAtIndex(i);
+    const url = $.NSWorkspace.sharedWorkspace.desktopImageURLForScreen(screen);
+    found.push({ screen: displayId(screen), file: url.isNil() ? null : ObjC.unwrap(url.path) });
+  }
+  return JSON.stringify(found);
+}`;
+
+/** Takes the files, and optionally the displays they belong to. Other displays are then left alone. */
+export const SET_WALLPAPER = `${DISPLAY_ID}
 function run(argv) {
   const files = JSON.parse(argv[0]);
+  const ids = argv.length > 1 ? JSON.parse(argv[1]) : null;
   const screens = $.NSScreen.screens;
   const options = $.NSMutableDictionary.dictionary;
   options.setObjectForKey($.NSNumber.numberWithInt(3), $.NSWorkspaceDesktopImageScalingKey);
   options.setObjectForKey($.NSNumber.numberWithBool(true), $.NSWorkspaceDesktopImageAllowClippingKey);
   for (let i = 0; i < screens.count; i++) {
-    const file = i < files.length ? files[i] : files[0];
+    const file = ids ? files[ids.indexOf(displayId(screens.objectAtIndex(i)))] : i < files.length ? files[i] : files[0];
     if (!file) continue;
     const error = Ref();
     const done = $.NSWorkspace.sharedWorkspace.setDesktopImageURLForScreenOptionsError(
@@ -75,20 +87,26 @@ const script = (source: string, ...args: string[]) => ['-l', 'JavaScript', '-e',
 
 const NO_OPTIONS: Record<string, string> = {};
 
+const foundFile = z.string().nullable();
+/** Each entry names its display. A plain list of files is understood too. */
+const foundWallpapers = z.union([z.array(z.object({ screen: z.string(), file: foundFile })), z.array(foundFile)]);
+
 /** Darwin 23 is macOS 14. */
 export function macos(run: Run, darwinMajor: number): DesktopSystem {
   return {
     async getWallpaper() {
-      const files = z.array(z.string().nullable()).parse(JSON.parse(await run(OSASCRIPT, script(READ_WALLPAPER))));
+      const found = foundWallpapers.parse(JSON.parse(await run(OSASCRIPT, script(READ_WALLPAPER))));
+      const files = found.map((entry) => (typeof entry === 'object' && entry ? entry.file : entry));
+      const screens = found.flatMap((entry) => (typeof entry === 'object' && entry ? [entry.screen] : []));
       const pictures = files.map((file): Picture => (file ? { kind: 'file', file } : { kind: 'unknown' }));
       const hidden = files.length === 0 || files.some((file) => !file || (file === PLACEHOLDER && darwinMajor >= 23));
-      return { pictures, options: {}, exact: !hidden };
+      return { pictures, screens: screens.length === files.length ? screens : undefined, options: {}, exact: !hidden };
     },
 
-    async setWallpaper({ pictures }) {
+    async setWallpaper({ pictures, screens }) {
       const files = pictures.map((p) => (p.kind === 'file' ? p.file : null));
       if (files.every((file) => file === null)) return;
-      await run(OSASCRIPT, script(SET_WALLPAPER, JSON.stringify(files)), { changes: true });
+      await run(OSASCRIPT, script(SET_WALLPAPER, JSON.stringify(files), ...(screens ? [JSON.stringify(screens)] : [])), { changes: true });
     },
 
     async getAppearance() {

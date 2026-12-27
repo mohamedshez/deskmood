@@ -1,6 +1,6 @@
 'use client';
 
-import { BUILT_IN_LOOKS } from '@livery/core';
+import { BUILT_IN_LOOKS } from '@deskmood/core';
 import { useLook } from './look-provider';
 import { Painting } from './painting';
 

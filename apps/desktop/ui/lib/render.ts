@@ -1,4 +1,4 @@
-import { drawLook, type RenderRequest } from '@livery/core';
+import { drawLook, type RenderRequest } from '@deskmood/core';
 
 /** Draws a look as a PNG at the exact size the main process asked for. Returns null when it cannot. */
 export async function renderPng({ look, width, height }: RenderRequest): Promise<Uint8Array | null> {

@@ -1,12 +1,13 @@
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BUILT_IN_LOOKS, type Look } from '@livery/core';
+import { BUILT_IN_LOOKS, type Look } from '@deskmood/core';
 import { describe, expect, it } from 'vitest';
 import { picture } from '../os/types';
 import { tempFolder } from '../testing/folder';
 import { FakeSystem, pngOf } from '../testing/system';
 import { Desktop, SUPERSEDED } from './desktop';
 import { Drawings } from './drawings';
+import { FakeScreens } from './fake-screens';
 import { OriginalStore } from './original';
 
 const [first, second] = BUILT_IN_LOOKS as [Look, Look, ...Look[]];
@@ -45,7 +46,7 @@ describe('Desktop', () => {
     const old = desktop.show(of(first), all);
     const newer = desktop.show(of(second), all);
     finish(1);
-    expect(await newer).toEqual({ ok: true, value: undefined });
+    expect(await newer).toEqual({ ok: true, value: null });
     finish(0);
     expect(await old).toEqual({ ok: false, error: SUPERSEDED });
     expect(system.wallpapersSet).toHaveLength(1);
@@ -106,5 +107,380 @@ describe('Desktop', () => {
     expect(pending).toEqual([]);
     expect(system.wallpapersSet).toEqual([]);
     expect(system.appearancesSet).toHaveLength(1);
+  });
+});
+
+/** A desktop whose drawings are ready at once. */
+function ready<S extends FakeSystem>(makeSystem: (file: (name: string) => string) => S) {
+  const folder = tempFolder();
+  const file = (name: string) => {
+    const made = path.join(folder, name);
+    writeFileSync(made, name);
+    return made;
+  };
+  const system = makeSystem(file);
+  const drawings = new Drawings(path.join(folder, 'drawings'));
+  const open = () => {
+    const original = new OriginalStore(folder, drawings.folder);
+    const size = () => ({ width: 100, height: 50 });
+    return { original, desktop: new Desktop({ folder, system, original, drawings, size, render: async () => pngOf(100, 50) }) };
+  };
+  return { folder, file, system, drawings, open, ...open() };
+}
+
+const light = BUILT_IN_LOOKS.find((look) => look.mode === 'light') as Look;
+const dark = BUILT_IN_LOOKS.find((look) => look.mode === 'dark') as Look;
+const onlyMode = { wallpaper: false, systemAppearance: true };
+const onlyWallpaper = { wallpaper: true, systemAppearance: false };
+
+describe('what is recorded just before a change', () => {
+  it('is the wallpaper of that moment when only light and dark mode had been changed before', async () => {
+    const { desktop, system, file } = ready((make) => new FakeSystem(picture(make('old.jpg'))));
+    await desktop.show(of(dark), onlyMode);
+    const chosenLater = picture(file('chosen-later.jpg'));
+    system.wallpaper = chosenLater;
+    await desktop.show(of(light), all);
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(system.wallpaper.pictures).toEqual(chosenLater.pictures);
+  });
+
+  it('is the mode of that moment when only the wallpaper had been changed before', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('old.jpg'))));
+    await desktop.show(of(dark), onlyWallpaper);
+    system.appearance = { mode: 'dark', options: { chosen: 'later' } };
+    await desktop.show(of(light), all);
+    await desktop.restore(NOTHING);
+    expect(system.appearance).toEqual({ mode: 'dark', options: { chosen: 'later' } });
+  });
+
+  it('stays the first one while a part is changed again and again', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('old.jpg'))));
+    const { pictures } = system.wallpaper;
+    for (const look of [dark, light, dark]) await desktop.show(of(look), all);
+    await desktop.restore(NOTHING);
+    expect(system.wallpaper.pictures).toEqual(pictures);
+    expect(system.appearance.mode).toBe('light');
+  });
+});
+
+describe('several displays', () => {
+  const two = () => ready((make) => new FakeScreens({ A: make('a.jpg'), B: make('b.jpg') }));
+
+  it('records a display that is connected after the first look, before it is painted', async () => {
+    const { desktop, system, file, drawings } = ready((make) => new FakeScreens({ A: make('a.jpg') }));
+    const a = system.shows.get('A');
+    await desktop.show(of(first), all);
+    const c = file('c.jpg');
+    system.shows.set('C', c);
+    // The new display is listed first, as macOS does with the main one.
+    system.connected = ['C', 'A'];
+    await desktop.show(of(first), all);
+    expect(system.shows.get('C')).toContain(drawings.folder);
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(Object.fromEntries(system.shows)).toEqual({ A: a, C: c });
+  });
+
+  it('puts each picture back on its own display when their order has changed', async () => {
+    const { desktop, system } = two();
+    const before = Object.fromEntries(system.shows);
+    await desktop.show(of(first), all);
+    system.connected.reverse();
+    await desktop.restore(NOTHING);
+    expect(Object.fromEntries(system.shows)).toEqual(before);
+  });
+
+  it('keeps the original of a display that is away, also after a restart, and puts it back when it returns', async () => {
+    const { desktop, original, system, open, folder } = two();
+    const before = Object.fromEntries(system.shows);
+    await desktop.show(of(first), all);
+    system.connected = ['A'];
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: expect.stringMatching(/not connected/) });
+    expect(system.shows.get('A')).toBe(before['A']);
+    expect(system.shows.get('B')).not.toBe(before['B']);
+    expect(original.summary).toBeNull();
+
+    const later = open();
+    expect(later.original.summary).toBeNull();
+    expect(await later.desktop.resume()).toBeNull();
+    // Meanwhile the user chose something else on the display that was done.
+    system.shows.set('A', '/chosen.jpg');
+    system.connected = ['B', 'A'];
+    expect(await later.desktop.resume()).toEqual({ ok: true, value: null });
+    expect(Object.fromEntries(system.shows)).toEqual({ A: '/chosen.jpg', B: before['B'] });
+    expect(existsSync(path.join(folder, 'original.json'))).toBe(false);
+    expect(await later.desktop.resume()).toBeNull();
+  });
+
+  it('uses the kept copy when the picture of the returning display is gone', async () => {
+    const { desktop, system } = two();
+    await desktop.show(of(first), all);
+    system.connected = ['A'];
+    await desktop.restore(NOTHING);
+    writeFileSync(path.join(path.dirname(system.shows.get('A') ?? ''), 'b.jpg'), 'replaced');
+    system.connected = ['A', 'B'];
+    await desktop.resume();
+    expect(readFileSync(system.shows.get('B') ?? '', 'utf8')).toBe('b.jpg');
+  });
+
+  it('records a display that is connected while the system asks for permission to change the mode', async () => {
+    const { desktop, system, file, drawings } = two();
+    const before = { ...Object.fromEntries(system.shows), C: file('c.jpg') };
+    const setAppearance = system.setAppearance.bind(system);
+    system.setAppearance = async (appearance) => {
+      if (!system.shows.has('C')) system.shows.set('C', before.C);
+      system.connected = ['A', 'B', 'C'];
+      await setAppearance(appearance);
+    };
+    expect(await desktop.show(of(dark), all)).toEqual({ ok: true, value: null });
+    expect(system.shows.get('C')).toContain(drawings.folder);
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(Object.fromEntries(system.shows)).toEqual(before);
+  });
+
+  it('keeps every original when no display at all is connected', async () => {
+    const { desktop, system } = two();
+    const before = Object.fromEntries(system.shows);
+    await desktop.show(of(first), all);
+    system.connected = [];
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: expect.stringMatching(/not connected/) });
+    system.connected = ['A', 'B'];
+    expect(await desktop.resume()).toEqual({ ok: true, value: null });
+    expect(Object.fromEntries(system.shows)).toEqual(before);
+  });
+
+  it('leaves a picture alone that the user chose for a returned display while the app was closed', async () => {
+    const { desktop, system, open, folder } = two();
+    await desktop.show(of(first), all);
+    system.connected = ['A'];
+    await desktop.restore(NOTHING);
+    system.connected = ['A', 'B'];
+    system.shows.set('B', '/chosen.jpg');
+    const later = open();
+    expect(await later.desktop.resume()).toEqual({ ok: true, value: null });
+    expect(system.shows.get('B')).toBe('/chosen.jpg');
+    expect(existsSync(path.join(folder, 'original.json'))).toBe(false);
+  });
+
+  it('puts the original back on a returned display that still shows the picture used instead of a look', async () => {
+    const { desktop, system, open, file } = two();
+    const before = Object.fromEntries(system.shows);
+    await desktop.show({ look: null, picture: file('own.jpg') }, all);
+    await desktop.show(of(first), all);
+    await desktop.show({ look: null, picture: file('own.jpg') }, all);
+    system.connected = ['A'];
+    await desktop.restore(NOTHING);
+    system.connected = ['A', 'B'];
+    expect(await open().desktop.resume()).toEqual({ ok: true, value: null });
+    expect(Object.fromEntries(system.shows)).toEqual(before);
+  });
+
+  it('still knows the original of a display that was away when a new look came', async () => {
+    const { desktop, original, system } = two();
+    const before = Object.fromEntries(system.shows);
+    await desktop.show(of(first), all);
+    system.connected = ['A'];
+    await desktop.restore(NOTHING);
+    await desktop.show(of(second), all);
+    expect(original.summary).not.toBeNull();
+    system.connected = ['A', 'B'];
+    expect(await desktop.resume()).toBeNull();
+    await desktop.show(of(second), all);
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(Object.fromEntries(system.shows)).toEqual(before);
+  });
+
+  it('adds a new display to a record from an older version', async () => {
+    const { system, folder, open, drawings, file } = two();
+    const a = system.shows.get('A') ?? '';
+    const saved = {
+      recordedAt: '2026-05-01T10:00:00.000Z',
+      wallpaper: { pictures: [{ kind: 'file', file: a, copy: null, sha256: null }], options: {}, exact: true },
+      appearance: { mode: 'light', options: {} },
+      changed: { wallpaper: true, appearance: false },
+    };
+    writeFileSync(path.join(folder, 'original.json'), JSON.stringify(saved));
+    system.shows.set('A', path.join(drawings.folder, 'look-1.png'));
+    const c = file('c.jpg');
+    system.shows.set('C', c);
+    system.connected = ['C', 'A'];
+    const { desktop, original } = open();
+    expect(original.summary).toEqual({ recordedAt: saved.recordedAt, canRestoreWallpaper: true });
+    await desktop.show(of(first), all);
+    await desktop.restore(NOTHING);
+    expect(system.shows.get('A')).toBe(a);
+    expect(system.shows.get('C')).toBe(c);
+  });
+});
+
+describe('a system that refuses', () => {
+  const refusal = async () => Promise.reject(new Error('Not allowed'));
+
+  it('does not count light and dark mode as changed, so everything can still be put back', async () => {
+    const { desktop, original, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    await desktop.show(of(dark), onlyWallpaper);
+    system.setAppearance = refusal;
+    expect(await desktop.show(of(dark), all)).toEqual({ ok: false, error: 'Not allowed' });
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(original.summary).toBeNull();
+  });
+
+  it('leaves a mode alone that the user chose after the refusal', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    const allowed = system.setAppearance.bind(system);
+    system.setAppearance = refusal;
+    await desktop.show(of(dark), all);
+    system.setAppearance = allowed;
+    system.appearance = { ...system.appearance, mode: 'dark' };
+    await desktop.show(of(dark), onlyWallpaper);
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(system.appearance.mode).toBe('dark');
+  });
+
+  it('leaves the wallpaper alone when light and dark mode cannot be changed', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    system.setAppearance = refusal;
+    expect(await desktop.show(of(dark), all)).toEqual({ ok: false, error: 'Not allowed' });
+    expect(system.wallpapersSet).toEqual([]);
+  });
+
+  it('goes back to the mode of before when the wallpaper cannot be changed', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    system.setWallpaper = refusal;
+    expect(await desktop.show(of(dark), all)).toEqual({ ok: false, error: 'Not allowed' });
+    expect(system.appearance.mode).toBe('light');
+  });
+
+  it('goes back to the mode of before when the wallpaper cannot be read any more', async () => {
+    const { desktop, original, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    const allowed = system.setAppearance.bind(system);
+    system.setAppearance = async (appearance) => {
+      await allowed(appearance);
+      system.refuses = appearance.mode === 'dark';
+    };
+    expect(await desktop.show(of(dark), all)).toEqual({ ok: false, error: 'No answer' });
+    expect(system.appearance.mode).toBe('light');
+    expect(system.wallpapersSet).toEqual([]);
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(original.summary).toBeNull();
+  });
+
+  it('still tells that switching by itself may have stopped, after going back to the mode of before', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('mine.jpg')), { mode: 'light', options: { auto: '1' } }));
+    // As on macOS, where choosing a mode ends the switching.
+    system.setAppearance = async ({ mode }) => void (system.appearance = { mode, options: {} });
+    system.setWallpaper = refusal;
+    expect(await desktop.show(of(dark), all)).toEqual({ ok: false, error: 'Not allowed' });
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: expect.stringMatching(/choose Auto again/) });
+  });
+
+  it('does not count the wallpaper as changed when it is still the same after a refusal', async () => {
+    const { desktop, original, system, file } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    const allowed = system.setWallpaper.bind(system);
+    system.setWallpaper = refusal;
+    await desktop.show(of(dark), all);
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(original.summary).toBeNull();
+
+    await desktop.show(of(dark), all);
+    const chosenLater = picture(file('chosen-later.jpg'));
+    system.wallpaper = chosenLater;
+    system.setWallpaper = allowed;
+    await desktop.show(of(dark), all);
+    await desktop.restore(NOTHING);
+    expect(system.wallpaper.pictures).toEqual(chosenLater.pictures);
+  });
+
+  it('is asked again after a restart for a look it never got to show', async () => {
+    const { desktop, open, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    const allowed = system.setAppearance.bind(system);
+    system.setAppearance = refusal;
+    await desktop.follow(of(dark), all);
+    await desktop.show(of(light), all);
+    desktop.giveUp(of(dark));
+    expect(await desktop.follow(of(dark), all)).toBeNull();
+    system.setAppearance = allowed;
+    expect(await open().desktop.follow(of(dark), all)).toEqual({ ok: true, value: null });
+  });
+
+  it('does not put the wallpaper back twice when only the mode has to be tried again', async () => {
+    const { desktop, original, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    await desktop.show(of(dark), all);
+    const allowed = system.setAppearance.bind(system);
+    system.setAppearance = refusal;
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: false, error: 'Not allowed' });
+    system.wallpaper = picture('/chosen.jpg');
+    system.setAppearance = allowed;
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(system.wallpaper).toEqual(picture('/chosen.jpg'));
+    expect(system.appearance.mode).toBe('light');
+    expect(original.summary).toBeNull();
+  });
+
+  it('needs no permission for a mode that is right already', async () => {
+    const { desktop, original, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    await desktop.show(of(dark), all);
+    system.setAppearance = refusal;
+    system.appearance = { mode: 'light', options: {} };
+    expect(await desktop.restore(NOTHING)).toEqual({ ok: true, value: null });
+    expect(original.summary).toBeNull();
+  });
+});
+
+describe('a target that is accepted as it is', () => {
+  it('is still accepted after a restart, so the desktop stays as it is', async () => {
+    const { desktop, open, system } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    await desktop.show(of(first), all);
+    desktop.accept(NOTHING);
+    const set = system.wallpapersSet.length;
+    expect(await open().desktop.follow(NOTHING, all)).toBeNull();
+    desktop.accept(of(second));
+    expect(await open().desktop.follow(of(second), all)).toBeNull();
+    expect(system.wallpapersSet).toHaveLength(set);
+  });
+
+  it('is what counts when it is accepted while the look is still being put on', async () => {
+    const { desktop, open } = ready((make) => new FakeSystem(picture(make('mine.jpg'))));
+    const shown = desktop.show(of(first), all);
+    desktop.accept(NOTHING);
+    expect(await shown).toEqual({ ok: true, value: null });
+    expect(await open().desktop.follow(NOTHING, all)).toBeNull();
+  });
+});
+
+describe('the look of a rule', () => {
+  const none = { wallpaper: false, systemAppearance: false };
+  const rule = { ...of(dark), fromRule: true };
+
+  it('goes away also when the rule ends, and looks may change nothing any more, while it is still being put on', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('before.jpg'))));
+    const setWallpaper = system.setWallpaper.bind(system);
+    let own: Promise<unknown> = Promise.resolve();
+    system.setWallpaper = async (wallpaper) => {
+      system.setWallpaper = setWallpaper;
+      own = desktop.show({ look: light, picture: null }, none);
+      await setWallpaper(wallpaper);
+    };
+    await desktop.show(rule, all);
+    const ofRule = system.wallpaper;
+    await own;
+    expect(system.wallpaper).not.toEqual(ofRule);
+    expect(system.appearance.mode).toBe('light');
+  });
+
+  it('changes nothing that the rule was not allowed to change', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('before.jpg'))));
+    await desktop.show(rule, { wallpaper: false, systemAppearance: true });
+    await desktop.show(of(light), none);
+    expect(system.wallpapersSet).toEqual([]);
+    expect(system.appearance.mode).toBe('light');
+  });
+
+  it('is only put away once', async () => {
+    const { desktop, system } = ready((make) => new FakeSystem(picture(make('before.jpg'))));
+    await desktop.show(rule, all);
+    await desktop.show(of(light), none);
+    const set = system.wallpapersSet.length;
+    await desktop.show(of(first), none);
+    expect(system.wallpapersSet).toHaveLength(set);
   });
 });

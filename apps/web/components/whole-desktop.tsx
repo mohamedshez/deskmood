@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { findLook, resolveEffects } from '@livery/core';
+import { findLook, resolveEffects } from '@deskmood/core';
 import { clockFor, EXAMPLES, factsFor, type Moment } from '../lib/example-rules';
 import { DesktopDrawing } from './desktop-drawing';
 import { useLook } from './look-provider';

@@ -1,9 +1,9 @@
-import type { AppState, LiveryApi, Snapshot } from '@livery/core';
+import type { AppState, DeskmoodApi, Snapshot } from '@deskmood/core';
 import { contextBridge, ipcRenderer } from 'electron';
 // Straight from its file: the package entry would add the whole validation library to every window.
 import { CHANNEL } from '../../../packages/core/src/ipc';
 
-const call = (method: keyof LiveryApi, ...args: unknown[]) => ipcRenderer.invoke(CHANNEL.call, method, ...args);
+const call = (method: keyof DeskmoodApi, ...args: unknown[]) => ipcRenderer.invoke(CHANNEL.call, method, ...args);
 
 /** Listens on a channel and returns a function that stops. The event itself never reaches the page. */
 function listen<T>(channel: string, listener: (value: T) => void): () => void {
@@ -27,7 +27,7 @@ function held<T>(channel: string): (listener: (value: T) => void) => () => void 
   };
 }
 
-const api: LiveryApi = {
+const api: DeskmoodApi = {
   getState: () => call('getState'),
   updateSettings: (patch) => call('updateSettings', patch),
   applyLook: (lookId) => call('applyLook', lookId),
@@ -66,4 +66,4 @@ const api: LiveryApi = {
   onSound: held(CHANNEL.sound),
 };
 
-contextBridge.exposeInMainWorld('livery', api);
+contextBridge.exposeInMainWorld('deskmood', api);

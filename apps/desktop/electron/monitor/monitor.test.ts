@@ -1,7 +1,7 @@
-import { conditionHolds, defaultSettings, type Facts, type Settings } from '@livery/core';
+import { conditionHolds, defaultSettings, type Facts, type Settings } from '@deskmood/core';
 import { describe, expect, it, vi } from 'vitest';
 import { BusyCpu, Hourly, LowBattery, soundFor } from './alerts';
-import { CpuMeter, SteadyCpu } from './cpu';
+import { CpuMeter, SteadyCpu, ThreadMeter } from './cpu';
 import { visibleDisks } from './snapshots';
 import { Watch } from './watch';
 
@@ -9,6 +9,15 @@ it('measures processor use between two readings', () => {
   const times = [{ busy: 0, total: 0 }, { busy: 50, total: 200 }, { busy: 50, total: 200 }];
   const meter = new CpuMeter(() => times.shift() ?? { busy: 0, total: 0 });
   expect([meter.percent(), meter.percent(), meter.percent()]).toEqual([null, 25, null]);
+});
+
+it('measures each thread, and starts again when their number changes', () => {
+  const idle = { busy: 0, total: 0 };
+  const readings = [[idle, idle], [{ busy: 100, total: 100 }, { busy: 0, total: 100 }], [idle]];
+  const meter = new ThreadMeter(() => readings.shift() ?? []);
+  expect(meter.read()).toEqual({ percent: null, threadPercents: [] });
+  expect(meter.read()).toEqual({ percent: 50, threadPercents: [100, 0] });
+  expect(meter.read()).toEqual({ percent: null, threadPercents: [] });
 });
 
 describe('SteadyCpu', () => {

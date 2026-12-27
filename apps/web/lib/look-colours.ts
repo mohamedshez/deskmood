@@ -1,4 +1,4 @@
-import { contrast, readableOn, type Look } from '@livery/core';
+import { contrast, readableOn, type Look } from '@deskmood/core';
 
 export const PAPER = { light: '#FBFBF9', dark: '#17191B' } as const;
 

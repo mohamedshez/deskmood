@@ -23,7 +23,7 @@ describe('exportFile', () => {
     `${APP_ORIGIN}/%00`,
     `${APP_ORIGIN}/%E0%A4%A`,
     'app://other/index.html',
-    'https://livery/index.html',
+    'https://deskmood/index.html',
     'file:///etc/hosts',
     'nonsense',
   ])('refuses %s', (address) => expect(exportFile(root, address)).toBeNull());
