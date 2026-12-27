@@ -8,16 +8,16 @@
 
 A free, open source control panel for how a computer looks and behaves, on macOS, Windows and Ubuntu.
 
-<img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-F04E23?style=for-the-badge&labelColor=16181A&logo=typescript&logoColor=white">
-<img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-F04E23?style=for-the-badge&labelColor=16181A&logo=nextdotjs&logoColor=white">
-<img alt="React 19" src="https://img.shields.io/badge/React-19-F04E23?style=for-the-badge&labelColor=16181A&logo=react&logoColor=white">
-<img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-F04E23?style=for-the-badge&labelColor=16181A&logo=tailwindcss&logoColor=white">
-<img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-F04E23?style=for-the-badge&labelColor=16181A&logo=electron&logoColor=white">
+<img alt="TypeScript 5.9" src="docs/images/badges/typescript.svg">
+<img alt="Next.js 16" src="docs/images/badges/nextjs.svg">
+<img alt="React 19" src="docs/images/badges/react.svg">
+<img alt="Tailwind CSS 4" src="docs/images/badges/tailwindcss.svg">
+<img alt="Electron 45" src="docs/images/badges/electron.svg">
 <br>
-<img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-4A4F52?style=for-the-badge&labelColor=16181A&logo=apple&logoColor=white">
-<img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20and%2011-4A4F52?style=for-the-badge&labelColor=16181A">
-<img alt="Ubuntu latest LTS" src="https://img.shields.io/badge/Ubuntu-latest%20LTS-4A4F52?style=for-the-badge&labelColor=16181A&logo=ubuntu&logoColor=white">
-<a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/Licence-MIT-4A4F52?style=for-the-badge&labelColor=16181A"></a>
+<img alt="macOS 13+" src="docs/images/badges/macos.svg">
+<img alt="Windows 10 and 11" src="docs/images/badges/windows.svg">
+<img alt="Ubuntu latest LTS" src="docs/images/badges/ubuntu.svg">
+<a href="LICENSE"><img alt="Licence MIT" src="docs/images/badges/licence.svg"></a>
 
 [Website](https://deskmood.shez.app) · [Download](#download) · [Features](#features) · [Architecture](#architecture) · [Build from source](#build-from-source) · [Roadmap](#roadmap)
 
@@ -220,9 +220,7 @@ flowchart TB
   end
 
   core["packages/core<br/>looks, rules, data shapes"]
-  mac["macOS<br/>osascript"]
-  windows["Windows<br/>PowerShell"]
-  ubuntu["Ubuntu<br/>gsettings"]
+  os["Your system<br/>macOS: osascript<br/>Windows: PowerShell<br/>Ubuntu: gsettings"]
   disk[("Files on this computer")]
   releases["GitHub Releases"]
 
@@ -234,9 +232,7 @@ flowchart TB
   controller <--> settings
   controller --> system
   settings <--> disk
-  system --> mac
-  system --> windows
-  system --> ubuntu
+  system --> os
   updates --> releases
   core -.-> pages
   core -.-> main
@@ -251,7 +247,7 @@ flowchart TB
 ### From a change to a download
 
 ```mermaid
-flowchart LR
+flowchart TB
   pr["Pull request"] --> checks["Checks<br/>build, types, lint, tests"]
   checks --> main["main"]
   main --> test["Release run<br/>build, install, open and remove<br/>on macOS, Windows and Ubuntu"]
