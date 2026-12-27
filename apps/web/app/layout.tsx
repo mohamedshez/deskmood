@@ -1,9 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { BRAND } from '@deskmood/core';
 import { LookProvider } from '../components/look-provider';
 import { SiteFooter } from '../components/site-footer';
+import { SiteBar } from '../components/site-header';
+import { TallyProvider } from '../components/tally';
 import { DESCRIPTION } from '../lib/words';
 import './globals.css';
 
@@ -28,6 +30,14 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
+/** The same two values as --paper in globals.css. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d0e0f' },
+  ],
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={archivo.variable}>
@@ -35,12 +45,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LookProvider>
           <a
             href="#content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-paper"
           >
             Skip to the content
           </a>
-          {children}
-          <SiteFooter />
+          <TallyProvider>
+            <SiteBar />
+            {children}
+            <SiteFooter />
+          </TallyProvider>
         </LookProvider>
       </body>
     </html>

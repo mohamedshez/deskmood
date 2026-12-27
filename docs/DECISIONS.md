@@ -53,3 +53,29 @@ Processor and graphics names, and live figures, come from Windows itself, so any
 ## 13. The app looks like a studio, with cards (2026-12-27)
 
 The owner asked for the feel of an appearance studio: grouped sidebar, search, a large live preview and rounded cards. It replaces the earlier rule of square corners and no cards. The colours, stripes and type stay our own, and every screen has to work in light and in dark.
+
+## 14. The app and the website have separate version numbers (2026-12-27)
+
+They change at different times, so one number would say something untrue about one of them.
+
+- **App:** `version` in `apps/desktop/package.json`, repeated in the root `package.json`. Published as the GitHub release and tag `v0.1.1`.
+- **Website:** `version` in `apps/web/package.json`. Marked with the tag `web-v0.2.0`, never with a GitHub release, because the app's update check and its links use the latest release.
+- `package-lock.json` repeats both, and a test compares them.
+
+The Website workflow reads the newest published app release and stops if an installer is missing from it, so the site never offers a file that is not there. Run it again after every app release. It also stops when the website's version already belongs to another commit. So if `main` has any new commit since the last website run, first raise `version` in `apps/web/package.json` and in the lock file. After an app release that is always so: raise both versions in the same commit. The tag is made last, once `/version.json` on the live site shows the new version.
+
+## 15. The website is calm and shows one thing at a time (2026-12-27)
+
+The owner asked for a design inspired by Apple's product pages: little text, a lot of space and a large viewer for trying the looks. It replaces the page that took on the colours of the chosen look. Only the approach is borrowed; pictures, words, typeface and icons are ours. The details are in `docs/BRAND.md`.
+
+## 16. The website is no longer a static export (2026-12-27)
+
+The owner wanted to see how often Deskmood is downloaded, and a thumbs-up button. Both need a number that every visitor shares, so the site now has one small function, `/api/tally`. All pages are still made ahead of time. The site is still built on GitHub and uploaded finished, so Vercel spends no build minutes. This changes the website part of item 2. The app still has no backend.
+
+## 17. Only totals are kept, in a private Vercel Blob (2026-12-27)
+
+One small file holds the number of presses of the Download button for each system, and the number of thumbs-up. It holds no addresses, names, times or cookies. Vercel already hosts the site, so this adds no new company and no database to look after. The number counts presses on our website, not finished downloads, and the wording has to say so. A download never waits for the count. There is no thumbs-down, because the owner wants only positive feedback.
+
+## 18. Phone apps are a goal (2026-12-27)
+
+The owner wants Deskmood on Android and iPhone after computers. Nothing is built yet, and version 0.1 stays for computers only. What phones allow, and the plan, are in `docs/LATER.md`.

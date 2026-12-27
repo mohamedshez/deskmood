@@ -1,0 +1,82 @@
+/**
+ * Works out what a website build should say about versions, and checks that the live site says it.
+ * Usage: node tools/site-version.mjs prepare   before the build: writes tag, app and commit as step outputs
+ *        node tools/site-version.mjs confirm   after the upload: waits until /version.json shows them
+ */
+import { appendFileSync, readFileSync } from 'node:fs';
+import { setTimeout as wait } from 'node:timers/promises';
+import { BRAND, CHECKSUMS_FILE, DOWNLOADS } from '../packages/core/src/brand.ts';
+
+const website = JSON.parse(readFileSync(new URL('../apps/web/package.json', import.meta.url), 'utf8')).version;
+
+/** The version of a GitHub release, once every installer is really in it. Null when nothing is published. */
+export function publishedVersion(release) {
+  if (!release) return null;
+  const version = /^v(\d+\.\d+\.\d+)$/.exec(release.tag_name)?.[1];
+  if (!version) throw new Error(`The latest release is ${release.tag_name}, which is not an app version such as v0.1.0.`);
+  const uploaded = release.assets.filter(({ state }) => state === 'uploaded').map(({ name }) => name);
+  const missing = [...Object.values(DOWNLOADS).map(({ file }) => file), CHECKSUMS_FILE].filter((file) => !uploaded.includes(file));
+  if (missing.length > 0) throw new Error(`The release ${release.tag_name} has no ${missing.join(', ')}.`);
+  return version;
+}
+
+/** A version belongs to one commit. The same commit may be uploaded again, for example after a new app release. */
+export function checkTag(tag, ref, commit) {
+  if (ref && ref.object.sha !== commit) {
+    throw new Error(`The tag ${tag} already exists on another commit. Raise the version in apps/web/package.json first.`);
+  }
+}
+
+/** Asks the live site until it shows exactly these versions. */
+export async function waitUntilLive(expected, { fetch = globalThis.fetch, pause = (ms) => wait(ms), tries = 24 } = {}) {
+  const wanted = JSON.stringify(expected);
+  let seen = 'nothing';
+  for (let i = 0; i < tries; i++) {
+    if (i > 0) await pause(5000);
+    try {
+      const response = await fetch(`${BRAND.site}/version.json`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+      if (response.ok) {
+        const { website, app, commit } = await response.json();
+        seen = JSON.stringify({ website, app, commit });
+        if (seen === wanted) return;
+      } else seen = `an error (${response.status})`;
+    } catch (error) {
+      seen = error.message;
+    }
+  }
+  throw new Error(`The live site should show ${wanted}, but it shows ${seen}. The website was not tagged.`);
+}
+
+/** Reads from this repository on GitHub. Null when it does not exist. */
+async function github(path) {
+  const { GITHUB_API_URL, GITHUB_REPOSITORY, GH_TOKEN } = process.env;
+  const response = await fetch(`${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/${path}`, {
+    headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${GH_TOKEN}` },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${path}.`);
+  return response.json();
+}
+
+async function prepare() {
+  const { GITHUB_SHA, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
+  const tag = `web-v${website}`;
+  checkTag(tag, await github(`git/ref/tags/${tag}`), GITHUB_SHA);
+  const app = publishedVersion(await github('releases/latest'));
+  const commit = GITHUB_SHA.slice(0, 7);
+  appendFileSync(GITHUB_OUTPUT, `tag=${tag}\napp=${app ?? ''}\ncommit=${commit}\n`);
+  appendFileSync(GITHUB_STEP_SUMMARY, `Website ${website}, ${app ? `app ${app}` : 'no app published yet'}, commit ${commit}\n\n`);
+}
+
+if (import.meta.main) {
+  const { APP, COMMIT } = process.env;
+  try {
+    if (process.argv[2] === 'prepare') await prepare();
+    else if (process.argv[2] === 'confirm') await waitUntilLive({ website, app: APP || null, commit: COMMIT });
+    else throw new Error('Say prepare or confirm.');
+  } catch (error) {
+    console.error(`::error::${error.message}`);
+    process.exitCode = 1;
+  }
+}

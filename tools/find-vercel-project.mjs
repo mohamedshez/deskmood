@@ -21,4 +21,7 @@ if (project.name !== name) stop('Vercel returned a different project.');
 if (project.rootDirectory !== rootDirectory) {
   stop(`Set the root directory of the Vercel project "${name}" to ${rootDirectory}. It is ${project.rootDirectory ?? 'not set'} now.`);
 }
+if (project.outputDirectory && project.outputDirectory !== '.next') {
+  stop(`Clear the output directory of the Vercel project "${name}". It is ${project.outputDirectory}, from when the website was a static export.`);
+}
 appendFileSync(file, `VERCEL_PROJECT_ID=${project.id}\n`);

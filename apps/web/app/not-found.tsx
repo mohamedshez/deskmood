@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <main>
       <PageTitle title="No page here">The address may be mistyped, or the page has moved.</PageTitle>
-      <p className="gutter py-16 text-lg">
+      <p className="wrap pb-(--section) text-center text-lead">
         <Link href="/" className="link font-semibold">
           Go to the first page
         </Link>{' '}

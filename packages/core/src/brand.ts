@@ -11,7 +11,7 @@ export const BRAND = {
 
 export type DownloadId = 'mac-arm64' | 'windows-x64' | 'linux-x64';
 
-/** Installer names carry no version, so "latest" links never go stale. */
+/** Installer names carry no version, so links to the latest release never go stale. */
 export const DOWNLOADS: Record<DownloadId, { file: string; label: string; needs: string }> = {
   'mac-arm64': { file: 'Deskmood-mac-apple-silicon.dmg', label: 'Mac with Apple silicon', needs: 'macOS 13 or later' },
   'windows-x64': { file: 'Deskmood-windows-setup.exe', label: 'Windows', needs: 'Windows 10 or 11, 64-bit' },
@@ -20,5 +20,3 @@ export const DOWNLOADS: Record<DownloadId, { file: string; label: string; needs:
 
 /** One line per file: 64 hex characters, two spaces, file name. */
 export const CHECKSUMS_FILE = 'SHA256SUMS.txt';
-
-export const latestDownload = (file: string): string => `${BRAND.repoUrl}/releases/latest/download/${file}`;

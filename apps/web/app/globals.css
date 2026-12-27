@@ -4,7 +4,18 @@
   --color-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
-  --radius-control: 6px;
+  --radius-inner: 14px;
+  --text-hero: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.03em;
+  --text-title: clamp(2rem, 1.55rem + 1.9vw, 3.25rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.025em;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.42;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.45;
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
   --breakpoint-*: initial;
   --breakpoint-sm: 40rem;
   --breakpoint-md: 56rem;
@@ -15,29 +26,43 @@
   --font-sans: var(--font-archivo), system-ui, sans-serif;
   --color-paper: var(--paper);
   --color-panel: var(--panel);
+  --color-fill: var(--fill);
+  --color-surface: var(--surface, var(--panel));
+  --color-edge: var(--edge);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-paint: var(--paint);
-  --color-on-paint: var(--on-paint);
+  --radius-card: var(--round);
 }
 
 :root {
   color-scheme: light dark;
   --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
-  --paper: light-dark(#fbfbf9, #17191b);
-  --panel: light-dark(#f0f1ee, #202326);
-  --line: light-dark(#d5d8d3, #363b3f);
-  --ink: light-dark(#16191b, #f1f2ef);
-  --muted: light-dark(#5a6166, #a3abb0);
+  /* Space above and below a section. */
+  --section: clamp(5rem, 3.5rem + 5.5vw, 9rem);
+  /* Corners of cards and the stage. */
+  --round: 20px;
+  /* The page, a grey section or card on it, and something set into that grey. */
+  --paper: light-dark(#ffffff, #0d0e0f);
+  --panel: light-dark(#f5f5f6, #17191b);
+  --fill: light-dark(#e9e9ec, #26282b);
+  /* A thin rule, and the outline of a control (3:1). */
+  --line: light-dark(#dcdde0, #303337);
+  --edge: light-dark(#85888e, #74787e);
+  --ink: light-dark(#121416, #f3f3f4);
+  --muted: light-dark(#5c6066, #a6aab0);
+  @media (width >= 40rem) {
+    --round: 28px;
+  }
 }
 
 @layer base {
   html {
     background: var(--paper);
-    scroll-padding-top: 1.5rem;
+    /* Clears the floating bar. */
+    scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -48,19 +73,24 @@
   }
   h1,
   h2 {
-    font-weight: 800;
-    font-stretch: 122%;
-    letter-spacing: -0.02em;
+    font-weight: 640;
     text-wrap: balance;
   }
+  h1 {
+    font-size: var(--text-hero);
+    line-height: var(--text-hero--line-height);
+    letter-spacing: var(--text-hero--letter-spacing);
+  }
   h2 {
-    font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);
-    line-height: 1.02;
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
   }
   h3 {
-    font-weight: 700;
+    font-weight: 640;
     font-size: 1.25rem;
     line-height: 1.25;
+    letter-spacing: -0.01em;
   }
   p,
   li,
@@ -71,7 +101,7 @@
     font-weight: 650;
   }
   :focus-visible {
-    outline: 3px solid var(--ring, var(--ink));
+    outline: 3px solid var(--ink);
     outline-offset: 3px;
   }
 }
@@ -82,8 +112,53 @@
   --on-accent: light-dark(var(--on-accent-light), var(--on-accent-dark));
 }
 
+/* The bar that stays at the top. See-through only where the blur works and nobody asked for less of it. */
+.floating-bar {
+  view-transition-name: floating-bar;
+  background: var(--paper);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+    }
+  }
+}
+
+/* A folded row: components/ui/fold.tsx. */
+.fold::details-content {
+  interpolate-size: allow-keywords;
+  contain: layout;
+  overflow: clip;
+}
+.fold:not([open])::details-content {
+  block-size: 0;
+}
+.fold > summary {
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold[open] > summary > svg {
+  rotate: 180deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fold::details-content {
+    transition:
+      block-size 400ms var(--ease-soft),
+      content-visibility 400ms allow-discrete;
+  }
+  /* Opened by a link: at its full height at once, or there is nothing yet to scroll to. */
+  .fold:has(:target)::details-content {
+    transition: none;
+  }
+  .fold > summary > svg {
+    transition: rotate 400ms var(--ease-soft);
+  }
+}
+
 .painted {
-  --ring: var(--on-paint);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -98,29 +173,10 @@
   height: 100%;
 }
 
-/* Where words cross a stripe, the base colour is painted behind them so they stay readable. */
-@utility on-base {
-  background: var(--paint);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-@utility gutter {
-  padding-inline: var(--gutter);
-}
-
-/* A block of words on a painted surface, masked off as one clean shape from the edge of the page. */
-@utility masked {
-  box-sizing: content-box;
-  margin-left: calc(-1 * var(--gutter));
-  padding-inline: var(--gutter) 2.5rem;
-  background: var(--paint);
-  @media (width < 72rem) {
-    box-sizing: border-box;
-    max-width: none;
-    margin-right: calc(-1 * var(--gutter));
-    padding-right: var(--gutter);
-  }
+/* The column everything sits in. */
+@utility wrap {
+  width: min(100% - 2 * var(--gutter), 75rem);
+  margin-inline: auto;
 }
 
 @utility link {
@@ -137,31 +193,34 @@
   appearance: none;
   display: block;
   width: 100%;
-  height: 28px;
+  height: 44px;
   background: transparent;
   cursor: pointer;
 }
 .slider::-webkit-slider-runnable-track {
   height: 4px;
-  background: var(--muted);
+  border-radius: 2px;
+  background: var(--edge);
 }
 .slider::-moz-range-track {
   height: 4px;
-  background: var(--muted);
+  border-radius: 2px;
+  background: var(--edge);
 }
 .slider::-webkit-slider-thumb {
   appearance: none;
-  width: 16px;
-  height: 28px;
-  margin-top: -12px;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
   border: 0;
+  border-radius: 50%;
   background: var(--accent);
 }
 .slider::-moz-range-thumb {
-  width: 16px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--accent);
 }
 
@@ -171,7 +230,7 @@
   width: 44px;
   height: 26px;
   border: 2px solid var(--muted);
-  border-radius: 6px;
+  border-radius: 13px;
   cursor: pointer;
 }
 .switch::before {
@@ -180,7 +239,7 @@
   width: 16px;
   height: 16px;
   margin: 3px;
-  border-radius: 3px;
+  border-radius: 50%;
   background: var(--muted);
 }
 .switch:checked {
@@ -192,31 +251,6 @@
   background: var(--on-accent);
 }
 
-/* The drawing of a desktop. One unit is one pixel on a desktop of --desk pixels wide. */
-.desk {
-  container-type: inline-size;
-}
-.desk > div {
-  --desk: 1000;
-  --u: calc(100cqw / var(--desk));
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: clip;
-}
-@container (width < 34rem) {
-  .desk > div {
-    --desk: 580;
-  }
-  .desk-wide {
-    display: none;
-  }
-}
-.desk-item {
-  position: absolute;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-
 @media (forced-colors: active) {
   .switch::before,
   .slider::-webkit-slider-thumb {
@@ -225,17 +259,32 @@
   .switch:checked::before {
     background: Highlight;
   }
+  .slider::-webkit-slider-runnable-track {
+    background: ButtonText;
+  }
 }
 
-/* A new look is painted across the page from the left. */
-::view-transition-old(root),
-::view-transition-new(root) {
+/*
+ * A new look is painted across the stage from the left. The rest of the page changes at once.
+ * Leaving the page out of the transition, and letting presses through it, keeps every control working meanwhile.
+ */
+:root {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+.stage {
+  view-transition-class: stage;
+}
+::view-transition-old(.stage),
+::view-transition-new(.stage) {
   animation: none;
   mix-blend-mode: normal;
 }
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-new(root) {
-    animation: repaint 420ms cubic-bezier(0.65, 0, 0.2, 1) both;
+  ::view-transition-new(.stage) {
+    animation: repaint 560ms var(--ease-soft) both;
   }
 }
 @keyframes repaint {
