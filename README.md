@@ -8,7 +8,7 @@ Deskmood is a free, open source control panel for how a computer looks and behav
 - Your original wallpaper and appearance are recorded before the first change, so you can put them back.
 - No account and no tracking. The app only uses the network when you press the update check.
 
-Website: <https://Deskmood.shez.app>
+Website: <https://deskmood.shez.app>
 
 ## Download
 
