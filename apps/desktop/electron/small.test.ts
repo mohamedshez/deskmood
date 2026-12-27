@@ -9,8 +9,8 @@ import { selfTestFile, writeSelfTest } from './self-test';
 import { tempFolder } from './testing/folder';
 
 it('escapes the program path in the login entry', () => {
-  expect(autostartEntry('/opt/Some App/app')).toContain('\nExec="/opt/Some App/app" --hidden\n');
-  expect(autostartEntry('/opt/100%/$a"b')).toContain('\nExec="/opt/100%%/\\\\$a\\\\"b" --hidden\n');
+  expect(autostartEntry('/opt/Some App/app')).toContain('\nExec="/opt/Some App/app" --ozone-platform=x11 --hidden\n');
+  expect(autostartEntry('/opt/100%/$a"b')).toContain('\nExec="/opt/100%%/\\\\$a\\\\"b" --ozone-platform=x11 --hidden\n');
 });
 
 it('keeps names, notes and paths out of the report', () => {

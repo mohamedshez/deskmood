@@ -14,6 +14,14 @@ import { messageOf } from './result';
 import { SCHEME } from './protocol';
 import { selfTest, selfTestFile, writeSelfTest } from './self-test';
 import { AppTray } from './tray';
+import { runOnX11 } from './x11';
+
+// Before anything else, so the waiting process touches no folder, no display and no single-instance lock.
+// Not in development, where the end-to-end tests are attached to this very process.
+if (platform === 'linux' && app.isPackaged) {
+  const code = runOnX11(process.argv);
+  if (code !== null) app.exit(code);
+}
 
 const testFile = selfTestFile(process.argv);
 const changesAllowed = process.env['LIVERY_ALLOW_DESKTOP_CHANGES'] === '1';
@@ -28,8 +36,6 @@ mkdirSync(folder, { recursive: true });
 // Keeps Chromium's own files out of the folder the user can open.
 app.setPath('sessionData', path.join(folder, 'browser'));
 
-// Widgets need to place themselves, which Wayland does not allow.
-if (platform === 'linux') app.commandLine.appendSwitch('ozone-platform', 'x11');
 // Sounds play without a click in the window first, because the window is often hidden.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (platform === 'windows') app.setAppUserModelId(BRAND.appId);

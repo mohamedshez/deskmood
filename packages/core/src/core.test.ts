@@ -133,6 +133,18 @@ describe('rules', () => {
     expect(e).toMatchObject({ lookId: 'tarmac', soundsMuted: true, widgetsHidden: false });
     expect(e.activeRules.map((r) => r.id)).toEqual(['a', 'b', 'c']);
   });
+  it('passes over a rule whose look was deleted, so a lower rule can choose', () => {
+    const then = { lookId: null, hideWidgets: false, muteSounds: false, pauseEffects: false };
+    const own = { ...BUILT_IN_LOOKS[0]!, id: 'custom-a' };
+    const rules = [
+      rule({ id: 'a', then: { ...then, lookId: 'custom-a', muteSounds: true } }),
+      rule({ id: 'b', then: { ...then, lookId: 'night-mail' } }),
+    ];
+    const effects = (customLooks: (typeof own)[], list = rules) => resolveEffects({ paused: false, rules: list, customLooks }, facts({ onBattery: true }));
+    expect(effects([own]).lookId).toBe('custom-a');
+    expect(effects([])).toMatchObject({ lookId: 'night-mail', soundsMuted: true });
+    expect(effects([], rules.slice(0, 1)).lookId).toBeNull();
+  });
   it('pausing silences everything and ignores rules', () => {
     const e = resolveEffects({ paused: true, rules: [rule({ then: { lookId: 'ferry', hideWidgets: false, muteSounds: false, pauseEffects: false } })] }, facts({ onBattery: true }));
     expect(e).toEqual({ lookId: null, widgetsHidden: true, soundsMuted: true, activeRules: [] });

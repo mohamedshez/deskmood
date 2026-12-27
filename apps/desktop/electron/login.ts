@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { app } from 'electron';
 import { BRAND } from '@livery/core';
-import { HIDDEN, autostartEntry } from './autostart';
+import { HIDDEN, autostartEntry, autostartIsOn } from './autostart';
 import { platform } from './os';
 import type { DryRun } from './os/run';
 
@@ -21,8 +21,10 @@ export class LoginItem {
   /** What the system says, which the user may have changed there, or null when it is not ours to know. */
   read(): boolean | null {
     if (!app.isPackaged || this.dryRun) return null;
-    if (platform === 'linux') return existsSync(autostartFile());
-    return app.getLoginItemSettings({ args: [HIDDEN] }).openAtLogin;
+    if (platform === 'linux') return existsSync(autostartFile()) && autostartIsOn(readFileSync(autostartFile(), 'utf8'));
+    const { openAtLogin, executableWillLaunchAtLogin } = app.getLoginItemSettings({ args: [HIDDEN] });
+    // Turning the app off in Task Manager or Windows Settings leaves its entry in place. Only the second field knows.
+    return openAtLogin && (platform !== 'windows' || executableWillLaunchAtLogin);
   }
 
   write(on: boolean): void {

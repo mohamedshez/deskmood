@@ -39,6 +39,38 @@ test('a rule takes effect and its effect ends when the rule is turned off', asyn
   await expect.poll(() => livery.widgetShown('clock')).toBe(true);
 });
 
+test('removing a condition leaves the numbers of the others as they were', async ({ livery }) => {
+  const window = await livery.openPastWelcome();
+  await livery.go('Rules');
+  await window.getByRole('button', { name: 'Make a rule' }).click();
+  const editor = window.getByRole('dialog', { name: 'Make a rule' });
+  await editor.getByRole('button', { name: 'Add a condition' }).click();
+  const kinds = editor.getByRole('combobox', { name: 'Condition', exact: true });
+  await kinds.nth(0).selectOption('idle');
+  await kinds.nth(1).selectOption('idle');
+  const minutes = editor.getByRole('spinbutton', { name: 'Minutes' });
+  await minutes.nth(0).fill('5');
+  await minutes.nth(1).fill('30');
+
+  await editor.getByRole('button', { name: 'Remove condition 1' }).click();
+  await expect(minutes).toHaveCount(1);
+  await expect(minutes).toHaveValue('30');
+});
+
+test('undoing a deleted rule keeps a rule added since', async ({ livery }) => {
+  const window = await livery.openPastWelcome();
+  await livery.go('Rules');
+  await window.getByRole('button', { name: 'Add On battery' }).click();
+  await window.getByRole('button', { name: 'Delete On battery' }).click();
+  await expect(window.getByRole('button', { name: 'Edit On battery' })).toBeHidden();
+  await window.getByRole('button', { name: 'Add During a Zoom call' }).click();
+  await expect(window.getByRole('button', { name: 'Edit During a Zoom call' })).toBeVisible();
+
+  await window.getByRole('region', { name: 'Undo' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(window.getByRole('button', { name: 'Edit On battery' })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Edit During a Zoom call' })).toBeVisible();
+});
+
 test('widgets a rule is hiding stay hidden when the app starts again', async ({ livery }) => {
   const window = await livery.openPastWelcome();
   await livery.go('Widgets');

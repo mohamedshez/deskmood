@@ -80,6 +80,9 @@ nsis:
 linux:
   icon: build/icons
   executableName: livery
+  # Chromium picks the display system before our code runs. See electron/x11.ts.
+  executableArgs:
+    - --ozone-platform=x11
   syncDesktopName: true
   category: Utility
   synopsis: One look for your whole desktop.

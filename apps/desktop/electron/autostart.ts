@@ -1,4 +1,5 @@
 import { BRAND } from '@livery/core';
+import { X11_SWITCH } from './x11';
 
 export const HIDDEN = '--hidden';
 
@@ -10,8 +11,11 @@ export function autostartEntry(program: string): string {
     'Type=Application',
     `Name=${BRAND.name}`,
     `Comment=${BRAND.tagline}`,
-    `Exec="${quoted}" ${HIDDEN}`,
+    `Exec="${quoted}" ${X11_SWITCH} ${HIDDEN}`,
     'X-GNOME-Autostart-enabled=true',
     '',
   ].join('\n');
 }
+
+/** Startup tools turn an entry off by writing one of these two lines into it, and leave the file in place. */
+export const autostartIsOn = (entry: string): boolean => !/^(?:X-GNOME-Autostart-enabled\s*=\s*false|Hidden\s*=\s*true)\s*$/m.test(entry);

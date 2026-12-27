@@ -79,12 +79,14 @@ export class Controller {
   private publishing = false;
   private followTimer: NodeJS.Timeout | null = null;
   private screensTimer: NodeJS.Timeout | null = null;
+  /** True until a display that was connected has been painted. Other display events may follow it at once. */
+  private screenAdded = false;
 
   constructor(private readonly parts: Parts) {
     const { folder, system } = parts;
     this.store = new SettingsStore(folder, { onProblem: (problem) => this.report('settings', problem) });
     this.drawings = new Drawings(path.join(folder, 'wallpapers'));
-    this.original = new OriginalStore(folder, this.drawings.folder);
+    this.original = new OriginalStore(folder, this.drawings.folder, (problem) => this.report('original', problem));
     this.renderer = new Renderer((request) => this.control.window.webContents.send(CHANNEL.render, request));
     this.desktop = new Desktop({
       folder,
@@ -135,7 +137,8 @@ export class Controller {
       platform,
       osName: this.parts.osName,
       settings: this.settings,
-      effects: this.effects,
+      // A look that was undone is not in use, although its rule still is.
+      effects: { ...this.effects, lookId: this.ruleLook?.id ?? null },
       currentLook: this.ruleLook ?? this.userLook,
       capabilities: describeCapabilities({ platform, limits: this.parts.limits, snapshot: this.known, packaged: app.isPackaged }),
       original: this.original.summary,
@@ -148,10 +151,13 @@ export class Controller {
 
   start(): void {
     this.matchLoginItem();
+    // Losing the settings is not a request to change the desktop.
+    if (this.store.startedOver) this.desktop.accept(this.target);
     this.control.load();
     void this.watch.start().then(() => {
       this.rulesChecked = true;
       this.settle();
+      void this.resumeOriginal();
     });
     void this.renderer.ready.then(() => this.play('startup'));
     screen.on('display-added', () => this.screensChanged(true));
@@ -191,7 +197,7 @@ export class Controller {
   }
 
   private get target(): Target {
-    if (this.ruleLook) return { look: this.ruleLook, picture: null };
+    if (this.ruleLook) return { look: this.ruleLook, picture: null, fromRule: true };
     const { picture } = this.settings;
     const usable = picture !== null && isUsablePicture(picture, platform);
     this.report('picture', picture !== null && !usable ? 'The picture you chose can no longer be opened, so it is not in use.' : null);
@@ -258,13 +264,25 @@ export class Controller {
   }
 
   private screensChanged(added: boolean): void {
+    this.screenAdded ||= added;
     if (this.screensTimer) clearTimeout(this.screensTimer);
     this.screensTimer = setTimeout(() => {
+      const isNew = this.screenAdded;
+      this.screenAdded = false;
       this.settle();
       const { target } = this;
       // A new screen starts with the system's own wallpaper, even when nothing else changed.
-      if (added && (target.look || target.picture)) void this.desktop.show(target, this.settings.apply).then((result) => this.reportDesktop(result));
+      if (isNew && (target.look || target.picture)) void this.desktop.show(target, this.settings.apply).then((result) => this.reportDesktop(result));
+      void this.resumeOriginal();
     }, SCREENS_DELAY_MS);
+  }
+
+  /** A display that was away when the original was put back gets its own wallpaper once it is here again. */
+  private async resumeOriginal(): Promise<void> {
+    const result = await this.desktop.resume();
+    if (!result) return;
+    this.reportDesktop(result);
+    this.publish();
   }
 
   private matchLoginItem(): void {
@@ -298,15 +316,16 @@ export class Controller {
     const chosen = this.settings;
     const result = await this.desktop.show(this.target, allowed);
     if (result.ok) {
-      this.report('desktop', null);
+      this.reportDesktop(result);
       this.play('look-changed');
     } else if (result.error !== SUPERSEDED && this.settings.activeLookId === chosen.activeLookId && this.settings.picture === chosen.picture) {
       const { activeLookId, picture } = before;
       this.keep({ ...this.settings, activeLookId, picture });
-      this.desktop.accept(this.target);
+      // The look of a rule that began meanwhile still has to be shown.
+      if (!this.ruleLook) this.desktop.giveUp(this.target);
     }
     this.publish();
-    return result;
+    return result.ok ? done : result;
   }
 
   private async choosePicture(): Promise<Result<boolean>> {
@@ -320,6 +339,7 @@ export class Controller {
     const before = this.settings;
     this.keep({ ...before, picture: file });
     const shown = await this.showChoice(before, { ...before.apply, wallpaper: true });
+    if (this.ruleLook && this.settings.picture === file) this.desktop.oweWallpaper();
     return shown.ok ? ok(true) : shown;
   }
 

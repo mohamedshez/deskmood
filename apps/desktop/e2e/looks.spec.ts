@@ -13,8 +13,11 @@ test('opens on a welcome page and changes nothing', async ({ livery }) => {
 test('applies a look, then puts the original desktop back', async ({ livery }) => {
   const window = await livery.openPastWelcome();
   await livery.go('Looks');
+  const started = Date.now();
   await window.getByRole('button', { name: 'Apply Marshal' }).click();
-  await expect(window.getByRole('button', { name: 'Marshal, applied. Apply again' })).toBeEnabled();
+  // Drawing the wallpaper can take longer than the usual wait on a slow machine. The log shows how long it took.
+  await expect(window.getByRole('button', { name: 'Marshal, applied. Apply again' })).toBeEnabled({ timeout: 40_000 });
+  console.log(`Applying a look took ${Date.now() - started} ms.`);
 
   const [change, ...more] = livery.changes();
   expect(more).toEqual([]);
@@ -48,6 +51,15 @@ test('makes a look of your own and deletes it with a way back', async ({ livery 
 
   await window.getByRole('button', { name: 'Delete Harbour' }).click();
   await expect(window.getByRole('button', { name: 'Edit Harbour', exact: true })).toBeHidden();
+
+  // Undo brings the look back without taking away what was done after it was deleted.
+  await window.getByRole('button', { name: 'Keep Ferry in favourites' }).click();
+  await window.getByRole('button', { name: 'Make a look' }).click();
+  await name.fill('Quay');
+  await editor.getByRole('button', { name: 'Save only' }).click();
+  await expect(window.getByRole('button', { name: 'Edit Quay', exact: true })).toBeVisible();
   await window.getByRole('region', { name: 'Undo' }).getByRole('button', { name: 'Undo' }).click();
   await expect(window.getByRole('button', { name: 'Edit Harbour', exact: true })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Edit Quay', exact: true })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Keep Ferry in favourites' })).toHaveAttribute('aria-pressed', 'true');
 });

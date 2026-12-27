@@ -1,7 +1,9 @@
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
-import { open } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { open, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { BRAND, CHECKSUMS_FILE, DOWNLOADS, type DownloadId, type Result, type UpdateInfo } from '@livery/core';
 import { z } from 'zod';
 import { fail, ok } from './result';
@@ -9,6 +11,7 @@ import { fail, ok } from './result';
 const LATEST = `https://api.github.com/repos/${BRAND.repo}/releases/latest`;
 const API_TIMEOUT_MS = 15_000;
 const DOWNLOAD_TIMEOUT_MS = 15 * 60_000;
+const MARK_TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 5;
 
 const releaseSchema = z.object({
@@ -59,10 +62,25 @@ export function downloadIdFor(system: NodeJS.Platform, arch: string): DownloadId
   return Object.hasOwn(DOWNLOADS, id) ? (id as DownloadId) : null;
 }
 
-type Options = { version: string; downloadId: DownloadId | null; folder: string; fetch?: typeof fetch };
+/** Marks a file as coming from the internet, as a browser does, so Gatekeeper or SmartScreen checks it when it is opened. */
+export async function markAsDownload(file: string, system: NodeJS.Platform = process.platform, now = new Date()): Promise<void> {
+  if (system === 'win32') return writeFile(`${file}:Zone.Identifier`, '[ZoneTransfer]\r\nZoneId=3\r\n');
+  if (system !== 'darwin') return;
+  const seconds = Math.floor(now.getTime() / 1000).toString(16);
+  await promisify(execFile)('/usr/bin/xattr', ['-w', 'com.apple.quarantine', `0083;${seconds};${BRAND.name};`, file], { timeout: MARK_TIMEOUT_MS });
+}
+
+type Options = {
+  version: string;
+  downloadId: DownloadId | null;
+  folder: string;
+  fetch?: typeof fetch;
+  mark?: ((file: string) => Promise<void>) | undefined;
+};
 
 export class Updates {
   private readonly fetch: typeof fetch;
+  private running: Promise<Result<string>> | null = null;
 
   constructor(private readonly options: Options) {
     this.fetch = options.fetch ?? fetch;
@@ -73,8 +91,13 @@ export class Updates {
     return release.ok ? ok(this.describe(release.value)) : release;
   }
 
-  /** Downloads the installer, and keeps it only when its SHA-256 is the published one. */
-  async download(): Promise<Result<string>> {
+  /** Downloads the installer, and keeps it only when its SHA-256 is the published one. Asking again meanwhile joins the running download. */
+  download(): Promise<Result<string>> {
+    this.running ??= this.downloadLatest().finally(() => (this.running = null));
+    return this.running;
+  }
+
+  private async downloadLatest(): Promise<Result<string>> {
     const release = await this.latest();
     if (!release.ok) return release;
     const { newer, latest } = this.describe(release.value);
@@ -88,7 +111,7 @@ export class Updates {
     try {
       const expected = findChecksum(await (await this.get(list.browser_download_url)).text(), file);
       if (!expected) return fail('The checksum for this installer is missing, so it cannot be verified. Nothing was downloaded.');
-      return await this.save(installer.browser_download_url, freeName(this.options.folder, file, latest), expected);
+      return await this.save(installer.browser_download_url, file, latest, expected);
     } catch (error) {
       return fail(error instanceof AddressError ? error.message : 'The download did not finish. Check your internet connection and try again.');
     }
@@ -147,15 +170,18 @@ export class Updates {
     throw new Error('Too many redirects');
   }
 
-  private async save(address: string, target: string, expected: string): Promise<Result<string>> {
-    const partial = `${target}.part`;
+  private async save(address: string, file: string, version: string, expected: string): Promise<Result<string>> {
+    const { folder, mark = markAsDownload } = this.options;
+    // A name of its own, so another copy of the app can never write into it.
+    const partial = path.join(folder, `${file}.${randomUUID()}.part`);
     try {
       const response = await this.get(address);
       if (!response.body) throw new Error('Empty answer');
       const reader = response.body.getReader();
-      mkdirSync(path.dirname(target), { recursive: true });
+      mkdirSync(folder, { recursive: true });
+      removeLeftovers(folder, file);
       const hash = createHash('sha256');
-      const output = await open(partial, 'w');
+      const output = await open(partial, 'wx');
       try {
         for (let part = await reader.read(); !part.done; part = await reader.read()) {
           hash.update(part.value);
@@ -167,6 +193,12 @@ export class Updates {
         await reader.cancel().catch(() => undefined);
       }
       if (hash.digest('hex') !== expected) return fail('The downloaded file did not match its published checksum, so it was deleted.');
+      try {
+        await mark(partial);
+      } catch {
+        return fail('The installer could not be marked as a download, which your system needs to check it, so it was deleted. Download it from the release page instead.');
+      }
+      const target = freeName(folder, file, version);
       renameSync(partial, target);
       return ok(target);
     } finally {
@@ -176,6 +208,21 @@ export class Updates {
 }
 
 class AddressError extends Error {}
+
+const PARTIAL_END = /^\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.part$/;
+
+/** Deletes unfinished downloads of this installer that the app was closed on. One that another copy may still be writing is younger. */
+function removeLeftovers(folder: string, file: string): void {
+  try {
+    for (const name of readdirSync(folder)) {
+      if (!name.startsWith(file) || !PARTIAL_END.test(name.slice(file.length))) continue;
+      const leftover = path.join(folder, name);
+      if (Date.now() - statSync(leftover).mtimeMs > DOWNLOAD_TIMEOUT_MS) rmSync(leftover, { force: true });
+    }
+  } catch {
+    // Tidying up must never stop a download.
+  }
+}
 
 /** "Name-1.2.0.dmg", or "Name-1.2.0-2.dmg" when that is taken, so nothing in Downloads is replaced. */
 function freeName(folder: string, file: string, version: string): string {

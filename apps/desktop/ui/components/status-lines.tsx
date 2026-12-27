@@ -20,7 +20,7 @@ export function StatusLines() {
         </p>
       )}
       <div aria-live="polite">
-        {paused && <p>Everything is paused. Widgets are hidden, sounds are muted and rules wait. Your look stays.</p>}
+        {paused && <p>Everything is paused. Widgets are hidden, sounds are muted and rules wait. No rule chooses your look.</p>}
         {effects && (
           <p>
             {effects}{' '}

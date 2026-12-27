@@ -1,22 +1,22 @@
 'use client';
 
-import { BUILT_IN_LOOKS, allLooks, type Capability, type Look, type Snapshot } from '@livery/core';
+import { BUILT_IN_LOOKS, allLooks, type Capability, type Look, type Settings, type Snapshot } from '@livery/core';
 import { useAppState, useHistory } from '../../lib/app';
 import { fileName, memorySize, percent } from '../../lib/format';
 import { LookCanvas } from '../look-canvas';
 import { LookTile } from '../look-tile';
 
 export function Home() {
-  const { settings, currentLook, effects, capabilities, osName } = useAppState();
+  const { settings, currentLook, effects, original, capabilities, osName } = useAppState();
   const latest = useHistory().at(-1);
   const favourites = allLooks(settings.customLooks).filter((l) => settings.favourites.includes(l.id));
 
   return (
     <>
       {currentLook ? (
-        <Hero look={currentLook} note={lookNote(settings.picture, effects.lookId !== null)} />
+        <Hero look={currentLook} note={lookNote(settings, currentLook.id === effects.lookId)} />
       ) : (
-        <Invitation />
+        <Invitation untouched={original === null && settings.picture === null} />
       )}
       <div className="grid gap-x-14 gap-y-10 px-8 pt-10 pb-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-10">
@@ -48,9 +48,10 @@ export function Home() {
   );
 }
 
-function lookNote(picture: string | null, byRule: boolean): string {
-  if (picture) return `Colours only. The wallpaper is your picture, ${fileName(picture)}.`;
-  return byRule ? 'Chosen by a rule' : 'On your desktop now';
+/** A look chosen by a rule covers your own picture, unless looks may not change the wallpaper. */
+function lookNote({ picture, apply }: Settings, byRule: boolean): string {
+  if (!picture || (byRule && apply.wallpaper)) return byRule ? 'Chosen by a rule' : 'On your desktop now';
+  return `${byRule ? 'Chosen by a rule. ' : ''}Colours only. The wallpaper is your picture, ${fileName(picture)}.`;
 }
 
 /** The one large painted surface. The name sits in a square notch cut from its corner. */
@@ -61,8 +62,8 @@ function Hero({ look, note }: { look: Look; note: string }) {
       <div className="absolute bottom-10 left-0 max-w-[85%] bg-paper pt-5 pr-8 pl-8">
         <h1 className="display text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[0.95] break-words">{look.name}</h1>
       </div>
-      <div className="flex h-10 items-end justify-between gap-4 px-8 text-muted">
-        <p className="truncate">{note}</p>
+      <div className="flex min-h-10 items-end justify-between gap-4 px-8 pt-3 text-muted">
+        <p className="min-w-0 break-words">{note}</p>
         <a href="#looks" className="flex-none font-semibold text-ink underline underline-offset-4">
           Change the look
         </a>
@@ -71,13 +72,15 @@ function Hero({ look, note }: { look: Look; note: string }) {
   );
 }
 
-function Invitation() {
+/** Shown while no look is applied. `untouched` means that nothing on the desktop was ever changed, or that it was put back. */
+function Invitation({ untouched }: { untouched: boolean }) {
   return (
     <div className="page">
-      <h1 className="display text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[0.95]">Pick your first look</h1>
+      <h1 className="display text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[0.95]">{untouched ? 'Pick your first look' : 'Pick a look'}</h1>
       <p className="mt-3 mb-6 max-w-[60ch] text-muted">
-        Your desktop is still your own. Press a look to apply it. The wallpaper you have now is recorded first, so you can put it
-        back.
+        {untouched
+          ? 'Your desktop is still your own. Press a look to apply it. The wallpaper you have now is recorded first, so you can put it back.'
+          : 'No look is applied. Press one to apply it.'}
       </p>
       <LookRow looks={BUILT_IN_LOOKS.slice(0, 4)} />
       <p className="mt-3">

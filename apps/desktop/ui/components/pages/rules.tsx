@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { Rule } from '@livery/core';
 import { useAppState, useSave, useStore } from '../../lib/app';
 import { ruleSentence } from '../../lib/describe';
+import { done, putBack } from '../../lib/put-back';
 import { exampleRules, move, newRule } from '../../lib/rules';
 import { Button, ErrorText, IconButton, PageTitle } from '../controls';
 import { RuleEditor } from '../rule-editor';
@@ -64,7 +65,12 @@ function RuleRow({ rule, index, onEdit }: { rule: Rule; index: number; onEdit: (
 
   async function remove() {
     const result = await save({ rules: rules.filter((r) => r.id !== rule.id) });
-    if (result.ok) offerUndo({ text: `“${rule.name}” was deleted.`, undo: () => store.save({ rules }) });
+    // Other changes may be saved before the undo, so it adds the rule to what is there by then.
+    const undo = async () => {
+      const now = store.getState()?.settings.rules;
+      return !now || now.some((r) => r.id === rule.id) ? done : store.save({ rules: putBack(now, rule, index) });
+    };
+    if (result.ok) offerUndo({ text: `“${rule.name}” was deleted.`, undo });
   }
 
   return (

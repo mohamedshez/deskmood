@@ -1,10 +1,11 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { BRAND, CHECKSUMS_FILE, DOWNLOADS } from '@livery/core';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './testing/folder';
-import { Updates, downloadIdFor, findChecksum, isDownloadAddress, isNewer, versionParts } from './updates';
+import { Updates, downloadIdFor, markAsDownload, findChecksum, isDownloadAddress, isNewer, versionParts } from './updates';
 
 describe('versions', () => {
   it('reads the numbers of a version', () => {
@@ -62,7 +63,7 @@ const release = (names: string[], tag = 'v2.0.0') =>
   Response.json({ tag_name: tag, html_url: 'https://github.com/x', assets: names.map((name) => ({ name, size: 13, browser_download_url: at(name) })) });
 const redirect = (to: string) => new Response(null, { status: 302, headers: { location: to } });
 
-function setUp(answers: Partial<Record<'latest' | 'sums' | 'file' | 'stored', () => Response>> = {}) {
+function setUp(answers: Partial<Record<'latest' | 'sums' | 'file' | 'stored', () => Response>> = {}, mark?: (file: string) => Promise<void>) {
   const folder = path.join(tempFolder(), 'Downloads');
   const asked: string[] = [];
   const all = {
@@ -79,8 +80,37 @@ function setUp(answers: Partial<Record<'latest' | 'sums' | 'file' | 'stored', ()
     if (address === at(CHECKSUMS_FILE)) return all.sums();
     return address === at(FILE) ? all.file() : all.stored();
   };
-  return { folder, asked, updates: new Updates({ version: '1.0.0', downloadId: 'mac-arm64', folder, fetch: fake }) };
+  const again = () => new Updates({ version: '1.0.0', downloadId: 'mac-arm64', folder, fetch: fake, mark });
+  return { folder, asked, again, updates: again() };
 }
+
+describe('the mark of a downloaded file', () => {
+  const file = () => {
+    const made = path.join(tempFolder(), 'installer');
+    writeFileSync(made, BODY);
+    return made;
+  };
+
+  it.runIf(process.platform === 'darwin')('is the quarantine attribute on a Mac', async () => {
+    const installer = file();
+    await markAsDownload(installer, 'darwin', new Date(0x65000000 * 1000));
+    expect(execFileSync('/usr/bin/xattr', ['-p', 'com.apple.quarantine', installer], { encoding: 'utf8' }).trim()).toBe(`0083;65000000;${BRAND.name};`);
+    expect(readFileSync(installer, 'utf8')).toBe(BODY);
+  });
+
+  it('is the internet zone on Windows', async () => {
+    const installer = file();
+    await markAsDownload(installer, 'win32');
+    expect(readFileSync(`${installer}:Zone.Identifier`, 'utf8')).toBe('[ZoneTransfer]\r\nZoneId=3\r\n');
+    expect(readFileSync(installer, 'utf8')).toBe(BODY);
+  });
+
+  it('does not exist on Ubuntu', async () => {
+    const installer = file();
+    await markAsDownload(installer, 'linux');
+    expect(readdirSync(path.dirname(installer))).toEqual(['installer']);
+  });
+});
 
 describe('Updates', () => {
   it('describes the latest release', async () => {
@@ -145,6 +175,63 @@ describe('Updates', () => {
     expect(!result.ok && result.error).toMatch(/outside GitHub/);
     expect(asked).not.toContain('https://example.com/app.dmg');
     expect(existsSync(folder)).toBe(false);
+  });
+
+  it('marks the installer as downloaded before it gets its name, so the system checks it when it is opened', async () => {
+    const seen: { sum: string; others: string[] }[] = [];
+    const { updates, folder } = setUp({}, async (file) => {
+      seen.push({ sum: createHash('sha256').update(readFileSync(file)).digest('hex'), others: readdirSync(folder).filter((name) => name !== path.basename(file)) });
+    });
+    expect((await updates.download()).ok).toBe(true);
+    expect(seen).toEqual([{ sum: SUM, others: [] }]);
+  });
+
+  it('keeps nothing when the installer cannot be marked', async () => {
+    const { updates, folder } = setUp({}, async () => Promise.reject(new Error('not supported')));
+    const result = await updates.download();
+    expect(!result.ok && result.error).toMatch(/could not be marked/);
+    expect(readdirSync(folder)).toEqual([]);
+  });
+
+  it('gives a second request the download that is already running', async () => {
+    const { updates, folder, asked } = setUp();
+    const [first, second] = await Promise.all([updates.download(), updates.download()]);
+    expect(first.ok).toBe(true);
+    expect(second).toEqual(first);
+    expect(asked.filter((address) => address === STORED)).toHaveLength(1);
+    expect(readdirSync(folder)).toHaveLength(1);
+    // A finished download does not block a later one.
+    expect((await updates.download()).ok).toBe(true);
+    expect(readdirSync(folder)).toHaveLength(2);
+  });
+
+  it('never shares an unfinished file with another copy of the app', async () => {
+    const { updates, folder, again } = setUp();
+    const results = await Promise.all([updates.download(), again().download()]);
+    expect(results.every((result) => result.ok)).toBe(true);
+    for (const name of readdirSync(folder)) expect(readFileSync(path.join(folder, name), 'utf8')).toBe(BODY);
+  });
+
+  it('removes what a download left behind when the app was closed, and nothing else', async () => {
+    const { updates, folder } = setUp();
+    mkdirSync(folder);
+    const add = (name: string, minutesOld: number) => {
+      const file = path.join(folder, name);
+      writeFileSync(file, 'the');
+      const time = new Date(Date.now() - minutesOld * 60_000);
+      utimesSync(file, time, time);
+      return name;
+    };
+    add(`${FILE}.11111111-1111-4111-8111-111111111111.part`, 60);
+    const kept = [
+      add(`${FILE}.22222222-2222-4222-8222-222222222222.part`, 5),
+      add(`${FILE}.mine.part`, 60),
+      add('other.dmg.33333333-3333-4333-8333-333333333333.part', 60),
+      add(FILE, 60),
+    ];
+    const result = await updates.download();
+    expect(result.ok).toBe(true);
+    expect(readdirSync(folder).sort()).toEqual([...kept, path.basename(result.ok ? result.value : '')].sort());
   });
 
   it.each([

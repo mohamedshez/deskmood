@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test';
 import { BRAND, type WidgetId } from '@livery/core';
+import { X11_SWITCH } from '../electron/x11';
 
 const DESKTOP = resolve(__dirname, '..');
 
@@ -23,7 +24,7 @@ export class Livery {
     const env = Object.fromEntries(Object.entries(process.env).flatMap(([name, value]) => (value === undefined ? [] : [[name, value]])));
     delete env.LIVERY_UI_URL;
     this.app = await _electron.launch({
-      args: ['.', '--mute-audio'],
+      args: ['.', '--mute-audio', ...(process.platform === 'linux' ? [X11_SWITCH] : [])],
       cwd: DESKTOP,
       // Playwright turns the sandbox off unless asked, and people get the app with it on.
       chromiumSandbox: true,

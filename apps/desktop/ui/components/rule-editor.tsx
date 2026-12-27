@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { allLooks, type Condition, type Rule } from '@livery/core';
+import { allLooks, findLook, type Condition, type Rule } from '@livery/core';
 import { useAppState, useRun, useStore } from '../lib/app';
 import { DAYS, ruleSentence } from '../lib/describe';
 import { CONDITION_TEXT, newCondition, ruleProblem } from '../lib/rules';
@@ -16,11 +16,23 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
   const store = useStore();
   const { settings } = useAppState();
   const [rule, setRule] = useState(start);
+  // One key for each condition. Number fields keep their own text, so a row must not take over a removed row's fields.
+  const [keys, setKeys] = useState(() => start.when.map(() => crypto.randomUUID()));
   const { run, error, busy } = useRun();
   const problem = ruleProblem(rule);
   // Decided once: saving adds the rule before this closes, and the title must not change.
   const [known] = useState(() => settings.rules.some((r) => r.id === start.id));
   const { when } = rule;
+
+  function addCondition() {
+    setRule({ ...rule, when: [...when, newCondition('on-battery')] });
+    setKeys([...keys, crypto.randomUUID()]);
+  }
+
+  function removeCondition(i: number) {
+    setRule({ ...rule, when: when.toSpliced(i, 1) });
+    setKeys(keys.toSpliced(i, 1));
+  }
 
   async function save() {
     const next = { ...rule, name: rule.name.trim() };
@@ -66,10 +78,10 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
           </div>
           <ul className="border-b border-line">
             {when.map((condition, i) => (
-              <li key={i} className="flex items-start gap-2 border-t border-line py-2.5">
+              <li key={keys[i]} className="flex items-start gap-2 border-t border-line py-2.5">
                 <ConditionFields condition={condition} onChange={(next) => setRule({ ...rule, when: when.with(i, next) })} />
                 {when.length > 1 && (
-                  <IconButton label={`Remove condition ${i + 1}`} onClick={() => setRule({ ...rule, when: when.toSpliced(i, 1) })}>
+                  <IconButton label={`Remove condition ${i + 1}`} onClick={() => removeCondition(i)}>
                     <X size={16} aria-hidden />
                   </IconButton>
                 )}
@@ -77,7 +89,7 @@ export function RuleEditor({ start, onClose }: { start: Rule; onClose: () => voi
             ))}
           </ul>
           {when.length < MOST_CONDITIONS && (
-            <Button className="mt-3" onClick={() => setRule({ ...rule, when: [...when, newCondition('on-battery')] })}>
+            <Button className="mt-3" onClick={addCondition}>
               <Plus size={16} aria-hidden />
               Add a condition
             </Button>
@@ -114,6 +126,9 @@ function Then({ rule, onChange }: { rule: Rule; onChange: (then: Rule['then']) =
           change the look to
           <select className="field" value={then.lookId ?? ''} onChange={(e) => onChange({ ...then, lookId: e.target.value || null })}>
             <option value="">no change</option>
+            {then.lookId !== null && !findLook(then.lookId, settings.customLooks) && (
+              <option value={then.lookId}>a look that was deleted</option>
+            )}
             {allLooks(settings.customLooks).map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}

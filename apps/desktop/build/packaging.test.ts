@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRAND, DOWNLOADS } from '@livery/core';
 import { afterAll, expect, it } from 'vitest';
+import { X11_SWITCH } from '../electron/x11';
 import nameInstallers from './name-installers.mjs';
 
 const config = readFileSync(fileURLToPath(new URL('../electron-builder.yml', import.meta.url)), 'utf8');
@@ -27,6 +28,11 @@ it('gives the Mac installers the names the website links to', () => {
   nameInstallers({ artifactPaths: built });
   expect(config).toContain('artifactName: Livery-mac-${arch}.dmg\n');
   expect(readdirSync(folder).sort()).toEqual([DOWNLOADS['mac-arm64'].file, DOWNLOADS['mac-x64'].file].sort());
+});
+
+it('opens on X11 from the Ubuntu applications menu, because Chromium chooses before any of our code runs', () => {
+  const linux = config.slice(config.indexOf('\nlinux:\n'), config.indexOf('\ndeb:\n'));
+  expect(linux).toContain(`\n  executableArgs:\n    - ${X11_SWITCH}\n`);
 });
 
 it('never turns the Chromium sandbox off', () => {

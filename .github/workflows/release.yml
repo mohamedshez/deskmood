@@ -1,5 +1,6 @@
 name: Installers and release
-# Runs only when someone starts it by hand on main. Each installer is built on
+# Runs only when someone starts it by hand. Any branch can be tried, but only main
+# can be published. Each installer is built on
 # its own kind of machine, then installed and opened there. Nothing is
 # published unless "publish" is ticked and every one of them passed.
 on:
@@ -30,15 +31,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PUBLISH: ${{ inputs.publish }}
         run: |
-          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Run this workflow on main."
+          if [ "$PUBLISH" = "true" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Only main can be published."
             exit 1
           fi
           version="$(jq --raw-output .version apps/desktop/package.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if [ "$PUBLISH" = "true" ] && gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "::error::v$version is already released. Raise the version in apps/desktop/package.json first."
-            exit 1
+          if [ "$PUBLISH" = "true" ]; then
+            if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "::error::v$version is already released. Raise the version in apps/desktop/package.json first."
+              exit 1
+            fi
+            # A new release would silently reuse a leftover tag, and so point at the commit of that tag.
+            tags="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$version" --jq '.[].ref')"
+            if grep --quiet --line-regexp --fixed-strings "refs/tags/v$version" <<< "$tags"; then
+              echo "::error::The tag v$version already exists without a release. Delete the tag, or raise the version in apps/desktop/package.json."
+              exit 1
+            fi
           fi
 
   checks:

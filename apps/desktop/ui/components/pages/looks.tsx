@@ -6,6 +6,7 @@ import { BUILT_IN_LOOKS, type Look } from '@livery/core';
 import { useAppState, useRun, useSave, useStore } from '../../lib/app';
 import { dateAndTime, fileName } from '../../lib/format';
 import { copyOf, newLook, toggleFavourite } from '../../lib/looks';
+import { done, putBack } from '../../lib/put-back';
 import { Button, Check, ErrorText, IconButton, PageTitle, Section } from '../controls';
 import { LookEditor } from '../look-editor';
 import { LookTile } from '../look-tile';
@@ -76,12 +77,22 @@ function LookSheet({ title, looks, custom = false, onEdit, children }: SheetProp
   const { customLooks, favourites } = settings;
 
   async function remove(look: Look) {
-    const before = { customLooks, favourites };
+    const at = customLooks.findIndex((l) => l.id === look.id);
+    const favouriteAt = favourites.indexOf(look.id);
+    // Other changes may be saved before the undo, so it adds the look to what is there by then.
+    const undo = async () => {
+      const now = store.getState()?.settings;
+      if (!now || now.customLooks.some((l) => l.id === look.id)) return done;
+      return store.save({
+        customLooks: putBack(now.customLooks, look, at),
+        ...(favouriteAt >= 0 && !now.favourites.includes(look.id) && { favourites: putBack(now.favourites, look.id, favouriteAt) }),
+      });
+    };
     const result = await save({
       customLooks: customLooks.filter((l) => l.id !== look.id),
       favourites: favourites.filter((f) => f !== look.id),
     });
-    if (result.ok) offerUndo({ text: `${look.name} was deleted.`, undo: () => store.save(before) });
+    if (result.ok) offerUndo({ text: `${look.name} was deleted.`, undo });
   }
 
   return (
@@ -125,13 +136,18 @@ function LookSheet({ title, looks, custom = false, onEdit, children }: SheetProp
 
 function OwnPicture() {
   const { api } = useStore();
-  const { picture } = useAppState().settings;
+  const { settings, currentLook, effects } = useAppState();
+  const { picture } = settings;
+  // A rule can be in effect without its look, after the original desktop was put back.
+  const covered = currentLook !== null && currentLook.id === effects.lookId && settings.apply.wallpaper;
   const { run, error, busy } = useRun();
   return (
     <Section title="Your own picture" note="The look still colours the widgets.">
       {picture && (
         <p>
-          The wallpaper is <strong className="font-semibold break-all">{fileName(picture)}</strong>.
+          {covered ? 'A rule has changed the look. Your picture, ' : 'The wallpaper is '}
+          <strong className="font-semibold break-all">{fileName(picture)}</strong>
+          {covered ? ', comes back when the rule ends.' : '.'}
         </p>
       )}
       <div className="flex flex-wrap gap-3">

@@ -20,7 +20,7 @@ Signing needs a paid Apple Developer account and a Windows certificate. Until th
 
 ## 5. Ubuntu runs through XWayland (2026-12-27)
 
-Wayland does not let an app place its own windows or keep them on top, which widgets need. The app asks Electron for the X11 backend.
+Wayland does not let an app place its own windows or keep them on top, which widgets need. The menu and login entries start the app with `--ozone-platform=x11`, because Chromium picks the display system before our code runs. Any other start restarts the app once with that switch.
 
 ## 6. Builds run on GitHub, not on Vercel (2026-12-27)
 

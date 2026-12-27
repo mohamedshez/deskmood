@@ -1,3 +1,4 @@
+import { findLook } from './looks';
 import type { Condition, Rule, Settings } from './schema';
 
 /** What the rule engine knows right now. null means "cannot tell", which never matches. */
@@ -53,12 +54,17 @@ export function ruleHolds(rule: Rule, facts: Facts): boolean {
   return rule.match === 'all' ? rule.when.every(check) : rule.when.some(check);
 }
 
-/** Works out the combined effect. Rules higher in the list win when two choose a look. */
-export function resolveEffects(settings: Pick<Settings, 'rules' | 'paused'>, facts: Facts): Effects {
+type RuleSettings = Pick<Settings, 'rules' | 'paused'> & Partial<Pick<Settings, 'customLooks'>>;
+
+/**
+ * Works out the combined effect. Rules higher in the list win when two choose a look.
+ * A look that was deleted cannot win. Without `customLooks`, only the included looks exist.
+ */
+export function resolveEffects(settings: RuleSettings, facts: Facts): Effects {
   if (settings.paused) return { lookId: null, widgetsHidden: true, soundsMuted: true, activeRules: [] };
   const active = settings.rules.filter((r) => ruleHolds(r, facts));
   return {
-    lookId: active.find((r) => r.then.lookId !== null)?.then.lookId ?? null,
+    lookId: active.find((r) => findLook(r.then.lookId, settings.customLooks))?.then.lookId ?? null,
     widgetsHidden: active.some((r) => r.then.hideWidgets || r.then.pauseEffects),
     soundsMuted: active.some((r) => r.then.muteSounds || r.then.pauseEffects),
     activeRules: active.map(({ id, name }) => ({ id, name })),

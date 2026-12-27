@@ -1,8 +1,9 @@
 /** How to install, photograph and remove the app on each system, the way a person would. */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { X11_SWITCH } from '../apps/desktop/electron/x11.ts';
 import { BRAND } from '../packages/core/src/brand.ts';
 
 const run = (command, args) => execFileSync(command, args, { encoding: 'utf8', timeout: 300_000 });
@@ -78,27 +79,58 @@ const windows = {
   },
 };
 
+/** The command of an applications menu entry, without the places for files such as %U. */
+export function menuCommand(entry) {
+  const main = entry.split(/^\[/m).find((group) => group.startsWith('Desktop Entry]')) ?? '';
+  const command = /^Exec=(.+)$/m.exec(main)?.[1];
+  if (!command) throw new Error('The menu entry has no Exec line.');
+  return command.split(/\s+/).filter((part) => part && !/^%[a-zA-Z]$/.test(part));
+}
+
+/** Chromium may rewrite its command line with spaces between the arguments, and the last choice is the one it uses. */
+export const startedOnX11 = (commandLine) =>
+  commandLine
+    .split(/[\0\s]+/)
+    .filter((arg) => /^--?ozone-platform=/.test(arg))
+    .at(-1) === X11_SWITCH;
+
+const processIds = () => readdirSync('/proc').filter((name) => /^\d+$/.test(name));
+
+/** The command lines of the app's main processes: not its pages and helpers, which have a type. */
+function mainProcesses() {
+  return processIds().flatMap((pid) => {
+    try {
+      if (readlinkSync(`/proc/${pid}/exe`) !== `/opt/${BRAND.name}/${BRAND.slug}`) return [];
+      const command = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
+      return command === '' || command.includes('--type=') ? [] : [command];
+    } catch {
+      return []; // it ended, or belongs to someone else
+    }
+  });
+}
+
 function renderers() {
-  return readdirSync('/proc')
-    .filter((name) => /^\d+$/.test(name))
-    .flatMap((pid) => {
-      try {
-        const command = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
-        if (!command.startsWith(`/opt/${BRAND.name}/`) || !command.includes('--type=renderer')) return [];
-        return [{ command, status: readFileSync(`/proc/${pid}/status`, 'utf8') }];
-      } catch {
-        return []; // the process ended while we were reading it
-      }
-    });
+  return processIds().flatMap((pid) => {
+    try {
+      const command = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
+      if (!command.startsWith(`/opt/${BRAND.name}/`) || !command.includes('--type=renderer')) return [];
+      return [{ command, status: readFileSync(`/proc/${pid}/status`, 'utf8') }];
+    } catch {
+      return []; // the process ended while we were reading it
+    }
+  });
 }
 
 const linux = {
   id: 'linux-x64',
   app: `/usr/bin/${BRAND.slug}`,
+  menuEntry: `/usr/share/applications/${BRAND.slug}.desktop`,
 
   async install(installer, check) {
     run('sudo', ['apt-get', 'install', '--yes', '--no-install-recommends', installer]);
-    check('The app is in the applications menu', existsSync(`/usr/share/applications/${BRAND.slug}.desktop`));
+    check('The app is in the applications menu', existsSync(this.menuEntry));
+    const command = this.menuCommand();
+    check('The menu entry opens the app on X11', startedOnX11(command.join('\0')), command.join(' '));
     if (existsSync('/sys/kernel/security/apparmor')) {
       check('The AppArmor profile is installed', existsSync(`/etc/apparmor.d/${BRAND.slug}`));
     } else {
@@ -106,8 +138,21 @@ const linux = {
     }
   },
 
+  menuCommand() {
+    return menuCommand(readFileSync(this.menuEntry, 'utf8'));
+  },
+
+  /** A start without the switch leaves the first process waiting for a second one that has it. */
+  whileRunningFromTerminal(check) {
+    const programs = mainProcesses();
+    const onX11 = programs.filter(startedOnX11);
+    check('A start from a terminal runs the app once more, on X11', programs.length === 2 && onX11.length === 1, `${onX11.length} of ${programs.length} processes`);
+  },
+
   /** Asks the kernel, not the app: a sandboxed page has its own process namespace and a system call filter. */
   whileRunning(check) {
+    const programs = mainProcesses();
+    check('A start from the menu runs the app once, on X11', programs.length === 1 && startedOnX11(programs[0]), programs.join(' | ').replaceAll('\0', ' '));
     const pages = renderers();
     const sandboxed = pages.filter(
       ({ command, status }) =>
