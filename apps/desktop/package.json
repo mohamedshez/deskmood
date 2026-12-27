@@ -11,7 +11,7 @@
   "main": "dist/main.cjs",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "dev:ui": "next dev ui --port 4320",
+    "dev:ui": "next dev ui --port 4330",
     "build": "next build ui && node scripts/build-main.mjs",
     "start": "npm run build && electron .",
     "typecheck": "next typegen ui && tsc --noEmit -p ui && tsc --noEmit -p electron && tsc --noEmit -p e2e",
