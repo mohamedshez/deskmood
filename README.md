@@ -1,4 +1,4 @@
-# Livery
+# Deskmood
 
 One look for your whole desktop.
 
