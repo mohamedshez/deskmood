@@ -8,9 +8,10 @@ Checked on an Apple silicon Mac:
 
 - Both builds, type check, lint, 498 unit tests and 10 end-to-end tests pass.
 - The Mac (Apple silicon) installer builds. The packaged app passes its own 15 checks without changing the desktop.
-- The Windows, Ubuntu and Apple silicon installers of commit ff983ff were installed, opened and removed on GitHub's machines. The hardware details and the card design came later; the release run tests them the same way before it publishes.
+- The Windows, Ubuntu and Apple silicon installers of commit ff983ff were installed, opened and removed on GitHub's machines. The hardware details and the card design came later: the Windows and Ubuntu installers with them (commit d6db07b) passed the same test, and the release run repeats it on every system before it publishes.
 - Every page of the card design was looked at in light and dark, at 1120 and 480 px, with sample data. Tab reaches every control with a visible outline.
-- Website: home, download and privacy pages load without errors, in light and dark and at 375 px.
+- Website: live at https://deskmood.shez.app. Every page answers there; how it looks was checked on a local copy, in light and dark and at 375 px.
+- README: pictures in light and dark (`docs/images`), made from the app's windows with example data. Take them again when a page changes visibly.
 
 ## Not tested
 
@@ -33,7 +34,7 @@ Checked on an Apple silicon Mac:
 
 ## Next
 
-1. Release 0.1.0 (`release.yml`) and put the website live (`site.yml`), both from `main`.
+1. Release 0.1.0 (`release.yml`) from `main`. The website's download links work once it is out.
 2. Try the app on real Windows computers with Intel and AMD hardware.
 
 Ideas and open risks are in `docs/LATER.md`.
