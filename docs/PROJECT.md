@@ -15,7 +15,7 @@ People on macOS, Windows or Ubuntu who want one matching look, a few useful desk
 | Wallpaper | Draws a wallpaper from the look at the screen's real size, or uses your own picture |
 | Widgets | Clock, system, timer, note and a slim HUD strip that sit on the desktop and can ignore clicks |
 | Sounds | Short cues made in the app for events you choose, each with its own volume |
-| Monitor | Processor, memory, graphics, disk, network and battery |
+| Monitor | Processor and graphics details with live figures, memory, disk, network and battery |
 | Rules | When something is true (time, app running, battery, busy processor, away), change look, hide widgets, mute, or pause |
 | Backup | Save and restore settings as a file you can read, and put the original desktop back |
 | Privacy | Every kind of data each feature reads, and where it stays |

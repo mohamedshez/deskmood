@@ -20,9 +20,9 @@ export default function PrivacyPage() {
             There is no account, no analytics and no crash reporting.
           </p>
           <p>
-            To show figures and follow your rules, the app reads things such as processor use, whether you are on battery,
-            how long the computer has been idle and which programs are running. It uses them on your computer and does not
-            send them.
+            To show figures and follow your rules, the app reads things such as the names of your processor and graphics,
+            how busy they are, whether you are on battery, how long the computer has been idle and which programs are
+            running. It uses all of this on your computer, keeps no serial numbers and does not send any of it.
           </p>
           <p>
             A report you save for help contains no notes, no list of your programs and no folder names. It goes nowhere

@@ -19,8 +19,16 @@ const ROWS: Row[] = [
   { part: 'Sounds and rules', cells: ['Yes', 'Yes', 'Yes'] },
   { part: 'Processor, memory, disks and network', cells: ['Yes', 'Yes', 'Yes'] },
   {
-    part: 'Temperatures and graphics use',
-    cells: ['Only if the computer reports them', 'Only if the computer reports them', 'Only if the computer reports them'],
+    part: 'Processor and graphics names and details',
+    cells: ['Yes', 'Yes, for Intel, AMD and others', 'Yes'],
+  },
+  {
+    part: 'Graphics use',
+    cells: ['Only if the computer reports it', 'Only if the driver reports it', 'Only if the driver reports it'],
+  },
+  {
+    part: 'Temperatures',
+    cells: ['Only if the computer reports them', 'Graphics only, if the driver reports it', 'Only if the computer reports them'],
   },
   {
     part: 'Putting the original desktop back',

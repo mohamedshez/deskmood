@@ -66,8 +66,9 @@ The same letters and numbers mean the file arrived unchanged.
 | Putting your wallpaper back | Not if it was a moving or built-in macOS wallpaper | Not if it was a slideshow, Spotlight, or a different picture per screen | Yes |
 | Widgets | Yes | Yes | Yes, through X11, so some desktops may move them |
 | Processor, memory, disks, network | Yes | Yes | Yes |
-| How busy the graphics are | Depends on the computer | Depends on the computer | Depends on the computer |
-| Temperatures | Depends on the computer | Depends on the computer | Depends on the computer |
+| Processor and graphics names and details | Yes | Yes, for Intel, AMD and others | Yes |
+| How busy the graphics are | Depends on the computer | Depends on the graphics driver | Depends on the graphics driver |
+| Temperatures | Depends on the computer | Graphics only, when the driver reports it | Depends on the computer |
 | Open at login | Yes | Yes | Yes |
 
 When Deskmood cannot put a wallpaper back, it says so and you choose it again in the system settings. The app's home page lists what works on your own computer, so you do not have to guess.
