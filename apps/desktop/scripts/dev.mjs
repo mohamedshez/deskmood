@@ -7,7 +7,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { buildMain } from './build-main.mjs';
 
-const PORT = 4320;
+const PORT = 4330;
 const address = `http://localhost:${PORT}`;
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
