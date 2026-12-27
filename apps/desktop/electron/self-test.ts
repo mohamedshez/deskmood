@@ -25,6 +25,9 @@ export function writeSelfTest(file: string, version: string, checks: Check[]): 0
   return ok ? 0 : 1;
 }
 
+/** Slow machines need several seconds to answer. The time it took is part of the report. */
+const WALLPAPER_WAIT_MS = 15_000;
+
 async function until(condition: () => boolean | Promise<boolean>, ms: number, problem: string): Promise<void> {
   const end = Date.now() + ms;
   while (!(await condition())) {
@@ -39,6 +42,21 @@ function must<T>(result: Result<T>): T {
 }
 
 const files = ({ pictures }: Wallpaper) => pictures.map((p) => (p.kind === 'file' ? p.file : p.kind));
+const listed = (found: string[]) => found.join(', ') || 'no displays';
+
+/** Waits until the system reports the wallpaper. Answers how long that took, or fails with what it reported instead. */
+async function untilWallpaper(system: DesktopSystem, isRight: (found: string[]) => boolean, problem: string): Promise<string> {
+  const start = Date.now();
+  let reads = 0;
+  for (;;) {
+    const found = files(await system.getWallpaper());
+    reads += 1;
+    const ms = Date.now() - start;
+    if (found.length > 0 && isRight(found)) return `after ${ms} ms`;
+    if (ms > WALLPAPER_WAIT_MS) throw new Error(`${problem} After ${ms} ms and ${reads} reads it reports: ${listed(found)}.`);
+    await wait(100);
+  }
+}
 
 /** Tries the parts that matter on a real machine, and says what happened to each. */
 export async function selfTest(parts: Parts): Promise<Check[]> {
@@ -111,23 +129,20 @@ async function tryRealChange(controller: Controller, system: DesktopSystem, chec
     must(await controller.calls.updateSettings({ apply: { wallpaper: true, systemAppearance: withAppearance } }));
     must(await controller.calls.applyLook(look.id));
     const { folder } = controller.drawings;
-    await until(
-      async () => files(await system.getWallpaper()).every((file) => isInside(folder, file)),
-      5000,
-      'The system does not report the new wallpaper.',
-    );
+    const isDrawn = (found: string[]) => found.every((file) => isInside(folder, file));
+    const took = await untilWallpaper(system, isDrawn, `It was ${listed(files(original))}. The system does not report the new wallpaper.`);
     if (withAppearance && (await system.getAppearance()).mode !== look.mode) throw new Error(`The system did not change to ${look.mode} mode.`);
-    return withAppearance ? `The system reports the drawn wallpaper and ${look.mode} mode.` : 'The system reports the drawn wallpaper.';
+    return `The system reports the drawn wallpaper${withAppearance ? ` and ${look.mode} mode` : ''}, ${took}.`;
   });
 
   await check('Restore the original', async () => {
     const known = controller.state.original?.canRestoreWallpaper ?? false;
     must(await controller.calls.restoreOriginal());
     if (withAppearance && (await system.getAppearance()).mode !== mode) throw new Error('Light or dark mode was not put back.');
-    if (!known) return 'This machine does not say what its wallpaper was, so only the call was checked.';
+    if (!known) return `This machine does not say what its wallpaper was (${listed(files(original))}), so only the call was checked.`;
     const wanted = files(original).join('\n');
-    await until(async () => files(await system.getWallpaper()).join('\n') === wanted, 5000, 'The wallpaper was not put back.');
-    return 'The system reports the wallpaper it had before.';
+    const took = await untilWallpaper(system, (found) => found.join('\n') === wanted, 'The wallpaper was not put back.');
+    return `The system reports the wallpaper it had before, ${took}.`;
   });
   await controller.calls.updateSettings({ apply });
 }
