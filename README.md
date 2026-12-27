@@ -1,14 +1,119 @@
+<div align="center">
+
+<a href="https://deskmood.shez.app"><img src="docs/images/banner.png" width="100%" alt="Deskmood: one look for your whole desktop. Free and open source, for macOS, Windows and Ubuntu."></a>
+
 # Deskmood
 
-One look for your whole desktop.
+**One look for your whole desktop.**
 
-Deskmood is a free, open source control panel for how a computer looks and behaves, on macOS, Windows and Ubuntu. Pick a look and the whole desktop follows it: a matching wallpaper, a few small widgets, short sounds, and rules that switch things when you play, work or run on battery.
+A free, open source control panel for how a computer looks and behaves, on macOS, Windows and Ubuntu.
 
-- Nothing changes until you ask. Every effect starts off.
-- Your original wallpaper and appearance are recorded before the first change, so you can put them back.
-- No account and no tracking. The app only uses the network when you press the update check.
+<img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-F04E23?style=for-the-badge&labelColor=16181A&logo=typescript&logoColor=white">
+<img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-F04E23?style=for-the-badge&labelColor=16181A&logo=nextdotjs&logoColor=white">
+<img alt="React 19" src="https://img.shields.io/badge/React-19-F04E23?style=for-the-badge&labelColor=16181A&logo=react&logoColor=white">
+<img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind%20CSS-4-F04E23?style=for-the-badge&labelColor=16181A&logo=tailwindcss&logoColor=white">
+<img alt="Electron 45" src="https://img.shields.io/badge/Electron-45-F04E23?style=for-the-badge&labelColor=16181A&logo=electron&logoColor=white">
+<br>
+<img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-4A4F52?style=for-the-badge&labelColor=16181A&logo=apple&logoColor=white">
+<img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20and%2011-4A4F52?style=for-the-badge&labelColor=16181A">
+<img alt="Ubuntu latest LTS" src="https://img.shields.io/badge/Ubuntu-latest%20LTS-4A4F52?style=for-the-badge&labelColor=16181A&logo=ubuntu&logoColor=white">
+<a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/Licence-MIT-4A4F52?style=for-the-badge&labelColor=16181A"></a>
 
-Website: <https://deskmood.shez.app>
+[Website](https://deskmood.shez.app) · [Download](#download) · [Features](#features) · [Architecture](#architecture) · [Build from source](#build-from-source) · [Roadmap](#roadmap)
+
+</div>
+
+---
+
+Pick a look and the whole desktop follows it: a matching wallpaper, a few small widgets, short sounds, and rules that switch things when you play, work or run on battery.
+
+- **Nothing changes until you ask.** Every effect starts off.
+- **You can go back.** Your original wallpaper and appearance are recorded before the first change, so you can put them back.
+- **It stays on your computer.** No account and no tracking. The app only uses the network when you press the update check.
+
+## Screenshots
+
+The pictures follow the light or dark mode you use on GitHub, as the app follows your system. They show example data.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.webp">
+<img src="docs/images/home-light.webp" alt="The Home page of Deskmood">
+</picture>
+<br><b>Home</b><br>The look you use, live figures, and what works on this computer.
+</td>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/looks-dark.webp">
+<img src="docs/images/looks-light.webp" alt="The Looks page with the built-in looks">
+</picture>
+<br><b>Looks</b><br>Eight built-in looks, and any you make yourself.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.webp">
+<img src="docs/images/editor-light.webp" alt="The look editor with a live preview">
+</picture>
+<br><b>Look editor</b><br>Choose colours and a pattern, and see the result as you go.
+</td>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/widgets-dark.webp">
+<img src="docs/images/widgets-light.webp" alt="The Widgets page">
+</picture>
+<br><b>Widgets</b><br>Clock, system, timer, note and a slim strip.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/monitor-dark.webp">
+<img src="docs/images/monitor-light.webp" alt="The Monitor page with processor details and a load chart">
+</picture>
+<br><b>Monitor</b><br>Processor and graphics details with the last two minutes.
+</td>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/rules-dark.webp">
+<img src="docs/images/rules-light.webp" alt="The Rules page with two rules">
+</picture>
+<br><b>Rules</b><br>Change things while something is true, and put them back afterwards.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/sounds-dark.webp">
+<img src="docs/images/sounds-light.webp" alt="The Sounds page">
+</picture>
+<br><b>Sounds</b><br>Short cues for the moments you choose.
+</td>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.webp">
+<img src="docs/images/settings-light.webp" alt="The Settings page">
+</picture>
+<br><b>Settings</b><br>Backup, a report for asking for help, and what each feature reads.
+</td>
+</tr>
+</table>
+
+## Features
+
+| Area | What it does |
+| --- | --- |
+| **Looks** | Eight built-in looks, and an editor for your own with six patterns: sash, hoops, chevron, pinstripe, split and roundel |
+| **Wallpaper** | Drawn from the look on your computer, or your own picture |
+| **Widgets** | Clock, system figures, timer, note and a slim strip. Set the size and opacity, keep them above other windows, or let clicks pass through |
+| **Monitor** | Names and details of the processor and graphics, with load, memory, disk, network and battery. A figure the computer does not report is shown as not reported |
+| **Rules** | When it is a certain time, an app is running, the computer is on battery, the processor is busy or you are away: change the look, hide widgets, mute sounds or pause effects |
+| **Sounds** | Six voices for six events, each with its own volume. The app makes the sounds itself, so there are no recordings |
+| **Backup** | Save your settings to a file you can read, and restore them later |
+| **Updates** | Checks GitHub only when you ask, compares the checksum of the download, and never runs it for you |
 
 ## Download
 
@@ -73,6 +178,104 @@ The same letters and numbers mean the file arrived unchanged.
 
 When Deskmood cannot put a wallpaper back, it says so and you choose it again in the system settings. The app's home page lists what works on your own computer, so you do not have to guess.
 
+## Languages and technology
+
+| Language | Where it is used |
+| --- | --- |
+| TypeScript | The app, its windows, the website and the shared code |
+| CSS | Tailwind CSS, with one set of colours for light and one for dark |
+| JavaScript | Build and release scripts, and the short macOS scripts that set the wallpaper and appearance |
+| PowerShell and C# | Short pieces inside the app that read hardware and set the wallpaper on Windows |
+| NSIS | One small addition to the Windows installer |
+
+| Part | Built with |
+| --- | --- |
+| App window and website | [Next.js 16](https://nextjs.org) and [React 19](https://react.dev), exported as static files, with [Tailwind CSS 4](https://tailwindcss.com) and [Lucide](https://lucide.dev) icons in the app |
+| Desktop app | [Electron 45](https://www.electronjs.org), bundled with [esbuild](https://esbuild.github.io) |
+| Checking data | [Zod 4](https://zod.dev) |
+| Hardware figures | [systeminformation](https://systeminformation.io), and Deskmood's own reader on Windows |
+| Tests | [Vitest](https://vitest.dev) for units, [Playwright](https://playwright.dev) for the real app |
+| Installers | [electron-builder](https://www.electron.build): `.dmg`, `.exe` and `.deb` |
+| Delivery | GitHub Actions, GitHub Releases, and [Vercel](https://vercel.com) for the website |
+
+There is no server and no database. The website is a set of static pages, and the app works without it.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph pages["Windows you see: Next.js and React"]
+    control["Control window<br/>pages, editor, wallpaper drawing"]
+    widgets["Widget windows"]
+  end
+
+  bridge["Bridge<br/>checks who asks and what they send"]
+
+  subgraph main["Electron main process"]
+    controller["Controller<br/>looks, rules, pause"]
+    monitor["Monitor<br/>processor, graphics, memory, disks"]
+    settings["Settings and backup"]
+    updates["Update check<br/>only when pressed"]
+    system["System adapter"]
+  end
+
+  core["packages/core<br/>looks, rules, data shapes"]
+  mac["macOS<br/>osascript"]
+  windows["Windows<br/>PowerShell"]
+  ubuntu["Ubuntu<br/>gsettings"]
+  disk[("Files on this computer")]
+  releases["GitHub Releases"]
+
+  control <--> bridge
+  widgets <--> bridge
+  bridge <--> controller
+  bridge <--> updates
+  monitor --> controller
+  controller <--> settings
+  controller --> system
+  settings <--> disk
+  system --> mac
+  system --> windows
+  system --> ubuntu
+  updates --> releases
+  core -.-> pages
+  core -.-> main
+```
+
+- **The pages cannot touch the computer.** They run in Electron's sandbox, without Node.js, and can only make the calls that the bridge offers.
+- **The bridge checks every call.** It accepts calls only from windows the app opened itself, and Zod checks each value before it is used.
+- **One adapter for each system.** Everything specific to macOS, Windows or Ubuntu sits behind the same small interface, so the rest of the app does not need to know which one it is on.
+- **One drawing for everything.** The same code draws the previews, the wallpaper and the pictures on the website, so they match.
+- **Settings are a file you can read.** They are checked when they load. A damaged file is kept aside rather than overwritten.
+
+### From a change to a download
+
+```mermaid
+flowchart LR
+  pr["Pull request"] --> checks["Checks<br/>build, types, lint, tests"]
+  checks --> main["main"]
+  main --> test["Release run<br/>build, install, open and remove<br/>on macOS, Windows and Ubuntu"]
+  test --> release["GitHub Releases<br/>installers and checksums"]
+  main --> site["Website run<br/>build and upload"]
+  site --> vercel["deskmood.shez.app<br/>on Vercel"]
+```
+
+The release and website runs are started by hand. A release is published only if every installer passes on its own system.
+
+<details>
+<summary><b>Where things are</b></summary>
+
+| Folder | Holds |
+| --- | --- |
+| `packages/core` | Looks, wallpaper drawing, rules, settings, and the contract between the parts of the app |
+| `apps/desktop/electron` | The part of the app that talks to the operating system |
+| `apps/desktop/ui` | The windows you see |
+| `apps/web` | The website |
+| `tools` | Scripts for the icons, the installer tests and releases |
+| `docs` | What the project is for, its status, and why things are the way they are |
+
+</details>
+
 ## Build from source
 
 You need [Node.js](https://nodejs.org) 24 or later.
@@ -93,16 +296,41 @@ npm run package --workspace @deskmood/desktop
 
 It lands in `apps/desktop/release`. [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks to run before you send a change.
 
-## Where things are
+## Checks
 
-| Folder | Holds |
-| --- | --- |
-| `packages/core` | Looks, wallpaper drawing, rules, settings, and the contract between the parts of the app |
-| `apps/desktop/electron` | The part of the app that talks to the operating system |
-| `apps/desktop/ui` | The windows you see |
-| `apps/web` | The website |
-| `tools` | Scripts for the icons, the installer tests and releases |
-| `docs` | What the project is for, its status, and why things are the way they are |
+```sh
+npm run build:web
+npm run build:desktop
+npm run typecheck
+npm run lint
+npm test
+npm run e2e --workspace @deskmood/desktop
+```
+
+The end-to-end tests open the real app but never change your desktop. For the same protection while you work on it, start the app with `DESKMOOD_DRY_RUN=1`.
+
+## Known limits
+
+- The installers are not signed, so macOS and Windows show a warning. See [First open](#first-open).
+- On Windows, the processor temperature is not available.
+- The hardware reader has been tested on virtual machines, not yet on a wide range of real Intel, AMD and NVIDIA computers.
+
+[docs/STATUS.md](docs/STATUS.md) has the full list of what works, what has not been tested and the known problems.
+
+## Roadmap
+
+- A version for Macs with Intel.
+- Leave the wallpaper alone if you have chosen a newer one since.
+- Remember a different original picture for each screen on Windows.
+- Show or hide all widgets from the tray.
+- Save and open a single look as a file.
+- A rule for full-screen apps.
+
+These are plans, not promises. [docs/LATER.md](docs/LATER.md) has the details.
+
+## Contributing
+
+Bug reports and ideas are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For a security problem, follow [SECURITY.md](SECURITY.md) instead.
 
 ## Licence
 
