@@ -16,7 +16,63 @@ concurrency:
   group: release
   cancel-in-progress: false
 jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26-intel, arch: --x64 }
+          - { runner: macos-26, arch: --arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: node tools/probe-state.mjs 1-start 
+        if: always()
+      - run: npm ci
+      - run: node tools/probe-state.mjs 2-npm 
+        if: always()
+      - run: npx --no-install install-electron --no
+      - run: npm run build:desktop
+      - run: node tools/probe-state.mjs 3-build 
+        if: always()
+      - run: npm run e2e --workspace @livery/desktop
+        continue-on-error: true
+      - run: node tools/probe-state.mjs 4-e2e 
+        if: always()
+      - run: npx electron-builder --mac ${{ matrix.arch }} --publish never
+        working-directory: apps/desktop
+      - run: node tools/probe-state.mjs 5-package set "$PWD/apps/web/public/share.png"
+        if: always()
+      - run: node tools/try-installer.mjs apps/desktop/release .logs/try-1
+        continue-on-error: true
+      - run: node tools/probe-state.mjs 6-tried 
+        if: always()
+      - run: node tools/probe-state.mjs 7-restarted restart
+        if: always()
+      - run: node tools/probe-state.mjs 8-set set "$PWD/apps/web/public/share.png"
+        if: always()
+      - run: node tools/try-installer.mjs apps/desktop/release .logs/try-2
+        continue-on-error: true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: probe-${{ matrix.runner }}
+          path: |
+            .logs/probe
+            .logs/try-1
+            .logs/try-2
+          include-hidden-files: true
+          retention-days: 1
+
   ready:
+    if: false
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
