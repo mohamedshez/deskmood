@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { DEFAULT_LOOK, defaultSettings, type Rule } from '@livery/core';
+import { DEFAULT_LOOK, defaultSettings, type Rule } from '@deskmood/core';
 import { conditionText, effectsText, ruleSentence } from './describe';
 import { clock, countdown, diskSize, duration, fileName, rate } from './format';
 import { matching } from './search';

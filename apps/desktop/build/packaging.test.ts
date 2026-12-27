@@ -2,13 +2,13 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BRAND, DOWNLOADS } from '@livery/core';
+import { BRAND, DOWNLOADS } from '@deskmood/core';
 import { afterAll, expect, it } from 'vitest';
 import { X11_SWITCH } from '../electron/x11';
 import nameInstallers from './name-installers.mjs';
 
 const config = readFileSync(fileURLToPath(new URL('../electron-builder.yml', import.meta.url)), 'utf8');
-const folder = mkdtempSync(join(tmpdir(), 'livery-names-'));
+const folder = mkdtempSync(join(tmpdir(), 'deskmood-names-'));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 it('packages the app under the brand name and id', () => {
@@ -23,10 +23,10 @@ it('gives the Windows and Ubuntu installers the names the website links to', () 
 });
 
 it('gives the Mac installers the names the website links to', () => {
-  const built = ['arm64', 'x64'].map((arch) => join(folder, `Livery-mac-${arch}.dmg`));
+  const built = ['arm64', 'x64'].map((arch) => join(folder, `Deskmood-mac-${arch}.dmg`));
   for (const path of built) writeFileSync(path, '');
   nameInstallers({ artifactPaths: built });
-  expect(config).toContain('artifactName: Livery-mac-${arch}.dmg\n');
+  expect(config).toContain('artifactName: Deskmood-mac-${arch}.dmg\n');
   expect(readdirSync(folder).sort()).toEqual([DOWNLOADS['mac-arm64'].file, DOWNLOADS['mac-x64'].file].sort());
 });
 

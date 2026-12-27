@@ -3,7 +3,7 @@ import type { Cue, Look, Settings, SoundEvent, WidgetId } from './schema';
 
 /**
  * The contract between the desktop main process and its interface.
- * The preload script exposes `LiveryApi` as `window.livery`. Nothing else crosses the boundary.
+ * The preload script exposes `DeskmoodApi` as `window.deskmood`. Nothing else crosses the boundary.
  */
 
 export type Result<T = void> = { ok: true; value: T } | { ok: false; error: string };
@@ -78,7 +78,7 @@ export type SettingsPatch = {
   apply?: Partial<Settings['apply']>;
 };
 
-export interface LiveryApi {
+export interface DeskmoodApi {
   getState(): Promise<AppState>;
   updateSettings(patch: SettingsPatch): Promise<Result>;
 
@@ -133,16 +133,16 @@ export interface LiveryApi {
 
 /** Channel names. One request channel per method keeps validation in one table. */
 export const CHANNEL = {
-  call: 'livery:call',
-  state: 'livery:state',
-  snapshot: 'livery:snapshot',
-  render: 'livery:render',
-  rendered: 'livery:rendered',
-  sound: 'livery:sound',
+  call: 'deskmood:call',
+  state: 'deskmood:state',
+  snapshot: 'deskmood:snapshot',
+  render: 'deskmood:render',
+  rendered: 'deskmood:rendered',
+  sound: 'deskmood:sound',
 } as const;
 
 declare global {
   interface Window {
-    livery?: LiveryApi;
+    deskmood?: DeskmoodApi;
   }
 }

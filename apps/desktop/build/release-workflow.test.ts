@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const workflow = readFileSync(fileURLToPath(new URL('../../../.github/workflows/release.yml', import.meta.url)), 'utf8');
-const folder = mkdtempSync(join(tmpdir(), 'livery-workflow-'));
+const folder = mkdtempSync(join(tmpdir(), 'deskmood-workflow-'));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 /** The shell script of a step, without its indentation. */

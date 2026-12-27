@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Copy, Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { BUILT_IN_LOOKS, type Look } from '@livery/core';
+import { BUILT_IN_LOOKS, type Look } from '@deskmood/core';
 import { useAppState, useRun, useSave, useStore } from '../../lib/app';
 import { dateAndTime, fileName } from '../../lib/format';
 import { copyOf, newLook, toggleFavourite } from '../../lib/looks';

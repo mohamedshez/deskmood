@@ -2,7 +2,7 @@
 
 ## Idea
 
-Paint, not glow. Livery takes its form from race cars, ferries and airliners: one flat base colour, a few confident stripes, a number in a circle. It should look like something a signwriter painted on metal.
+Paint, not glow. Deskmood takes its form from race cars, ferries and airliners: one flat base colour, a few confident stripes, a number in a circle. It should look like something a signwriter painted on metal.
 
 ## The stripe
 

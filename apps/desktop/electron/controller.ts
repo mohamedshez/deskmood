@@ -10,7 +10,7 @@ import {
   type Settings,
   type SoundEvent,
   type WidgetId,
-} from '@livery/core';
+} from '@deskmood/core';
 import { app, dialog, nativeTheme, powerMonitor, screen, type BrowserWindow } from 'electron';
 import { Backups } from './backup';
 import type { Calls, Role } from './calls';

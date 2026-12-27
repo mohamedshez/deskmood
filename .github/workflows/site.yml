@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 env:
   VERCEL_CLI: vercel@68.6.0
-  VERCEL_PROJECT_NAME: livery
+  VERCEL_PROJECT_NAME: deskmood
   VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
 jobs:
   deploy:
@@ -61,7 +61,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
-      - run: npm run typecheck --workspace @livery/web
+      - run: npm run typecheck --workspace @deskmood/web
       - name: Upload the finished build
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

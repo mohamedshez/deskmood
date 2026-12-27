@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { DEFAULT_LOOK, findLook, type Look } from '@livery/core';
+import { DEFAULT_LOOK, findLook, type Look } from '@deskmood/core';
 import { lookVariables } from '../lib/look-colours';
 
 type LookContextValue = { look: Look; chooseLook: (id: string) => void };

@@ -1,6 +1,6 @@
 'use client';
 
-import { WIDGET_IDS } from '@livery/core';
+import { WIDGET_IDS } from '@deskmood/core';
 import { AppProvider, useAppState } from '../../lib/app';
 import { WidgetFace } from './widget-face';
 

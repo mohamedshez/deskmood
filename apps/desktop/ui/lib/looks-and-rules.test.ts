@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BUILT_IN_LOOKS, DEFAULT_LOOK, VOICES, contrast, findLook, lookSchema } from '@livery/core';
+import { BUILT_IN_LOOKS, DEFAULT_LOOK, VOICES, contrast, findLook, lookSchema } from '@deskmood/core';
 import { accentFor } from './accent';
 import { copyOf, lookProblem, newLook, toggleFavourite, withLook } from './looks';
 import { exampleRules, move, newRule, ruleProblem } from './rules';

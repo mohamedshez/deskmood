@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { defaultSettings } from '@livery/core';
+import { defaultSettings } from '@deskmood/core';
 import { describe, expect, it } from 'vitest';
 import { Backups, writeBackup } from './backup';
 import { tempFolder } from './testing/folder';
@@ -38,7 +38,7 @@ describe('Backups', () => {
   it.each([
     ['no JSON', 'hello'],
     ['another file', '{"name": "x"}'],
-    ['settings that are not allowed', JSON.stringify({ kind: 'livery-backup', createdAt: '2026-05-01T10:00:00Z', appVersion: '1', settings: { version: 1, note: 4 } })],
+    ['settings that are not allowed', JSON.stringify({ kind: 'deskmood-backup', createdAt: '2026-05-01T10:00:00Z', appVersion: '1', settings: { version: 1, note: 4 } })],
     ['a huge file', ' '.repeat(3 * 1024 * 1024)],
   ])('refuses %s', (_, text) => {
     const { file, backups } = setUp();

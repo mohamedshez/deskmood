@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { Look } from '@livery/core';
+import type { Look } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../lib/app';
 import { ErrorText } from './controls';
 import { LookCanvas, screenShape } from './look-canvas';

@@ -1,5 +1,5 @@
-import type { Condition, Platform, Rule } from '@livery/core';
-import { ruleSchema } from '@livery/core';
+import type { Condition, Platform, Rule } from '@deskmood/core';
+import { ruleSchema } from '@deskmood/core';
 
 const newId = () => `rule-${crypto.randomUUID()}`;
 const nothing: Rule['then'] = { lookId: null, hideWidgets: false, muteSounds: false, pauseEffects: false };

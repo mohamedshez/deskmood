@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
-import type { Rule } from '@livery/core';
+import type { Rule } from '@deskmood/core';
 import { useAppState, useSave, useStore } from '../../lib/app';
 import { ruleSentence } from '../../lib/describe';
 import { done, putBack } from '../../lib/put-back';

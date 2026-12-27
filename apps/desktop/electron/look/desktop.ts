@@ -1,6 +1,6 @@
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import type { Look, Result } from '@livery/core';
+import type { Look, Result } from '@deskmood/core';
 import { z } from 'zod';
 import { writeAtomic } from '../files';
 import { picture, type Appearance, type DesktopSystem } from '../os/types';

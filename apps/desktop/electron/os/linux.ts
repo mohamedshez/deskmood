@@ -1,7 +1,7 @@
 import { readdir, readlink } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import type { Run } from './run';
 import { uniqueSorted, type DesktopSystem, type Picture, type Support } from './types';
 

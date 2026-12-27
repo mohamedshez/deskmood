@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Platform, UpdateInfo } from '@livery/core';
+import type { Platform, UpdateInfo } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../../lib/app';
 import { fileName, fileSize } from '../../lib/format';
 import { Button, ErrorText, LinkButton, Section } from '../controls';

@@ -27,10 +27,10 @@ export const SET_WALLPAPER = orReason(`
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $desktop = 'HKCU:\\Control Panel\\Desktop'
-Set-ItemProperty $desktop WallpaperStyle $env:LIVERY_STYLE
-Set-ItemProperty $desktop TileWallpaper $env:LIVERY_TILE
+Set-ItemProperty $desktop WallpaperStyle $env:DESKMOOD_STYLE
+Set-ItemProperty $desktop TileWallpaper $env:DESKMOOD_TILE
 Add-Type -Namespace Desktop -Name Wallpaper -MemberDefinition '[DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)] public static extern bool SystemParametersInfo(uint action, uint size, string value, uint flags);'
-if (-not [Desktop.Wallpaper]::SystemParametersInfo(20, 0, [string]$env:LIVERY_PICTURE, 3)) { throw 'Windows refused the picture.' }
+if (-not [Desktop.Wallpaper]::SystemParametersInfo(20, 0, [string]$env:DESKMOOD_PICTURE, 3)) { throw 'Windows refused the picture.' }
 `);
 
 export const SET_APPEARANCE = orReason(`
@@ -38,8 +38,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $theme = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'
 if (-not (Test-Path $theme)) { New-Item $theme -Force | Out-Null }
-Set-ItemProperty $theme AppsUseLightTheme ([int]$env:LIVERY_APPS) -Type DWord
-Set-ItemProperty $theme SystemUsesLightTheme ([int]$env:LIVERY_SYSTEM) -Type DWord
+Set-ItemProperty $theme AppsUseLightTheme ([int]$env:DESKMOOD_APPS) -Type DWord
+Set-ItemProperty $theme SystemUsesLightTheme ([int]$env:DESKMOOD_SYSTEM) -Type DWord
 Add-Type -Namespace Desktop -Name Broadcast -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr wParam, string lParam, uint flags, uint timeout, out UIntPtr result);'
 $result = [UIntPtr]::Zero
 [Desktop.Broadcast]::SendMessageTimeout([IntPtr]0xffff, 0x1A, [UIntPtr]::Zero, 'ImmersiveColorSet', 2, 1000, [ref]$result) | Out-Null
@@ -97,7 +97,7 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
       const first = pictures[0];
       if (!first || first.kind === 'unknown') return;
       const file = first.kind === 'file' ? first.file : '';
-      await powershell(SET_WALLPAPER, { LIVERY_PICTURE: file, LIVERY_STYLE: options['style'] ?? '10', LIVERY_TILE: options['tile'] ?? '0' }, true);
+      await powershell(SET_WALLPAPER, { DESKMOOD_PICTURE: file, DESKMOOD_STYLE: options['style'] ?? '10', DESKMOOD_TILE: options['tile'] ?? '0' }, true);
     },
 
     async getAppearance() {
@@ -107,7 +107,7 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
 
     async setAppearance({ mode, options }) {
       const light = mode === 'light' ? '1' : '0';
-      await powershell(SET_APPEARANCE, { LIVERY_APPS: options['apps'] ?? light, LIVERY_SYSTEM: options['system'] ?? light }, true);
+      await powershell(SET_APPEARANCE, { DESKMOOD_APPS: options['apps'] ?? light, DESKMOOD_SYSTEM: options['system'] ?? light }, true);
     },
 
     async runningApps() {

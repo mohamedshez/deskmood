@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Look } from '@livery/core';
+import type { Look } from '@deskmood/core';
 import { saveWallpaper } from '../lib/save-wallpaper';
 import { useScreenSize } from '../lib/use-screen-size';
 import { PATTERN_NAMES, PATTERN_ORDER } from '../lib/words';

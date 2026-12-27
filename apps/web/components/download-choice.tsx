@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { BRAND, DOWNLOADS, latestDownload, type DownloadId } from '@livery/core';
+import { BRAND, DOWNLOADS, latestDownload, type DownloadId } from '@deskmood/core';
 import { useVisitor } from '../lib/use-visitor';
 import { installerFor } from '../lib/visitor-system';
 

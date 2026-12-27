@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BUILT_IN_LOOKS, type Facts, type Look, type Rule } from '@livery/core';
+import { BUILT_IN_LOOKS, type Facts, type Look, type Rule } from '@deskmood/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Controller } from './controller';
 import { LoginItem } from './login';

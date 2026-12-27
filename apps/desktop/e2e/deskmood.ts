@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test';
-import { BRAND, type WidgetId } from '@livery/core';
+import { BRAND, type WidgetId } from '@deskmood/core';
 import { X11_SWITCH } from '../electron/x11';
 
 const DESKTOP = resolve(__dirname, '..');
@@ -10,7 +10,7 @@ const DESKTOP = resolve(__dirname, '..');
 type PageName = 'Home' | 'Looks' | 'Widgets' | 'Sounds' | 'Monitor' | 'Rules' | 'Settings';
 
 /** The real app on a settings folder of its own. It only writes down what it would change on this computer. */
-export class Livery {
+export class Deskmood {
   readonly folder = mkdtempSync(join(tmpdir(), `${BRAND.slug}-e2e-`));
   private app: ElectronApplication | null = null;
   private control: Page | null = null;
@@ -22,13 +22,13 @@ export class Livery {
 
   async open(): Promise<Page> {
     const env = Object.fromEntries(Object.entries(process.env).flatMap(([name, value]) => (value === undefined ? [] : [[name, value]])));
-    delete env.LIVERY_UI_URL;
+    delete env.DESKMOOD_UI_URL;
     this.app = await _electron.launch({
       args: ['.', '--mute-audio', ...(process.platform === 'linux' ? [X11_SWITCH] : [])],
       cwd: DESKTOP,
       // Playwright turns the sandbox off unless asked, and people get the app with it on.
       chromiumSandbox: true,
-      env: { ...env, LIVERY_DRY_RUN: '1', LIVERY_DATA_DIR: this.folder },
+      env: { ...env, DESKMOOD_DRY_RUN: '1', DESKMOOD_DATA_DIR: this.folder },
     });
     this.control = await this.page((address) => !address.includes('/widget/'));
     return this.control;
@@ -92,15 +92,15 @@ export class Livery {
   }
 }
 
-export const test = base.extend<{ livery: Livery }>({
-  livery: async ({}, run, info) => {
-    const livery = new Livery();
-    await run(livery);
+export const test = base.extend<{ deskmood: Deskmood }>({
+  deskmood: async ({}, run, info) => {
+    const deskmood = new Deskmood();
+    await run(deskmood);
     if (info.status !== info.expectedStatus) {
-      await livery.photograph(info.outputPath('window.png'));
+      await deskmood.photograph(info.outputPath('window.png'));
     }
-    await livery.close();
-    rmSync(livery.folder, { recursive: true, force: true });
+    await deskmood.close();
+    rmSync(deskmood.folder, { recursive: true, force: true });
   },
 });
 export { expect } from '@playwright/test';

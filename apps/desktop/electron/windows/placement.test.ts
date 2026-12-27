@@ -1,4 +1,4 @@
-import { defaultSettings } from '@livery/core';
+import { defaultSettings } from '@deskmood/core';
 import { describe, expect, it } from 'vitest';
 import { keepOnScreen, placeWidgets } from './placement';
 

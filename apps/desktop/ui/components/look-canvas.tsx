@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { drawLook, type Look } from '@livery/core';
+import { drawLook, type Look } from '@deskmood/core';
 
 const WIPE_MS = 400;
 

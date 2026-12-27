@@ -1,4 +1,4 @@
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { X11_SWITCH } from './x11';
 
 export const HIDDEN = '--hidden';

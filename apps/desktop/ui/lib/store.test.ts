@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { defaultSettings, type AppState, type LiveryApi, type Result, type SettingsPatch } from '@livery/core';
+import { defaultSettings, type AppState, type DeskmoodApi, type Result, type SettingsPatch } from '@deskmood/core';
 import { applyPatch } from './patch';
 import { createStore } from './store';
 
@@ -17,7 +17,7 @@ function fakeApi(update: (patch: SettingsPatch) => Promise<Result>) {
     },
     onSnapshot: () => () => {},
     updateSettings: update,
-  } as Partial<LiveryApi> as LiveryApi;
+  } as Partial<DeskmoodApi> as DeskmoodApi;
   const send = (patch: SettingsPatch) => {
     state = { ...state, settings: applyPatch(state.settings, patch) };
     tell(state);

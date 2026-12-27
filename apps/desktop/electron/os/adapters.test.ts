@@ -76,7 +76,7 @@ describe('Windows', () => {
       {
         file: 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
         args: ['-NoProfile', '-NonInteractive', '-Command', win.SET_WALLPAPER],
-        options: { env: { LIVERY_PICTURE: file, LIVERY_STYLE: '10', LIVERY_TILE: '0' }, changes: true, timeoutMs: 20_000 },
+        options: { env: { DESKMOOD_PICTURE: file, DESKMOOD_STYLE: '10', DESKMOOD_TILE: '0' }, changes: true, timeoutMs: 20_000 },
       },
     ]);
   });
@@ -84,7 +84,7 @@ describe('Windows', () => {
   it('puts back how a picture was fitted', async () => {
     const { system, commands } = open({ ...found, style: 6, tile: 1 });
     await system.setWallpaper(await system.getWallpaper());
-    expect(commands[1]?.options?.env).toEqual({ LIVERY_PICTURE: 'C:\\a.jpg', LIVERY_STYLE: '6', LIVERY_TILE: '1' });
+    expect(commands[1]?.options?.env).toEqual({ DESKMOOD_PICTURE: 'C:\\a.jpg', DESKMOOD_STYLE: '6', DESKMOOD_TILE: '1' });
   });
 
   it('tells a picture, a plain colour and a slideshow apart', async () => {
@@ -102,8 +102,8 @@ describe('Windows', () => {
     await system.setAppearance(before);
     await system.setAppearance({ mode: 'light', options: {} });
     expect(commands.slice(1).map((command) => command.options?.env)).toEqual([
-      { LIVERY_APPS: '0', LIVERY_SYSTEM: '1' },
-      { LIVERY_APPS: '1', LIVERY_SYSTEM: '1' },
+      { DESKMOOD_APPS: '0', DESKMOOD_SYSTEM: '1' },
+      { DESKMOOD_APPS: '1', DESKMOOD_SYSTEM: '1' },
     ]);
   });
 

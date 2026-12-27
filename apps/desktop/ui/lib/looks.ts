@@ -1,4 +1,4 @@
-import { BUILT_IN_LOOKS, DEFAULT_LOOK, lookSchema, type Look, type Settings } from '@livery/core';
+import { BUILT_IN_LOOKS, DEFAULT_LOOK, lookSchema, type Look, type Settings } from '@deskmood/core';
 
 export const isBuiltIn = (id: string): boolean => BUILT_IN_LOOKS.some((l) => l.id === id);
 

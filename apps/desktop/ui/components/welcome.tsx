@@ -1,6 +1,6 @@
 'use client';
 
-import { BRAND, DEFAULT_LOOK } from '@livery/core';
+import { BRAND, DEFAULT_LOOK } from '@deskmood/core';
 import { useAppState, useSave } from '../lib/app';
 import { go, type View } from '../lib/views';
 import { Button, ErrorText } from './controls';

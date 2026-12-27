@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { contrast, readableOn, type Look } from '@livery/core';
+import { contrast, readableOn, type Look } from '@deskmood/core';
 import { Painting } from './painting';
 
 const units = (n: number) => `calc(${n} * var(--u))`;

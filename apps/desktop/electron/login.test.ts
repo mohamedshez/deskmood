@@ -45,7 +45,7 @@ describe('on Ubuntu', () => {
     fake.os.platform = 'linux';
     const config = tempFolder();
     vi.stubEnv('XDG_CONFIG_HOME', config);
-    file = path.join(config, 'autostart', 'livery.desktop');
+    file = path.join(config, 'autostart', 'deskmood.desktop');
   });
 
   it('is on once written and off once removed', () => {

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { PATTERNS, type Look } from '@livery/core';
+import { PATTERNS, type Look } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../lib/app';
 import { PATTERN_TEXT } from '../lib/describe';
 import { percent } from '../lib/format';

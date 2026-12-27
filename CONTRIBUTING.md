@@ -18,10 +18,10 @@ npm run build:desktop
 npm run typecheck
 npm run lint
 npm test
-npm run e2e --workspace @livery/desktop
+npm run e2e --workspace @deskmood/desktop
 ```
 
-The end-to-end tests open the real app but never change your desktop. If you work on the app by hand and want the same protection, start it with `LIVERY_DRY_RUN=1`: it then writes what it would have done to a file called `dry-run.log` in its data folder.
+The end-to-end tests open the real app but never change your desktop. If you work on the app by hand and want the same protection, start it with `DESKMOOD_DRY_RUN=1`: it then writes what it would have done to a file called `dry-run.log` in its data folder.
 
 Say in the pull request which systems you tried it on, and which you could not.
 

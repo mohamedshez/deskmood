@@ -5,12 +5,12 @@ import {
   resolveEffects,
   type AppState,
   type Capability,
-  type LiveryApi,
+  type DeskmoodApi,
   type Platform,
   type Result,
   type Settings,
   type Snapshot,
-} from '@livery/core';
+} from '@deskmood/core';
 import { applyPatch } from './patch';
 import { exampleRules } from './rules';
 
@@ -87,7 +87,7 @@ function makeSnapshot(at: number, limited: boolean): Snapshot {
   };
 }
 
-export function createPreviewApi(options: URLSearchParams): LiveryApi {
+export function createPreviewApi(options: URLSearchParams): DeskmoodApi {
   const scene = options.get('scene');
   const limited = scene === 'limited';
   const asked = options.get('platform');
@@ -116,7 +116,7 @@ export function createPreviewApi(options: URLSearchParams): LiveryApi {
       original,
       timer,
       arranging,
-      dataFolder: '/example/Livery',
+      dataFolder: '/example/Deskmood',
       problem,
     };
   };
@@ -172,7 +172,7 @@ export function createPreviewApi(options: URLSearchParams): LiveryApi {
       return changed();
     },
     listApps: async () => ok(['Finder', 'Mail', 'Music', 'Notes', 'zoom.us']),
-    saveBackup: async () => ok('/example/livery-backup.json'),
+    saveBackup: async () => ok('/example/deskmood-backup.json'),
     readBackup: async () =>
       ok({ token: 'example', createdAt: '2026-12-20T09:15:00.000Z', appVersion: '0.1.0', customLooks: 2, rules: 3, widgetsOn: 1 }),
     async restoreBackup() {
@@ -180,16 +180,16 @@ export function createPreviewApi(options: URLSearchParams): LiveryApi {
       return changed();
     },
     getReport: async () =>
-      ok(`Livery 0.1.0\n${OS_NAME[platform]}\n\n${capabilities(limited).map((c) => `${c.label}: ${c.state}. ${c.detail}`).join('\n')}`),
-    saveReport: async () => ok('/example/livery-report.txt'),
+      ok(`Deskmood 0.1.0\n${OS_NAME[platform]}\n\n${capabilities(limited).map((c) => `${c.label}: ${c.state}. ${c.detail}`).join('\n')}`),
+    saveReport: async () => ok('/example/deskmood-report.txt'),
     async checkForUpdate() {
       await wait(400);
       if (limited) return { ok: false, error: 'Could not reach the download page. Check your connection and try again.' };
-      return ok({ current: '0.1.0', latest: '0.2.0', newer: true, pageUrl: '', asset: { name: 'Livery-mac-apple-silicon.dmg', bytes: 118e6 } });
+      return ok({ current: '0.1.0', latest: '0.2.0', newer: true, pageUrl: '', asset: { name: 'Deskmood-mac-apple-silicon.dmg', bytes: 118e6 } });
     },
     async downloadUpdate() {
       await wait(800);
-      return ok('/example/Livery-mac-apple-silicon.dmg');
+      return ok('/example/Deskmood-mac-apple-silicon.dmg');
     },
     openDataFolder: async () => done,
     openLink: async () => done,

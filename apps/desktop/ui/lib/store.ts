@@ -1,9 +1,9 @@
-import type { AppState, LiveryApi, Result, SettingsPatch, Snapshot } from '@livery/core';
+import type { AppState, DeskmoodApi, Result, SettingsPatch, Snapshot } from '@deskmood/core';
 import { addSnapshot } from './history';
 import { applyPatch } from './patch';
 
 export type Store = {
-  api: LiveryApi;
+  api: DeskmoodApi;
   subscribe(listener: () => void): () => void;
   getState(): AppState | null;
   getHistory(): readonly Snapshot[];
@@ -12,7 +12,7 @@ export type Store = {
   stop(): void;
 };
 
-export function createStore(api: LiveryApi): Store {
+export function createStore(api: DeskmoodApi): Store {
   const listeners = new Set<() => void>();
   const pending = new Map<number, SettingsPatch>();
   let saved: AppState | null = null;

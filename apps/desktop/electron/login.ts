@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import os from 'node:os';
 import path from 'node:path';
 import { app } from 'electron';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { HIDDEN, autostartEntry, autostartIsOn } from './autostart';
 import { platform } from './os';
 import type { DryRun } from './os/run';

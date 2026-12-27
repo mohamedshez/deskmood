@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN_LOOKS, DEFAULT_LOOK } from '@livery/core';
+import { BUILT_IN_LOOKS, DEFAULT_LOOK } from '@deskmood/core';
 import { lookShapes, lookSvg } from './svg-painter';
 
 describe('lookShapes', () => {

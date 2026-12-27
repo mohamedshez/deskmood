@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Look, RenderRequest } from '@livery/core';
+import type { Look, RenderRequest } from '@deskmood/core';
 import { pngSize } from './drawings';
 
 export type Size = { width: number; height: number };

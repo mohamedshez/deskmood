@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { defaultSettings, type AppState } from '@livery/core';
+import { defaultSettings, type AppState } from '@deskmood/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { autostartEntry } from './autostart';
 import { Countdown } from './countdown';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Snapshot } from '@livery/core';
+import type { Snapshot } from '@deskmood/core';
 import { useHistory } from '../lib/app';
 import { NOT_REPORTED } from '../lib/format';
 import { HISTORY_SECONDS, segments, snapshotAt, type Point } from '../lib/history';

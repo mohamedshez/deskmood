@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { WIDGET_IDS, type WidgetId, type WidgetSettings } from '@livery/core';
+import { WIDGET_IDS, type WidgetId, type WidgetSettings } from '@deskmood/core';
 import { useAppState, useNow, useRun, useSave, useStore } from '../../lib/app';
 import { WIDGET_TEXT } from '../../lib/describe';
 import { countdown, percent } from '../../lib/format';

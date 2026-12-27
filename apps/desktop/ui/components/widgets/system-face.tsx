@@ -1,6 +1,6 @@
 'use client';
 
-import type { Snapshot } from '@livery/core';
+import type { Snapshot } from '@deskmood/core';
 import { useHistory } from '../../lib/app';
 import { percent } from '../../lib/format';
 import type { FaceProps } from './widget-face';

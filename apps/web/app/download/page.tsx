@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BRAND, CHECKSUMS_FILE, DOWNLOADS, latestDownload, type DownloadId } from '@livery/core';
+import { BRAND, CHECKSUMS_FILE, DOWNLOADS, latestDownload, type DownloadId } from '@deskmood/core';
 import { PageTitle } from '../../components/page-title';
 import { Command, Steps, Topic } from '../../components/steps';
 

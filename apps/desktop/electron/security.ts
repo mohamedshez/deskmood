@@ -4,7 +4,7 @@ import { APP_ORIGIN, SCHEME, serveExport } from './protocol';
 
 /** Only for "npm run dev". A packaged app always uses the pages it was shipped with. */
 function developmentOrigin(): string | null {
-  const address = process.env['LIVERY_UI_URL'];
+  const address = process.env['DESKMOOD_UI_URL'];
   if (app.isPackaged || !address) return null;
   const url = new URL(address);
   return url.protocol === 'http:' && url.hostname === 'localhost' ? url.origin : null;

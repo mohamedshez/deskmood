@@ -1,6 +1,6 @@
 # Project
 
-**Livery** is a free, open source control panel for how a computer looks and behaves. A livery is the paint scheme on a race car or a plane: one design carried across every surface. Livery does that for a desktop.
+**Deskmood** is a free, open source control panel for how a computer looks and behaves. Like the paint on a race car or a plane, one design is carried across the whole desktop.
 
 ## Who it is for
 

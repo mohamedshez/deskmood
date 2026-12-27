@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from
 import { open, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { BRAND, CHECKSUMS_FILE, DOWNLOADS, type DownloadId, type Result, type UpdateInfo } from '@livery/core';
+import { BRAND, CHECKSUMS_FILE, DOWNLOADS, type DownloadId, type Result, type UpdateInfo } from '@deskmood/core';
 import { z } from 'zod';
 import { fail, ok } from './result';
 

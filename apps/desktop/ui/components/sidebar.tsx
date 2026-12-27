@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { useAppState, useSave } from '../lib/app';
 import { VIEWS, VIEW_TEXT, type View } from '../lib/views';
 import { CommandPalette } from './command-palette';

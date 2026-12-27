@@ -1,6 +1,6 @@
 import { copyFileSync, renameSync } from 'node:fs';
 import path from 'node:path';
-import { defaultSettings, settingsSchema, type Settings } from '@livery/core';
+import { defaultSettings, settingsSchema, type Settings } from '@deskmood/core';
 import { fileTime, writeAtomic } from '../files';
 import { messageOf } from '../result';
 import { isMissing, readSaved } from './saved-file';

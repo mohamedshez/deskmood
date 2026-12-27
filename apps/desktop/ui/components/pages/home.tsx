@@ -1,6 +1,6 @@
 'use client';
 
-import { BUILT_IN_LOOKS, allLooks, type Capability, type Look, type Settings, type Snapshot } from '@livery/core';
+import { BUILT_IN_LOOKS, allLooks, type Capability, type Look, type Settings, type Snapshot } from '@deskmood/core';
 import { useAppState, useHistory } from '../../lib/app';
 import { fileName, memorySize, percent } from '../../lib/format';
 import { LookCanvas } from '../look-canvas';

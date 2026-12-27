@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { WIDGET_IDS, backupSchema, type Backup, type BackupPreview, type Platform, type Result, type Settings } from '@livery/core';
+import { WIDGET_IDS, backupSchema, type Backup, type BackupPreview, type Platform, type Result, type Settings } from '@deskmood/core';
 import { fileTime, writeAtomic } from './files';
 import { fail, ok } from './result';
 import { isUsablePicture } from './settings/picture';
@@ -9,7 +9,7 @@ import { isUsablePicture } from './settings/picture';
 const MAX_BYTES = 2 * 1024 * 1024;
 
 export function writeBackup(file: string, settings: Settings, appVersion: string, now = new Date()): void {
-  const backup: Backup = { kind: 'livery-backup', createdAt: now.toISOString(), appVersion, settings };
+  const backup: Backup = { kind: 'deskmood-backup', createdAt: now.toISOString(), appVersion, settings };
   writeAtomic(file, `${JSON.stringify(backup, null, 2)}\n`);
 }
 

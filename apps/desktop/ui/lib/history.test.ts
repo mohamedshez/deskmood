@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Snapshot } from '@livery/core';
+import type { Snapshot } from '@deskmood/core';
 import { addSnapshot, niceMax, segments, snapshotAt } from './history';
 
 const at = (seconds: number, percent: number | null = 50): Snapshot => ({

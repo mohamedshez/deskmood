@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
-import { BUILT_IN_LOOKS, WIDGET_IDS, type Look, type Result } from '@livery/core';
+import { BUILT_IN_LOOKS, WIDGET_IDS, type Look, type Result } from '@deskmood/core';
 import type { Bridge } from './bridge';
 import type { Controller } from './controller';
 import { isInside } from './files';
@@ -116,7 +116,7 @@ async function runChecks({ controller, bridge, system, changesAllowed }: Parts, 
   if (changesAllowed) await tryRealChange(controller, system, check);
 }
 
-/** Changes the desktop of this machine for a moment. Only reached with LIVERY_ALLOW_DESKTOP_CHANGES=1. */
+/** Changes the desktop of this machine for a moment. Only reached with DESKMOOD_ALLOW_DESKTOP_CHANGES=1. */
 async function tryRealChange(controller: Controller, system: DesktopSystem, check: RunCheck): Promise<void> {
   // macOS would ask a person for permission to change light and dark mode, and nobody is there to answer.
   const withAppearance = platform !== 'macos';

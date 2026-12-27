@@ -1,6 +1,6 @@
 'use client';
 
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { useAppState, useNow, useRun, useStore } from '../../lib/app';
 import { countdown } from '../../lib/format';
 import type { FaceProps } from './widget-face';

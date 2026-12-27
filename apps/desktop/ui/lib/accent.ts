@@ -1,4 +1,4 @@
-import { contrast, readableOn, type Look } from '@livery/core';
+import { contrast, readableOn, type Look } from '@deskmood/core';
 
 const SURFACE = {
   light: { panel: '#F0F1EE', ink: '#16191B' },

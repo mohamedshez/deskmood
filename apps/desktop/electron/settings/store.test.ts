@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { defaultSettings } from '@livery/core';
+import { defaultSettings } from '@deskmood/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tempFolder } from '../testing/folder';
 import { SettingsStore } from './store';

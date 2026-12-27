@@ -1,4 +1,4 @@
-import { BRAND, type Capability, type Platform, type Snapshot } from '@livery/core';
+import { BRAND, type Capability, type Platform, type Snapshot } from '@deskmood/core';
 import type { Support } from './os/types';
 
 type Known = {

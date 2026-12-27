@@ -1,4 +1,4 @@
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { z } from 'zod';
 import type { Run } from './run';
 import { uniqueSorted, type DesktopSystem, type Picture } from './types';

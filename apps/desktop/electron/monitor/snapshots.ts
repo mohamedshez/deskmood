@@ -1,5 +1,5 @@
 import os from 'node:os';
-import type { Platform, Snapshot } from '@livery/core';
+import type { Platform, Snapshot } from '@deskmood/core';
 import { battery, cpuTemperature, fsSize, graphics, mem, networkStats } from 'systeminformation';
 import { CpuMeter } from './cpu';
 

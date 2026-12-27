@@ -1,4 +1,4 @@
-import { drawLook, type Look, type Painter } from '@livery/core';
+import { drawLook, type Look, type Painter } from '@deskmood/core';
 
 export type Shape = { d: string; fill?: string; stroke?: string; strokeWidth?: number; transform?: string };
 

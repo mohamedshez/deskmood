@@ -1,4 +1,4 @@
-import type { DownloadId } from '@livery/core';
+import type { DownloadId } from '@deskmood/core';
 
 export type VisitorSystem = 'mac' | 'windows' | 'linux' | 'phone' | 'unknown';
 export type Visitor = { system: VisitorSystem; intel: boolean };

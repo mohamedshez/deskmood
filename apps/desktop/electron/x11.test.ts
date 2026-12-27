@@ -17,20 +17,20 @@ function fakeApp(code: number) {
 describe.skipIf(process.platform === 'win32')('a start from a terminal', () => {
   it('runs the app again with the switch, keeping the arguments and the exit code', () => {
     const app = fakeApp(7);
-    expect(runOnX11(['livery', '--self-test=/tmp/a b.json', '--hidden', '%U'], app.program)).toBe(7);
+    expect(runOnX11(['deskmood', '--self-test=/tmp/a b.json', '--hidden', '%U'], app.program)).toBe(7);
     expect(app.seen()).toEqual([X11_SWITCH, '--self-test=/tmp/a b.json', '--hidden', '%U']);
-    expect(runOnX11(['livery'], fakeApp(0).program)).toBe(0);
+    expect(runOnX11(['deskmood'], fakeApp(0).program)).toBe(0);
   });
 
   it('replaces another display system, whose switch would win by coming last', () => {
     const app = fakeApp(0);
-    expect(runOnX11(['livery', X11_SWITCH, '--ozone-platform=wayland', '-ozone-platform=wayland', '--hidden'], app.program)).toBe(0);
+    expect(runOnX11(['deskmood', X11_SWITCH, '--ozone-platform=wayland', '-ozone-platform=wayland', '--hidden'], app.program)).toBe(0);
     expect(app.seen()).toEqual([X11_SWITCH, '--hidden']);
   });
 
   it('never starts a third time', () => {
     const app = fakeApp(0);
-    runOnX11(['livery', '--hidden'], app.program);
+    runOnX11(['deskmood', '--hidden'], app.program);
     expect(runOnX11([app.program, ...app.seen()], '/must/not/start')).toBeNull();
     expect(() => app.seen()).not.toThrow();
   });
@@ -38,7 +38,7 @@ describe.skipIf(process.platform === 'win32')('a start from a terminal', () => {
   it('reports a crash as a failure, and lets the app open when it cannot be started again', () => {
     const { program } = fakeApp(0);
     writeFileSync(program, '#!/bin/sh\nkill -9 $$\n');
-    expect(runOnX11(['livery'], program)).toBe(1);
-    expect(runOnX11(['livery'], '/no/such/program')).toBeNull();
+    expect(runOnX11(['deskmood'], program)).toBe(1);
+    expect(runOnX11(['deskmood'], '/no/such/program')).toBeNull();
   });
 });

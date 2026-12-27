@@ -1,26 +1,26 @@
-import { expect, test } from './livery';
+import { expect, test } from './deskmood';
 
-test('turns a widget on and off', async ({ livery }) => {
-  const window = await livery.openPastWelcome();
-  await livery.go('Widgets');
+test('turns a widget on and off', async ({ deskmood }) => {
+  const window = await deskmood.openPastWelcome();
+  await deskmood.go('Widgets');
   const clock = window.getByRole('region', { name: 'Clock' }).getByRole('switch');
   await clock.check();
 
-  const widget = await livery.widget('clock');
+  const widget = await deskmood.widget('clock');
   await expect(widget.getByText(/\d{2}:\d{2}/).first()).toBeVisible();
-  await expect.poll(() => livery.widgetShown('clock')).toBe(true);
+  await expect.poll(() => deskmood.widgetShown('clock')).toBe(true);
 
   await clock.uncheck();
-  await expect.poll(() => livery.widgetShown('clock')).toBe(false);
+  await expect.poll(() => deskmood.widgetShown('clock')).toBe(false);
 });
 
-test('a rule takes effect and its effect ends when the rule is turned off', async ({ livery }) => {
-  const window = await livery.openPastWelcome();
-  await livery.go('Widgets');
+test('a rule takes effect and its effect ends when the rule is turned off', async ({ deskmood }) => {
+  const window = await deskmood.openPastWelcome();
+  await deskmood.go('Widgets');
   await window.getByRole('region', { name: 'Clock' }).getByRole('switch').check();
-  await expect.poll(() => livery.widgetShown('clock')).toBe(true);
+  await expect.poll(() => deskmood.widgetShown('clock')).toBe(true);
 
-  await livery.go('Rules');
+  await deskmood.go('Rules');
   await window.getByRole('button', { name: 'Make a rule' }).click();
   const editor = window.getByRole('dialog', { name: 'Make a rule' });
   await editor.getByRole('textbox', { name: 'Name' }).fill('Always quiet');
@@ -32,16 +32,16 @@ test('a rule takes effect and its effect ends when the rule is turned off', asyn
   await expect(editor).toBeHidden();
 
   await expect(window.getByText('In effect now')).toBeVisible();
-  await expect.poll(() => livery.widgetShown('clock')).toBe(false);
+  await expect.poll(() => deskmood.widgetShown('clock')).toBe(false);
 
   await window.getByRole('switch', { name: 'Use Always quiet' }).uncheck();
   await expect(window.getByText('In effect now')).toBeHidden();
-  await expect.poll(() => livery.widgetShown('clock')).toBe(true);
+  await expect.poll(() => deskmood.widgetShown('clock')).toBe(true);
 });
 
-test('removing a condition leaves the numbers of the others as they were', async ({ livery }) => {
-  const window = await livery.openPastWelcome();
-  await livery.go('Rules');
+test('removing a condition leaves the numbers of the others as they were', async ({ deskmood }) => {
+  const window = await deskmood.openPastWelcome();
+  await deskmood.go('Rules');
   await window.getByRole('button', { name: 'Make a rule' }).click();
   const editor = window.getByRole('dialog', { name: 'Make a rule' });
   await editor.getByRole('button', { name: 'Add a condition' }).click();
@@ -57,9 +57,9 @@ test('removing a condition leaves the numbers of the others as they were', async
   await expect(minutes).toHaveValue('30');
 });
 
-test('undoing a deleted rule keeps a rule added since', async ({ livery }) => {
-  const window = await livery.openPastWelcome();
-  await livery.go('Rules');
+test('undoing a deleted rule keeps a rule added since', async ({ deskmood }) => {
+  const window = await deskmood.openPastWelcome();
+  await deskmood.go('Rules');
   await window.getByRole('button', { name: 'Add On battery' }).click();
   await window.getByRole('button', { name: 'Delete On battery' }).click();
   await expect(window.getByRole('button', { name: 'Edit On battery' })).toBeHidden();
@@ -71,13 +71,13 @@ test('undoing a deleted rule keeps a rule added since', async ({ livery }) => {
   await expect(window.getByRole('button', { name: 'Edit During a Zoom call' })).toBeVisible();
 });
 
-test('widgets a rule is hiding stay hidden when the app starts again', async ({ livery }) => {
-  const window = await livery.openPastWelcome();
-  await livery.go('Widgets');
+test('widgets a rule is hiding stay hidden when the app starts again', async ({ deskmood }) => {
+  const window = await deskmood.openPastWelcome();
+  await deskmood.go('Widgets');
   await window.getByRole('region', { name: 'Clock' }).getByRole('switch').check();
-  await expect.poll(() => livery.widgetShown('clock')).toBe(true);
+  await expect.poll(() => deskmood.widgetShown('clock')).toBe(true);
 
-  await livery.go('Rules');
+  await deskmood.go('Rules');
   await window.getByRole('button', { name: 'Make a rule' }).click();
   const editor = window.getByRole('dialog', { name: 'Make a rule' });
   await editor.getByRole('textbox', { name: 'Name' }).fill('Always quiet');
@@ -85,15 +85,15 @@ test('widgets a rule is hiding stay hidden when the app starts again', async ({ 
   await editor.getByLabel('To', { exact: true }).fill('00:00');
   await editor.getByRole('checkbox', { name: 'hide the widgets' }).check();
   await editor.getByRole('button', { name: 'Save rule' }).click();
-  await expect.poll(() => livery.widgetShown('clock')).toBe(false);
-  await livery.close();
+  await expect.poll(() => deskmood.widgetShown('clock')).toBe(false);
+  await deskmood.close();
 
-  const again = await livery.open();
-  await livery.go('Rules');
+  const again = await deskmood.open();
+  await deskmood.go('Rules');
   await expect(again.getByText('In effect now')).toBeVisible();
   // Long enough for a widget window to load and show itself by mistake.
   for (let check = 0; check < 15; check += 1) {
-    expect(await livery.widgetShown('clock')).toBe(false);
+    expect(await deskmood.widgetShown('clock')).toBe(false);
     await again.waitForTimeout(200);
   }
 });

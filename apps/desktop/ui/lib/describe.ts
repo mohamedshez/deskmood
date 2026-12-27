@@ -1,4 +1,4 @@
-import { findLook, type AppState, type Condition, type Look, type Pattern, type Rule, type SoundEvent, type Voice, type WidgetId } from '@livery/core';
+import { findLook, type AppState, type Condition, type Look, type Pattern, type Rule, type SoundEvent, type Voice, type WidgetId } from '@deskmood/core';
 
 /** Every name and sentence that describes a setting, in one place. */
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveEffects } from '@livery/core';
+import { resolveEffects } from '@deskmood/core';
 import { EXAMPLES, factsFor, type Moment } from './example-rules';
 
 const run = (...moments: Moment[]) =>

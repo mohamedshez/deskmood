@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { allLooks, findLook, type Condition, type Rule } from '@livery/core';
+import { allLooks, findLook, type Condition, type Rule } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../lib/app';
 import { DAYS, ruleSentence } from '../lib/describe';
 import { CONDITION_TEXT, newCondition, ruleProblem } from '../lib/rules';

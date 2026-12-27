@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BRAND, CHECKSUMS_FILE, DOWNLOADS } from '@livery/core';
+import { BRAND, CHECKSUMS_FILE, DOWNLOADS } from '@deskmood/core';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './testing/folder';
 import { Updates, downloadIdFor, markAsDownload, findChecksum, isDownloadAddress, isNewer, versionParts } from './updates';

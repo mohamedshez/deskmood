@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { composeSurface } from '../lib/composition';
 import { DownloadChoice } from './download-choice';
 import { LookPicker } from './look-picker';

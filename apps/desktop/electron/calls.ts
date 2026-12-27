@@ -1,11 +1,11 @@
-import { WIDGET_IDS, widgetIdSchema, type LiveryApi, type WidgetId } from '@livery/core';
+import { WIDGET_IDS, widgetIdSchema, type DeskmoodApi, type WidgetId } from '@deskmood/core';
 import { z } from 'zod';
 import { attempt, fail } from './result';
 import { explain } from './settings/merge';
 
 type Subscriptions = 'onState' | 'onSnapshot' | 'onRenderRequest' | 'onSound' | 'finishRender';
-export type Method = Exclude<keyof LiveryApi, Subscriptions>;
-export type Calls = Pick<LiveryApi, Method>;
+export type Method = Exclude<keyof DeskmoodApi, Subscriptions>;
+export type Calls = Pick<DeskmoodApi, Method>;
 export type Role = 'control' | WidgetId;
 
 const nothing = z.tuple([]);

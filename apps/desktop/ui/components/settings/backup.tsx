@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { BackupPreview } from '@livery/core';
+import type { BackupPreview } from '@deskmood/core';
 import { useRun, useStore } from '../../lib/app';
 import { dateAndTime, fileName } from '../../lib/format';
 import { Button, ErrorText, Section } from '../controls';

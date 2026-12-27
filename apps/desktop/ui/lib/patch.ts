@@ -1,4 +1,4 @@
-import { SOUND_EVENTS, WIDGET_IDS, type Settings, type SettingsPatch } from '@livery/core';
+import { SOUND_EVENTS, WIDGET_IDS, type Settings, type SettingsPatch } from '@deskmood/core';
 
 const mergeEach = <K extends string, V>(keys: readonly K[], from: Record<K, V>, changes?: { [P in K]?: Partial<V> }) =>
   Object.fromEntries(keys.map((key) => [key, { ...from[key], ...changes?.[key] }])) as Record<K, V>;

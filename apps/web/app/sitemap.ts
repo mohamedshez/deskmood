@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 
 export const dynamic = 'force-static';
 

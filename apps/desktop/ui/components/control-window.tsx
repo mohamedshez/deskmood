@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { BRAND, type LiveryApi } from '@livery/core';
+import { BRAND, type DeskmoodApi } from '@deskmood/core';
 import { AppProvider, useAppState } from '../lib/app';
 import { accentStyle } from '../lib/accent';
 import { renderPng } from '../lib/render';
@@ -30,7 +30,7 @@ const PAGES: Record<View, () => React.ReactNode> = {
 };
 
 /** This window also draws wallpapers and plays sounds for the main process. */
-function serveMainProcess(api: LiveryApi) {
+function serveMainProcess(api: DeskmoodApi) {
   const stopRender = api.onRenderRequest((request) => {
     void renderPng(request).then((png) => api.finishRender(request.id, png));
   });

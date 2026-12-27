@@ -2,7 +2,7 @@
 
 import { createContext, use, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import type { Result } from '@livery/core';
+import type { Result } from '@deskmood/core';
 import { useRun } from '../lib/app';
 import { Button, ErrorText, IconButton } from './controls';
 

@@ -1,4 +1,4 @@
-import type { Look, Pattern } from '@livery/core';
+import type { Look, Pattern } from '@deskmood/core';
 
 export type Surface = 'wide' | 'strip';
 

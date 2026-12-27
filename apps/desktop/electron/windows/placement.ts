@@ -1,4 +1,4 @@
-import { WIDGET_IDS, type Settings, type WidgetId } from '@livery/core';
+import { WIDGET_IDS, type Settings, type WidgetId } from '@deskmood/core';
 
 export type Area = { x: number; y: number; width: number; height: number };
 

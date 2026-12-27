@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Play } from 'lucide-react';
-import { SOUND_EVENTS, VOICES, type Cue, type SoundEvent } from '@livery/core';
+import { SOUND_EVENTS, VOICES, type Cue, type SoundEvent } from '@deskmood/core';
 import { useAppState, useSave } from '../../lib/app';
 import { SOUND_TEXT, VOICE_TEXT } from '../../lib/describe';
 import { percent } from '../../lib/format';

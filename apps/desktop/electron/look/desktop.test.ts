@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BUILT_IN_LOOKS, type Look } from '@livery/core';
+import { BUILT_IN_LOOKS, type Look } from '@deskmood/core';
 import { describe, expect, it } from 'vitest';
 import { picture } from '../os/types';
 import { tempFolder } from '../testing/folder';

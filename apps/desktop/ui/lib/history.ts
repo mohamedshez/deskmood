@@ -1,4 +1,4 @@
-import type { Snapshot } from '@livery/core';
+import type { Snapshot } from '@deskmood/core';
 
 export const HISTORY_SECONDS = 120;
 

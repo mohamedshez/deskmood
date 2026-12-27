@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { defaultSettings, findLook, type AppState, type LiveryApi, type Look, type Result, type Rule, type Settings } from '@livery/core';
+import { defaultSettings, findLook, type AppState, type DeskmoodApi, type Look, type Result, type Rule, type Settings } from '@deskmood/core';
 import { copyOf, newLook, withLook } from '../../lib/looks';
 import { applyPatch } from '../../lib/patch';
 import { newRule } from '../../lib/rules';
@@ -59,7 +59,7 @@ async function open(settings: Partial<Settings>, rest: Partial<AppState> = {}): 
       state = { ...state, settings: applyPatch(state.settings, patch) };
       return ok;
     },
-  } as Partial<LiveryApi> as LiveryApi);
+  } as Partial<DeskmoodApi> as DeskmoodApi);
   page.store = store;
   await vi.waitFor(() => expect(store.getState()).not.toBeNull());
   return store;

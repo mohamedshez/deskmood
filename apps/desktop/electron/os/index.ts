@@ -1,5 +1,5 @@
 import os from 'node:os';
-import type { Platform } from '@livery/core';
+import type { Platform } from '@deskmood/core';
 import { linux } from './linux';
 import { macos } from './macos';
 import type { Run } from './run';

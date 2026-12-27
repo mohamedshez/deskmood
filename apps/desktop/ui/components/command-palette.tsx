@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { WIDGET_IDS, allLooks, type Result } from '@livery/core';
+import { WIDGET_IDS, allLooks, type Result } from '@deskmood/core';
 import { useAppState, useRun, useStore } from '../lib/app';
 import { WIDGET_TEXT } from '../lib/describe';
 import { matching } from '../lib/search';

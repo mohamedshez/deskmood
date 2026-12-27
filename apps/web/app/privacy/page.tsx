@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 import { PageTitle } from '../../components/page-title';
 import { Topic } from '../../components/steps';
 

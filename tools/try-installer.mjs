@@ -51,17 +51,17 @@ function finished(child, seconds) {
 
 async function selfTest() {
   const file = join(resultFolder, 'self-test.json');
-  const code = await finished(start([`--self-test=${file}`], { LIVERY_ALLOW_DESKTOP_CHANGES: '1' }), 90);
+  const code = await finished(start([`--self-test=${file}`], { DESKMOOD_ALLOW_DESKTOP_CHANGES: '1' }), 90);
   if (!existsSync(file)) throw new Error(`The app wrote no self-test report. It ended with code ${code}.`);
   const report = JSON.parse(readFileSync(file, 'utf8'));
   for (const item of report.checks) check(`Self-test: ${item.name}`, item.ok, item.detail);
   check('The self-test passed', report.ok === true && code === 0, `Version ${report.version}, exit code ${code}`);
 }
 
-const dryRun = (folder) => ({ LIVERY_DRY_RUN: '1', LIVERY_DATA_DIR: join(process.env.RUNNER_TEMP, folder) });
+const dryRun = (folder) => ({ DESKMOOD_DRY_RUN: '1', DESKMOOD_DATA_DIR: join(process.env.RUNNER_TEMP, folder) });
 
 async function photograph() {
-  const env = dryRun('livery-screenshot');
+  const env = dryRun('deskmood-screenshot');
   const [program, ...args] = platform.menuCommand?.() ?? [platform.app];
   const child = start(args, env, program);
   let ended = false;
@@ -92,7 +92,7 @@ async function photograph() {
 }
 
 async function openFromTerminal() {
-  const child = start([], dryRun('livery-terminal'));
+  const child = start([], dryRun('deskmood-terminal'));
   child.once('error', () => undefined); // the check below then finds no process
   try {
     await wait(12_000);

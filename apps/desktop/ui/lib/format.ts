@@ -1,4 +1,4 @@
-import type { Platform } from '@livery/core';
+import type { Platform } from '@deskmood/core';
 
 export const NOT_REPORTED = 'Not reported by this computer';
 

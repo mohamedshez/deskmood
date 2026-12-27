@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BRAND } from '@livery/core';
+import { BRAND } from '@deskmood/core';
 
 export function NotYet() {
   return (

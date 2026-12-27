@@ -1,4 +1,4 @@
-import { conditionHolds, defaultSettings, type Facts, type Settings } from '@livery/core';
+import { conditionHolds, defaultSettings, type Facts, type Settings } from '@deskmood/core';
 import { describe, expect, it, vi } from 'vitest';
 import { BusyCpu, Hourly, LowBattery, soundFor } from './alerts';
 import { CpuMeter, SteadyCpu } from './cpu';

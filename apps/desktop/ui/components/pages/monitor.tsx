@@ -1,6 +1,6 @@
 'use client';
 
-import type { Snapshot } from '@livery/core';
+import type { Snapshot } from '@deskmood/core';
 import { useAppState, useHistory } from '../../lib/app';
 import { NOT_REPORTED, clock, diskSize, duration, memorySize, percent, rate } from '../../lib/format';
 import { niceMax } from '../../lib/history';
