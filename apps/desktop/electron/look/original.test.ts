@@ -1,0 +1,108 @@
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { picture } from '../os/types';
+import { tempFolder } from '../testing/folder';
+import { FakeSystem } from '../testing/system';
+import { OriginalStore } from './original';
+
+function setUp() {
+  const folder = tempFolder();
+  const file = path.join(folder, 'mine.jpg');
+  const drawings = path.join(folder, 'drawings');
+  writeFileSync(file, 'my picture');
+  const open = () => new OriginalStore(folder, drawings);
+  return { folder, file, drawings, open, system: new FakeSystem(picture(file), { mode: 'dark', options: { kept: '1' } }) };
+}
+
+describe('OriginalStore', () => {
+  it('records the desktop once, even after a restart', async () => {
+    const { open, system, file } = setUp();
+    const store = open();
+    expect(store.summary).toBeNull();
+    await store.record(system, new Date('2026-05-01T10:00:00Z'));
+    store.markChanged('wallpaper');
+    system.wallpaper = picture('/other.png');
+    await store.record(system);
+    const later = open();
+    await later.record(system);
+    expect(system.reads).toBe(1);
+    expect(later.summary).toEqual({ recordedAt: '2026-05-01T10:00:00.000Z', canRestoreWallpaper: true });
+    expect(await later.restore(system)).toBeNull();
+    expect(system.wallpaper.pictures).toEqual([{ kind: 'file', file }]);
+    expect(open().summary).toBeNull();
+  });
+
+  it('puts back only what was changed', async () => {
+    const { open, system } = setUp();
+    const store = open();
+    await store.record(system);
+    store.markChanged('appearance');
+    await store.restore(system);
+    expect(system.wallpapersSet).toEqual([]);
+    expect(system.appearancesSet).toEqual([{ mode: 'dark', options: { kept: '1' } }]);
+  });
+
+  it.each([
+    ['deleted', (file: string) => rmSync(file)],
+    ['replaced', (file: string) => writeFileSync(file, 'another picture')],
+  ])('uses its own copy when the picture was %s, and keeps that copy', async (_, spoil) => {
+    const { open, system, file } = setUp();
+    const store = open();
+    await store.record(system);
+    store.markChanged('wallpaper');
+    spoil(file);
+    expect(await store.restore(system)).toBeNull();
+    const [used] = system.wallpaper.pictures;
+    if (used?.kind !== 'file') throw new Error('No picture');
+    expect(used.file).not.toBe(file);
+    expect(readFileSync(used.file, 'utf8')).toBe('my picture');
+  });
+
+  it('removes its copy when the picture itself could be used', async () => {
+    const { folder, open, system } = setUp();
+    const store = open();
+    await store.record(system);
+    store.markChanged('wallpaper');
+    await store.restore(system);
+    const left = readdirSync(path.join(folder, 'original'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
+    expect(left).toEqual([]);
+  });
+
+  it('is honest about a wallpaper that cannot be put back', async () => {
+    const { open, system } = setUp();
+    system.wallpaper = { ...system.wallpaper, exact: false };
+    const store = open();
+    await store.record(system);
+    store.markChanged('wallpaper');
+    expect(store.summary?.canRestoreWallpaper).toBe(false);
+    expect(await store.restore(system)).toMatch(/Choose it again/);
+  });
+
+  it('never takes one of our own drawings for the original', async () => {
+    const { open, system, drawings } = setUp();
+    system.wallpaper = picture(path.join(drawings, 'look-1.png'));
+    const store = open();
+    await store.record(system);
+    expect(store.summary?.canRestoreWallpaper).toBe(false);
+  });
+
+  it('records nothing when the desktop cannot be read', async () => {
+    const { folder, open, system } = setUp();
+    system.refuses = true;
+    const store = open();
+    await expect(store.record(system)).rejects.toThrow('No answer');
+    expect(store.summary).toBeNull();
+    expect(existsSync(path.join(folder, 'original.json'))).toBe(false);
+  });
+
+  it('keeps the record when the system refuses to put it back', async () => {
+    const { open, system } = setUp();
+    const store = open();
+    await store.record(system);
+    store.markChanged('wallpaper');
+    system.setWallpaper = async () => Promise.reject(new Error('Refused'));
+    await expect(store.restore(system)).rejects.toThrow('Refused');
+    expect(open().summary).not.toBeNull();
+  });
+});

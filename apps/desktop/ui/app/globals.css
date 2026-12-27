@@ -1,0 +1,239 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --radius-control: 6px;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.45;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.5;
+  --text-figure: 1.75rem;
+  --text-figure--line-height: 1.1;
+  --text-title: 2.5rem;
+  --text-title--line-height: 1.02;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-accent: var(--accent);
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fbfbf9, #17191b);
+  --panel: light-dark(#f0f1ee, #202326);
+  --line: light-dark(#d5d8d3, #363b3f);
+  --ink: light-dark(#16191b, #f1f2ef);
+  --muted: light-dark(#5a6166, #a3abb0);
+  --good: light-dark(#1f7a4d, #6bcb98);
+  --warn: light-dark(#8f5b00, #f0b656);
+  --bad: light-dark(#b3261e, #ff8a80);
+  --accent: var(--ink);
+  --accent-ink: var(--paper);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* A dark page canvas would fill the transparent widget window. */
+:root:has([data-widget]) {
+  color-scheme: light;
+  background: transparent;
+  overflow: hidden;
+}
+
+@utility page {
+  padding: 3.5rem 2rem 4rem;
+
+  [data-status] + & {
+    padding-top: 2rem;
+  }
+}
+
+/* The buttons of a long form stay in reach while it scrolls. */
+@utility actions {
+  position: sticky;
+  bottom: -1.5rem;
+  margin-bottom: -1.5rem;
+  padding-bottom: 1.5rem;
+  background: var(--paper);
+}
+
+@layer base {
+  /* No background here: widget windows are transparent. */
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  p,
+  pre,
+  td,
+  dd {
+    user-select: text;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  dialog {
+    margin: auto;
+    color: var(--ink);
+  }
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(11 13 14 / 0.55);
+  }
+}
+
+@utility display {
+  font-weight: 800;
+  font-stretch: 122%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility drag {
+  -webkit-app-region: drag;
+}
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@layer components {
+  .switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 2.5rem;
+    height: 1.375rem;
+    border: 1.5px solid var(--muted);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .switch::before {
+    content: '';
+    position: absolute;
+    inset-block: 2.5px;
+    left: 2.5px;
+    width: 0.875rem;
+    border-radius: 3px;
+    background: var(--muted);
+  }
+  .switch:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .switch:checked::before {
+    left: auto;
+    right: 2.5px;
+    background: var(--accent-ink);
+  }
+  .switch:disabled {
+    opacity: 0.45;
+  }
+
+  .check {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    flex: none;
+    accent-color: var(--ink);
+  }
+
+  .slider {
+    --fill: 50%;
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: 1.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    /* A hard stop, not a blend: the filled part, then the rest. */
+    background: linear-gradient(to right, var(--ink) var(--fill), var(--line) var(--fill));
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  .slider:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .field {
+    min-height: 2.125rem;
+    min-width: 0;
+    border: 1px solid var(--muted);
+    border-radius: 6px;
+    padding: 0.25rem 0.625rem;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--bad);
+  }
+
+  .swatch {
+    appearance: none;
+    flex: none;
+    width: 2.75rem;
+    height: 2.125rem;
+    padding: 0;
+    border: 1px solid var(--muted);
+    background: none;
+    cursor: pointer;
+  }
+  .swatch::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .swatch::-webkit-color-swatch {
+    border: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .switch::before,
+  .slider::-webkit-slider-thumb {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}

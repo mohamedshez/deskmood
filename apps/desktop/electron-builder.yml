@@ -1,0 +1,110 @@
+# Installer names must match DOWNLOADS in packages/core/src/brand.ts.
+# build/packaging.test.ts compares the two.
+appId: app.shez.livery
+productName: Livery
+copyright: Copyright © 2026 Mohamed Shez
+directories:
+  output: release
+  buildResources: build
+
+asar: true
+# There are no native modules to rebuild.
+npmRebuild: false
+files:
+  - dist/**/*
+  - ui/out/**/*
+  - package.json
+  # Everything the app needs is already bundled into dist.
+  - "!node_modules/**/*"
+  - "!**/*.map"
+extraResources:
+  - from: build/tray
+    to: tray
+electronLanguages:
+  - en
+
+# Gives the two Mac installers their final names.
+afterAllArtifactBuild: ./build/name-installers.mjs
+
+# The app never updates itself, so no update feed is written.
+publish: null
+
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  grantFileProtocolExtraPrivileges: false
+
+mac:
+  category: public.app-category.utilities
+  icon: build/icon.icns
+  minimumSystemVersion: "13.0"
+  target: dmg
+  # "-" signs without a certificate. Apple silicon refuses to run an app with no signature at all.
+  identity: "-"
+  # The hardened runtime only accepts libraries from the same paid certificate, so it would block Electron's own.
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  extendInfo:
+    NSAppleEventsUsageDescription: Livery uses this to switch your Mac between light and dark when you apply a look, and to put it back.
+dmg:
+  artifactName: Livery-mac-${arch}.dmg
+  writeUpdateInfo: false
+  title: Livery
+  contents:
+    - x: 150
+      y: 200
+    - x: 390
+      y: 200
+      type: link
+      path: /Applications
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+  requestedExecutionLevel: asInvoker
+nsis:
+  artifactName: Livery-windows-setup.exe
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+  differentialPackage: false
+
+linux:
+  icon: build/icons
+  executableName: livery
+  syncDesktopName: true
+  category: Utility
+  synopsis: One look for your whole desktop.
+  target:
+    - target: deb
+      arch: x64
+# electron-builder's own package scripts install an AppArmor profile that lets
+# this one program use the Chromium sandbox on Ubuntu, so the sandbox stays on.
+deb:
+  artifactName: Livery-ubuntu-amd64.deb
+  packageName: livery
+  packageCategory: utils
+  priority: optional
+  recommends: []
+  depends:
+    - libgtk-3-0t64 | libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0t64 | libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libasound2t64 | libasound2
+    - libgbm1
+    # Provides gsettings, which reads and sets the GNOME wallpaper.
+    - libglib2.0-bin

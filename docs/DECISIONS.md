@@ -25,3 +25,11 @@ Wayland does not let an app place its own windows or keep them on top, which wid
 ## 6. Builds run on GitHub, not on Vercel (2026-12-27)
 
 `vercel.json` turns off automatic Git deployments. A release is a deliberate action, and pushes do not spend build minutes.
+
+## 7. Widgets wait for the first rule check (2026-12-27)
+
+At start-up, widgets are not opened until the rules have been checked once. Otherwise a widget that a rule hides would flash on screen first.
+
+## 8. The app is only published after it was installed and opened (2026-12-27)
+
+The release workflow installs, opens and removes each installer on its own kind of machine. If one fails, nothing is published.

@@ -1,0 +1,70 @@
+name: Website
+# Runs only when someone starts it by hand on main. The website is built here
+# and the finished build is uploaded, so Vercel spends no build minutes.
+# It needs, in the repository's Actions settings:
+#   secret   VERCEL_TOKEN
+#   variable VERCEL_ORG_ID
+# The Vercel project's root directory must be set to apps/web.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website
+  cancel-in-progress: false
+env:
+  VERCEL_CLI: vercel@68.6.0
+  VERCEL_PROJECT_NAME: livery
+  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+jobs:
+  deploy:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Check the settings this needs
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this workflow on main."
+            exit 1
+          fi
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Set VERCEL_TOKEN in this repository's Actions secrets before deploying."
+            exit 1
+          fi
+          if [ -z "$VERCEL_ORG_ID" ]; then
+            echo "::error::Set VERCEL_ORG_ID in this repository's Actions variables before deploying."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Find the Vercel project by name
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node tools/find-vercel-project.mjs apps/web
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # Vercel's commands run from the top of the repository. They read the root
+      # directory from the project, so the shared package is found as well.
+      - name: Pull project settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Build here, not on Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+      - run: npm run typecheck --workspace @livery/web
+      - name: Upload the finished build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          deployment_url="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")"
+          echo "Deployed: $deployment_url" >> "$GITHUB_STEP_SUMMARY"

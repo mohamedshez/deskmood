@@ -1,0 +1,248 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --radius-control: 6px;
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 56rem;
+  --breakpoint-lg: 72rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-paint: var(--paint);
+  --color-on-paint: var(--on-paint);
+}
+
+:root {
+  color-scheme: light dark;
+  --gutter: clamp(1.25rem, 4.5vw, 4.5rem);
+  --paper: light-dark(#fbfbf9, #17191b);
+  --panel: light-dark(#f0f1ee, #202326);
+  --line: light-dark(#d5d8d3, #363b3f);
+  --ink: light-dark(#16191b, #f1f2ef);
+  --muted: light-dark(#5a6166, #a3abb0);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    scroll-padding-top: 1.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  h1,
+  h2 {
+    font-weight: 800;
+    font-stretch: 122%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);
+    line-height: 1.02;
+  }
+  h3 {
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  strong {
+    font-weight: 650;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring, var(--ink));
+    outline-offset: 3px;
+  }
+}
+
+/* Carries the colours of the chosen look. Set by LookProvider. */
+.wears-look {
+  --accent: light-dark(var(--accent-light), var(--accent-dark));
+  --on-accent: light-dark(var(--on-accent-light), var(--on-accent-dark));
+}
+
+.painted {
+  --ring: var(--on-paint);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--paint);
+  color: var(--on-paint);
+}
+.painted > svg:first-child {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+/* Where words cross a stripe, the base colour is painted behind them so they stay readable. */
+@utility on-base {
+  background: var(--paint);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@utility gutter {
+  padding-inline: var(--gutter);
+}
+
+/* A block of words on a painted surface, masked off as one clean shape from the edge of the page. */
+@utility masked {
+  box-sizing: content-box;
+  margin-left: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter) 2.5rem;
+  background: var(--paint);
+  @media (width < 72rem) {
+    box-sizing: border-box;
+    max-width: none;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+  }
+}
+
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Native controls, drawn flat in the look's accent. */
+.slider {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--muted);
+}
+.slider::-moz-range-track {
+  height: 4px;
+  background: var(--muted);
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 28px;
+  margin-top: -12px;
+  border: 0;
+  background: var(--accent);
+}
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+}
+
+.switch {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border: 2px solid var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.switch::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 3px;
+  border-radius: 3px;
+  background: var(--muted);
+}
+.switch:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.switch:checked::before {
+  margin-left: 21px;
+  background: var(--on-accent);
+}
+
+/* The drawing of a desktop. One unit is one pixel on a desktop of --desk pixels wide. */
+.desk {
+  container-type: inline-size;
+}
+.desk > div {
+  --desk: 1000;
+  --u: calc(100cqw / var(--desk));
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+}
+@container (width < 34rem) {
+  .desk > div {
+    --desk: 580;
+  }
+  .desk-wide {
+    display: none;
+  }
+}
+.desk-item {
+  position: absolute;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+@media (forced-colors: active) {
+  .switch::before,
+  .slider::-webkit-slider-thumb {
+    background: ButtonText;
+  }
+  .switch:checked::before {
+    background: Highlight;
+  }
+}
+
+/* A new look is painted across the page from the left. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: repaint 420ms cubic-bezier(0.65, 0, 0.2, 1) both;
+  }
+}
+@keyframes repaint {
+  from {
+    clip-path: polygon(-30% 0, 0 0, -30% 100%, -60% 100%);
+  }
+  to {
+    clip-path: polygon(-30% 0, 130% 0, 100% 100%, -60% 100%);
+  }
+}
