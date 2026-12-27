@@ -9,12 +9,11 @@ export const BRAND = {
   tagline: 'One look for your whole desktop.',
 } as const;
 
-export type DownloadId = 'mac-arm64' | 'mac-x64' | 'windows-x64' | 'linux-x64';
+export type DownloadId = 'mac-arm64' | 'windows-x64' | 'linux-x64';
 
 /** Installer names carry no version, so "latest" links never go stale. */
 export const DOWNLOADS: Record<DownloadId, { file: string; label: string; needs: string }> = {
   'mac-arm64': { file: 'Deskmood-mac-apple-silicon.dmg', label: 'Mac with Apple silicon', needs: 'macOS 13 or later' },
-  'mac-x64': { file: 'Deskmood-mac-intel.dmg', label: 'Mac with Intel', needs: 'macOS 13 or later' },
   'windows-x64': { file: 'Deskmood-windows-setup.exe', label: 'Windows', needs: 'Windows 10 or 11, 64-bit' },
   'linux-x64': { file: 'Deskmood-ubuntu-amd64.deb', label: 'Ubuntu', needs: 'Latest Ubuntu LTS, 64-bit' },
 };

@@ -13,11 +13,10 @@ Checked on an Apple silicon Mac:
 
 ## Blocked on the owner
 
-- **The website project.** The hosting account refuses to create projects through its connector (403), so the owner has to create it. `site.yml` also needs the `VERCEL_TOKEN` secret and the `VERCEL_ORG_ID` variable.
+- **The website token.** The hosting project and the DNS record are ready. `site.yml` still needs the `VERCEL_TOKEN` secret, which only the owner can create.
 
 ## Not tested
 
-- The Intel Mac app changing a wallpaper. On GitHub's Intel Macs, macOS stopped reporting and changing the wallpaper for every program, plain system scripts included, once the end-to-end tests had run. Why is not proven; the machine recorded a graphics restart around then. Those tests now run on their own machine, and the installer test has not yet been repeated on a fresh one.
 - A real Wayland session on Ubuntu, and the newer PowerShell and login code on a person's Windows computer.
 - Really changing and restoring a wallpaper or light and dark mode on a person's computer, and the macOS prompt to control System Events.
 - Starting at login, plugging screens in and out, sleep and wake, display scaling, audible sound, file dialogs, tray, dragging widgets.
@@ -35,7 +34,7 @@ Checked on an Apple silicon Mac:
 
 ## Next
 
-1. Run the installer tests on all four systems.
+1. Run the installer tests on Windows, Ubuntu and Apple silicon.
 2. Release 0.1.0 and put the website live.
 
 Ideas and open risks are in `docs/LATER.md`.

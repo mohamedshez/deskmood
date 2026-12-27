@@ -15,7 +15,7 @@ export function systemFrom(userAgent: string, touchPoints: number): VisitorSyste
 export function installerFor({ system, intel }: Visitor): DownloadId | null {
   switch (system) {
     case 'mac':
-      return intel ? 'mac-x64' : 'mac-arm64';
+      return intel ? null : 'mac-arm64';
     case 'windows':
       return 'windows-x64';
     case 'linux':

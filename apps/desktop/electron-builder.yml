@@ -23,9 +23,6 @@ extraResources:
 electronLanguages:
   - en
 
-# Gives the two Mac installers their final names.
-afterAllArtifactBuild: ./build/name-installers.mjs
-
 # The app never updates itself, so no update feed is written.
 publish: null
 
@@ -50,7 +47,7 @@ mac:
   extendInfo:
     NSAppleEventsUsageDescription: Deskmood uses this to switch your Mac between light and dark when you apply a look, and to put it back.
 dmg:
-  artifactName: Deskmood-mac-${arch}.dmg
+  artifactName: Deskmood-mac-apple-silicon.dmg
   writeUpdateInfo: false
   title: Deskmood
   contents:

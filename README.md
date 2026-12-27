@@ -15,11 +15,10 @@ Website: <https://deskmood.shez.app>
 | Your computer | Needs | Download |
 | --- | --- | --- |
 | Mac with Apple silicon | macOS 13 or later | [Deskmood-mac-apple-silicon.dmg](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-mac-apple-silicon.dmg) |
-| Mac with Intel | macOS 13 or later | [Deskmood-mac-intel.dmg](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-mac-intel.dmg) |
 | Windows | Windows 10 or 11, 64-bit | [Deskmood-windows-setup.exe](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-windows-setup.exe) |
 | Ubuntu | Latest LTS, 64-bit | [Deskmood-ubuntu-amd64.deb](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-ubuntu-amd64.deb) |
 
-Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. "Chip: Apple" means Apple silicon.
+Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. "Chip: Apple" means Apple silicon. There is no version for Macs with Intel yet.
 
 ## First open
 

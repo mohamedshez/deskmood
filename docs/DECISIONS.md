@@ -40,4 +40,8 @@ The owner chose it. It is used for the repository, the subdomain, the app id, th
 
 ## 10. Interface tests and installer tests use separate machines (2026-12-27)
 
-On GitHub's Intel Macs, macOS stopped reporting and changing the wallpaper for every program after the end-to-end tests had run, so the installer test that followed could not pass. Apple silicon was not affected. Each kind of test now gets a fresh machine, and a release needs both to pass.
+The end-to-end tests can leave a machine in a state that changes what the installer test sees. Each kind of test gets a fresh machine, and a release needs both to pass.
+
+## 11. No version for Macs with Intel in 0.1.0 (2026-12-27)
+
+The owner left it out. On GitHub's Intel Macs the installer test could not pass: macOS stopped reporting and changing the wallpaper for every program, plain system scripts included, and why is not proven. The website and README say there is no Intel version yet.

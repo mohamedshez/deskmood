@@ -17,7 +17,7 @@ async function until(condition, seconds) {
 }
 
 const macos = {
-  id: process.arch === 'arm64' ? 'mac-arm64' : 'mac-x64',
+  id: 'mac-arm64',
   app: `/Applications/${BRAND.name}.app/Contents/MacOS/${BRAND.name}`,
 
   async install(installer, check) {

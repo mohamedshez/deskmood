@@ -30,7 +30,7 @@ People on macOS, Windows or Ubuntu who want one matching look, a few useful desk
 
 ## Supported systems
 
-- macOS 13 or later, Apple silicon and Intel
+- macOS 13 or later, Apple silicon
 - Windows 10 and 11, 64-bit
 - Ubuntu, latest LTS release, 64-bit (`.deb`)
 

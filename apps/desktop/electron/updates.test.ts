@@ -49,6 +49,7 @@ it.each([
 
 it('names the installer for this computer', () => {
   expect(downloadIdFor('darwin', 'arm64')).toBe('mac-arm64');
+  expect(downloadIdFor('darwin', 'x64')).toBeNull();
   expect(downloadIdFor('win32', 'x64')).toBe('windows-x64');
   expect(downloadIdFor('linux', 'x64')).toBe('linux-x64');
   expect(downloadIdFor('linux', 'riscv64')).toBeNull();

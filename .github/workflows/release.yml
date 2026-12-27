@@ -54,9 +54,8 @@ jobs:
     needs: ready
     uses: ./.github/workflows/check.yml
 
-  # On its own machine: on the Intel Macs of GitHub, macOS stops reporting and
-  # changing the wallpaper after these tests, for every program, and the
-  # installer test below needs a machine where that works.
+  # On its own machine, so that nothing these tests leave behind can change what
+  # the installer test below sees.
   interface:
     needs: checks
     strategy:
@@ -66,7 +65,6 @@ jobs:
         # run on the other systems. The installed Ubuntu app is tested below.
         include:
           - { name: mac-apple-silicon, runner: macos-26 }
-          - { name: mac-intel, runner: macos-26-intel }
           - { name: windows, runner: windows-2025 }
     name: interface (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
@@ -104,7 +102,6 @@ jobs:
       matrix:
         include:
           - { name: mac-apple-silicon, runner: macos-26, target: --mac --arm64 }
-          - { name: mac-intel, runner: macos-26-intel, target: --mac --x64 }
           - { name: windows, runner: windows-2025, target: --win --x64 }
           - { name: ubuntu, runner: ubuntu-26.04, target: --linux --x64 }
     name: package (${{ matrix.name }})
