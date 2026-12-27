@@ -1,0 +1,27 @@
+# Decisions
+
+Newest last. Add an entry when someone could reasonably ask "why like this?".
+
+## 1. Electron with a Next.js interface (2026-12-27)
+
+The interface is a Next.js static export shown by Electron, so the app and website share React, TypeScript, Tailwind and the wallpaper code. Tauri would make smaller downloads, but it renders with a different browser engine on each system and adds Rust. Revisit if download size becomes a complaint.
+
+## 2. No backend (2026-12-27)
+
+Settings are one local file. The website is static. GitHub Releases hosts the installers and answers the update check. There is nothing to run, pay for or leak.
+
+## 3. Installers are not code-signed yet (2026-12-27)
+
+Signing needs a paid Apple Developer account and a Windows certificate. Until then macOS and Windows warn on first open. The website and README say so and give the steps, and each release includes SHA-256 checksums.
+
+## 4. The wallpaper is drawn by the control window (2026-12-27)
+
+`packages/core` draws on a standard canvas, so the website preview and the real wallpaper come from the same code. The main process asks the control window for a PNG, including when a rule changes the look. The window is therefore hidden, not destroyed, when closed.
+
+## 5. Ubuntu runs through XWayland (2026-12-27)
+
+Wayland does not let an app place its own windows or keep them on top, which widgets need. The app asks Electron for the X11 backend.
+
+## 6. Builds run on GitHub, not on Vercel (2026-12-27)
+
+`vercel.json` turns off automatic Git deployments. A release is a deliberate action, and pushes do not spend build minutes.

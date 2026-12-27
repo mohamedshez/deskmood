@@ -1,0 +1,34 @@
+{
+  "name": "livery-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/core",
+    "apps/web",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "web": "npm run dev -w @livery/web",
+    "desktop": "npm run dev -w @livery/desktop",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "build:web": "npm run build -w @livery/web",
+    "build:desktop": "npm run build -w @livery/desktop"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.5.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "electron-winstaller": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@livery/desktop",
+  "productName": "Livery",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One look for your whole desktop.",
+  "homepage": "https://livery.shez.app",
+  "license": "MIT",
+  "author": { "name": "Mohamed Shez", "email": "2903699+mohamedshez@users.noreply.github.com" },
+  "main": "dist/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:ui": "next dev ui --port 4320",
+    "build": "next build ui && node scripts/build-main.mjs",
+    "start": "npm run build && electron .",
+    "typecheck": "next typegen ui && tsc --noEmit -p ui && tsc --noEmit -p electron",
+    "package": "npm run build && electron-builder --publish never",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "systeminformation": "6.5.1"
+  },
+  "devDependencies": {
+    "@livery/core": "0.1.0",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  }
+}
