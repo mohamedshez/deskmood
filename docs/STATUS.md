@@ -7,13 +7,13 @@ _Last updated 2026-12-27._
 Checked on an Apple silicon Mac:
 
 - Type check, lint, 552 unit tests, both builds and the 10 end-to-end tests pass on the current files.
-- App 0.1.0 is released on GitHub. The files here are app 0.1.1 and website 0.2.0. Each has its own version (item 14 in `docs/DECISIONS.md`).
+- App 0.1.0 is released on GitHub. The app files here are 0.1.1, which is not released. Website 0.2.0 is live. Each has its own version (item 14 in `docs/DECISIONS.md`).
 - The Mac (Apple silicon) installer builds. The packaged app passes its own 15 checks without changing the desktop.
 - The Windows, Ubuntu and Apple silicon installers of commit ff983ff were installed, opened and removed on GitHub's machines. The hardware details and the card design came later: the Windows and Ubuntu installers with them (commit d6db07b) passed the same test, and the release run repeats it on every system before it publishes.
 - Every page of the card design was looked at in light and dark, at 1120 and 480 px, with sample data. Tab reaches every control with a visible outline.
-- Website: the older design is live at https://deskmood.shez.app. The new one, 0.2.0, is in the files here and is not published yet.
-- Website 0.2.0: a calm design with one large drawing of the desktop, a studio to try looks, patterns, widgets and rules, a count of Download presses, and a thumbs-up button. Looked at in Chrome on a local copy, in light and dark, at 390 and 1440 px. Links into the folded sections scroll to them, by mouse and keyboard. Looks can be pressed 200 ms apart while the stage repaints. Nothing scrolls sideways at 320 px.
-- The count was tried with a store in memory and with a stand-in for Vercel Blob, not with the real one.
+- Website 0.2.0 is live at https://deskmood.shez.app, published by the Website workflow from commit bb84c9b, which it tagged `web-v0.2.0`. `/version.json` shows both versions and the commit. All pages were loaded there in Chrome, in light and dark, at 390 and 1440 px: no errors and nothing scrolls sideways.
+- Website 0.2.0 has a calm design with one large drawing of the desktop, a studio to try looks, patterns, widgets and rules, a count of Download presses, and a thumbs-up button. Looked at in Chrome on a local copy, in light and dark, at 390 and 1440 px. Links into the folded sections scroll to them, by mouse and keyboard. Looks can be pressed 200 ms apart while the stage repaints. Nothing scrolls sideways at 320 px.
+- The count works on the live site with the real Vercel Blob store. One Download press and one thumbs-up, both tests, were stored and stayed after a reload, so the totals started at 1 and 1. The site keeps the totals for up to a minute, so a new press can take a minute or two to show for other people.
 - README: pictures in light and dark (`docs/images`), made from the app's windows with example data. Take them again when a page changes visibly.
 
 ## Not tested
@@ -23,8 +23,7 @@ Checked on an Apple silicon Mac:
 - A real Wayland session on Ubuntu, and the newer PowerShell and login code on a person's Windows computer.
 - Really changing and restoring a wallpaper or light and dark mode on a person's computer, and the macOS prompt to control System Events.
 - Starting at login, plugging screens in and out, sleep and wake, display scaling, audible sound, file dialogs, tray, dragging widgets.
-- The real Vercel Blob store. It can only be tried once the site is published: press Download and thumbs-up once and check that both numbers stay after a reload.
-- The Website workflow with its new version check and tag.
+- Many people pressing Download at the same moment on the live site.
 - Screen readers, Safari, Firefox, real phones, and the website with Windows' high contrast colours.
 - The Gatekeeper and SmartScreen steps in the README, and a real update download.
 
@@ -41,9 +40,8 @@ Checked on an Apple silicon Mac:
 
 ## Next
 
-1. Run the Website workflow (`site.yml`) on `main` to publish website 0.2.0, then try the count on the live site.
-2. Release app 0.1.1 (`release.yml`) once the owner says yes. Then raise the website version in `apps/web/package.json` and run the Website workflow again, so the site offers the new files.
-3. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
-4. Try the app on real Windows computers with Intel and AMD hardware.
+1. Release app 0.1.1 (`release.yml`) once the owner says yes. Then raise the website version in `apps/web/package.json` and run the Website workflow again, so the site offers the new files.
+2. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
+3. Try the app on real Windows computers with Intel and AMD hardware.
 
-The owner wants iPhone and Android versions later. The plan and the other ideas and open risks are in `docs/LATER.md`.
+`docs/HANDOVER.md` puts all open work in order and explains how to publish. The owner wants iPhone and Android versions later. The plan and the other ideas and open risks are in `docs/LATER.md`.
