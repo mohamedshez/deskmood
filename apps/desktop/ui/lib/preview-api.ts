@@ -14,6 +14,7 @@ import {
 import { applyPatch } from './patch';
 import { HARDWARE, exampleHardware, type Hardware } from './preview-hardware';
 import { exampleRules } from './rules';
+import { version } from '../../package.json';
 
 /**
  * Stands in for the main process while the pages are worked on in a browser. Never part of the built app.
@@ -108,7 +109,7 @@ export function createPreviewApi(options: URLSearchParams): DeskmoodApi {
     const facts = { now: new Date(), apps: ['Finder', 'Notes'], onBattery: !limited, cpuPercent: 30, idleMinutes: 0 };
     const effects = resolveEffects(settings, facts);
     return {
-      version: '0.1.0',
+      version,
       platform,
       osName: OS_NAME[platform],
       settings,
@@ -176,18 +177,18 @@ export function createPreviewApi(options: URLSearchParams): DeskmoodApi {
     listApps: async () => ok(['Finder', 'Mail', 'Music', 'Notes', 'zoom.us']),
     saveBackup: async () => ok('/example/deskmood-backup.json'),
     readBackup: async () =>
-      ok({ token: 'example', createdAt: '2026-12-20T09:15:00.000Z', appVersion: '0.1.0', customLooks: 2, rules: 3, widgetsOn: 1 }),
+      ok({ token: 'example', createdAt: '2026-12-20T09:15:00.000Z', appVersion: version, customLooks: 2, rules: 3, widgetsOn: 1 }),
     async restoreBackup() {
       settings = { ...settings, rules: exampleRules(platform) };
       return changed();
     },
     getReport: async () =>
-      ok(`Deskmood 0.1.0\n${OS_NAME[platform]}\n\n${capabilities(limited).map((c) => `${c.label}: ${c.state}. ${c.detail}`).join('\n')}`),
+      ok(`Deskmood ${version}\n${OS_NAME[platform]}\n\n${capabilities(limited).map((c) => `${c.label}: ${c.state}. ${c.detail}`).join('\n')}`),
     saveReport: async () => ok('/example/deskmood-report.txt'),
     async checkForUpdate() {
       await wait(400);
       if (limited) return { ok: false, error: 'Could not reach the download page. Check your connection and try again.' };
-      return ok({ current: '0.1.0', latest: '0.2.0', newer: true, pageUrl: '', asset: { name: 'Deskmood-mac-apple-silicon.dmg', bytes: 118e6 } });
+      return ok({ current: version, latest: '0.2.0', newer: true, pageUrl: '', asset: { name: 'Deskmood-mac-apple-silicon.dmg', bytes: 118e6 } });
     },
     async downloadUpdate() {
       await wait(800);

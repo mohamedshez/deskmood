@@ -12,8 +12,10 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main>
-      <PageTitle title="Privacy">We do not collect anything about you, in the app or on this website.</PageTitle>
-      <div className="gutter pt-4">
+      <PageTitle title="Privacy">
+        We do not collect anything about you. This website adds up downloads and thumbs-up, and keeps only the totals.
+      </PageTitle>
+      <div className="wrap pb-(--section)">
         <Topic id="app" title="The app">
           <p>
             Your settings, looks, rules and notes are kept in one folder on your computer. They are never sent anywhere.
@@ -38,12 +40,21 @@ export default function PrivacyPage() {
         </Topic>
         <Topic id="site" title="This website">
           <p>
-            No cookies, no analytics and nothing loaded from other companies. The look you pick is forgotten when you close
-            the page. A wallpaper you save is drawn in your browser and is not uploaded.
+            No cookies, no visitor analytics and nothing loaded from other companies. The look you pick is forgotten when
+            you close the page. A wallpaper you save is drawn in your browser and is not uploaded.
           </p>
           <p>
-            The site is hosted by Vercel, and the installers by GitHub. Like any web host, each keeps ordinary logs of
-            requests, which include internet addresses, under its own{' '}
+            We count two things: how often a Download button here is pressed, for each system, and how many thumbs-up we
+            get. A press adds one to a total, and pressing the same download again before you reload the page adds
+            nothing. We keep only the totals, without your internet address, a name, a time or anything else about you.
+          </p>
+          <p>
+            If you give a thumbs-up, your browser keeps a note of it on your computer, so that it counts once. Clearing
+            this website&rsquo;s data in your browser removes the note.
+          </p>
+          <p>
+            The site and its totals are hosted by Vercel, and the installers by GitHub. Like any web host, each keeps
+            ordinary logs of requests, which include internet addresses, under its own{' '}
             <a href="https://vercel.com/legal/privacy-policy" className="link">
               Vercel
             </a>{' '}

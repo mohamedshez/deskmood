@@ -1,6 +1,10 @@
 name: Website
 # Runs only when someone starts it by hand on main. The website is built here
 # and the finished build is uploaded, so Vercel spends no build minutes.
+# The site shows the newest published app release, so run this again after each one.
+# If main has new commits since the last run, raise the version in apps/web/package.json and the
+# lock file first, best in the same commit as the app's version. A used version is refused.
+# Once the new site is live, its commit gets the tag web-v<version>.
 # It needs, in the repository's Actions settings:
 #   secret   VERCEL_TOKEN
 #   variable VERCEL_ORG_ID
@@ -20,6 +24,8 @@ jobs:
   deploy:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.versions.outputs.tag }}
     steps:
       - name: Check the settings this needs
         env:
@@ -44,6 +50,11 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Read the versions, and refuse one that is already used
+        id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/site-version.mjs prepare
       - name: Find the Vercel project by name
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -60,6 +71,8 @@ jobs:
       - name: Build here, not on Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          NEXT_PUBLIC_APP_VERSION: ${{ steps.versions.outputs.app }}
+          NEXT_PUBLIC_COMMIT: ${{ steps.versions.outputs.commit }}
         run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
       - run: npm run typecheck --workspace @deskmood/web
       - name: Upload the finished build
@@ -68,3 +81,32 @@ jobs:
         run: |
           deployment_url="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")"
           echo "Deployed: $deployment_url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Wait until the live site shows these versions
+        env:
+          APP: ${{ steps.versions.outputs.app }}
+          COMMIT: ${{ steps.versions.outputs.commit }}
+        run: node tools/site-version.mjs confirm
+
+  # A tag only, never a GitHub release: the app and its links use the latest release.
+  tag:
+    needs: deploy
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # to create the tag
+    steps:
+      - name: Tag the commit that is live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.deploy.outputs.tag }}
+        run: |
+          tagged="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq ".[] | select(.ref == \"refs/tags/$TAG\") | .object.sha")"
+          if [ "$tagged" = "$GITHUB_SHA" ]; then
+            echo "$TAG is already on this commit."
+          elif [ -n "$tagged" ]; then
+            echo "::error::$TAG was put on another commit in the meantime."
+            exit 1
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+            echo "Tagged $TAG" >> "$GITHUB_STEP_SUMMARY"
+          fi

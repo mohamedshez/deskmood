@@ -7,6 +7,8 @@ import { applyPatch } from '../../lib/patch';
 import { newRule } from '../../lib/rules';
 import { createStore, type Store } from '../../lib/store';
 import { RuleEditor } from '../rule-editor';
+import { Updates } from '../settings/updates';
+import { Sidebar } from '../sidebar';
 import { StatusLines } from '../status-lines';
 import { Home } from './home';
 import { Looks } from './looks';
@@ -184,4 +186,10 @@ test('the pause message does not promise that the look stays, because a rule’s
   expect(draw(<StatusLines />)).toContain('Everything is paused.');
   expect(draw(<StatusLines />)).not.toContain('Your look stays');
   expect(draw(<StatusLines />)).toContain('No rule chooses your look.');
+});
+
+test('the version is shown in the sidebar and beside the update check, before anything is pressed', async () => {
+  await open({}, { version: '0.1.1' });
+  expect(draw(<Sidebar view="home" />)).toContain('Version 0.1.1');
+  expect(draw(<Updates />)).toContain('Version 0.1.1');
 });

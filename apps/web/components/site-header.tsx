@@ -1,29 +1,44 @@
-import Link from 'next/link';
-import { BRAND } from '@deskmood/core';
+'use client';
 
-/** Sits on a painted surface. */
-export function SiteHeader() {
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { BRAND } from '@deskmood/core';
+import { APP_VERSION } from '../lib/versions';
+import { PillLink } from './ui/pill';
+
+/** Floats at the top of every page. The layout renders it, so pages do not. */
+export function SiteBar() {
+  const downloading = usePathname().startsWith('/download');
   return (
-    <header className="gutter flex flex-wrap items-baseline gap-x-6 gap-y-1 pt-5 text-[0.9375rem] font-medium">
-      <Link href="/" className="on-base py-1 text-[1.375rem] font-extrabold tracking-tight [font-stretch:122%]">
-        {BRAND.name}
-      </Link>
+    <header className="floating-bar sticky top-3 z-10 mx-auto mt-3 flex w-[min(100%-1.5rem,62rem)] items-center justify-between gap-3 rounded-full border border-line py-1.5 pr-1.5 pl-5 text-small max-[24rem]:pl-4">
+      <p className="flex min-w-0 items-baseline gap-2.5">
+        <Link href="/" className="py-2.5 text-[1.125rem] font-semibold tracking-[-0.02em]">
+          {BRAND.name}
+        </Link>
+        {APP_VERSION && (
+          <span className="text-muted tabular-nums max-[24rem]:hidden">
+            <span className="sr-only">App version </span>
+            {APP_VERSION}
+          </span>
+        )}
+      </p>
       <nav aria-label="Main">
-        <ul className="flex gap-x-5">
+        <ul className="flex items-center gap-1">
           <li>
-            <Link href="/download/" className="link on-base py-1">
-              Download
+            <Link href="/#studio" className="flex min-h-11 items-center px-3 font-medium underline-offset-4 hover:underline max-[24rem]:px-2 sm:px-4">
+              Studio
             </Link>
           </li>
           <li>
-            <Link href="/privacy/" className="link on-base py-1">
-              Privacy
-            </Link>
-          </li>
-          <li>
-            <a href={BRAND.repoUrl} className="link on-base py-1">
-              Source
-            </a>
+            {downloading ? (
+              <Link href="/download/" aria-current="page" className="flex min-h-11 items-center px-3 font-semibold sm:px-4">
+                Download
+              </Link>
+            ) : (
+              <PillLink href="/download/" kind="filled" className="max-[24rem]:px-4">
+                Download
+              </PillLink>
+            )}
           </li>
         </ul>
       </nav>

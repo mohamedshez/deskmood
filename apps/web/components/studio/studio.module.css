@@ -1,0 +1,397 @@
+/* The drawn desktop. One --u is one pixel on that desktop. */
+.stage {
+  container-type: inline-size;
+  aspect-ratio: 16 / 10;
+  /* The painting covers all of it. Colour behind it would show as a thin line round the corners. */
+  background: none;
+  forced-color-adjust: none;
+}
+.desk {
+  --u: calc(100cqi / var(--wide));
+  position: absolute;
+  inset: 0;
+}
+.widget {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  overflow: clip;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.widget:not([data-on]) {
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.97;
+}
+@container (width < 34rem) {
+  .desk {
+    --u: calc(100cqi / var(--narrow));
+  }
+  .widget {
+    left: calc(var(--narrow-x) * var(--u));
+    top: calc(var(--narrow-y) * var(--u));
+  }
+}
+
+/* The app's own window, open on that desktop. The colours are the app's, from its globals.css. */
+.app {
+  --app-line: light-dark(#d9dcd6, #32373a);
+  --app-muted: light-dark(#5a6166, #a3abb0);
+  position: absolute;
+  left: calc(64 * var(--u));
+  top: calc(96 * var(--u));
+  display: grid;
+  grid-template-columns: calc(150 * var(--u)) minmax(0, 1fr);
+  width: calc(724 * var(--u));
+  height: calc(532 * var(--u));
+  overflow: clip;
+  border-radius: calc(12 * var(--u));
+  outline: 1px solid light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
+  background: light-dark(#f3f4f1, #121416);
+  color: light-dark(#16191b, #f1f2ef);
+  font-size: calc(13 * var(--u));
+  line-height: 1.3;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(13 * var(--u));
+  padding: calc(24 * var(--u)) calc(18 * var(--u));
+  background: light-dark(#e9ebe7, #272b2e);
+  color: var(--app-muted);
+}
+.wordmark {
+  font-stretch: 125%;
+  font-weight: 800;
+}
+.main {
+  padding: calc(20 * var(--u)) calc(22 * var(--u)) 0;
+}
+.main > .wordmark {
+  font-size: calc(28 * var(--u));
+  line-height: 1.1;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(12 * var(--u));
+  margin-top: calc(16 * var(--u));
+}
+.tile {
+  overflow: clip;
+  border: calc(1 * var(--u)) solid var(--app-line);
+  border-radius: calc(9 * var(--u));
+  background: light-dark(#ffffff, #1b1e20);
+}
+.tile[data-applied] {
+  border-color: currentcolor;
+  outline: calc(1 * var(--u)) solid currentcolor;
+}
+.tile > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tile > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(30 * var(--u));
+  padding-inline: calc(8 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.applied {
+  padding: calc(2 * var(--u)) calc(6 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: light-dark(#16191b, #f1f2ef);
+  color: light-dark(#f3f4f1, #121416);
+  font-size: calc(11 * var(--u));
+}
+@container (width < 34rem) {
+  .app {
+    left: calc(16 * var(--u));
+    top: calc(16 * var(--u));
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(332 * var(--u));
+    height: calc(312 * var(--u));
+  }
+  .side,
+  .applied {
+    display: none;
+  }
+  .main {
+    padding: calc(12 * var(--u)) calc(14 * var(--u)) 0;
+  }
+  .main > .wordmark {
+    font-size: calc(22 * var(--u));
+  }
+  .tiles {
+    gap: calc(8 * var(--u));
+    margin-top: calc(10 * var(--u));
+  }
+  .tile > div {
+    height: calc(20 * var(--u));
+  }
+}
+
+/* Once the picture covers it, or its colour shows as a thin line round the corners. */
+.stage:has(> .picture[data-on]) > svg {
+  visibility: hidden;
+}
+
+/* The picture to save, in its own proportions, laid over the desktop. */
+.picture {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 5cqi;
+  background: var(--fill);
+}
+.picture:not([data-on]) {
+  visibility: hidden;
+  opacity: 0;
+}
+.frame {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.frame > svg {
+  width: min(100cqw, 100cqh * var(--ratio));
+  height: auto;
+  border-radius: 10px;
+}
+
+/* The viewer: options beside the stage, or below it when there is no room. */
+.viewer {
+  /* As wide as the page allows, a little past the column the words sit in. */
+  --room: min(100vw - 2 * var(--gutter), 84rem);
+  display: grid;
+  gap: 1.5rem;
+}
+.options {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+.under {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+/* Held under the floating bar while the options scroll, on an upright screen. */
+@media (width < 56rem) and (max-aspect-ratio: 4/5) {
+  .show {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    /* Reaches up into the empty space under the heading, no further. */
+    margin: -2.5rem calc(-1 * var(--gutter)) 0;
+    padding: 5rem var(--gutter) 1rem;
+    background: var(--panel);
+  }
+  .viewer {
+    gap: 0.5rem;
+  }
+  .option {
+    /* The height of the stage, on top of the room the page keeps for the floating bar. */
+    scroll-margin: calc((100vw - 2 * var(--gutter)) * 0.625 + 0.5rem) 0 1rem;
+  }
+}
+
+/* A short, wide window, such as a page zoomed to 200%: the stage stays beside the options while they scroll. */
+@media (40rem <= width < 56rem) and (min-aspect-ratio: 4/5) {
+  .viewer {
+    grid-template: auto 1fr / 18rem minmax(0, 1fr);
+    gap: 1.25rem 1.5rem;
+  }
+  .show {
+    grid-area: 1 / 2 / 3 / 3;
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+  .options,
+  .under {
+    width: auto;
+    margin: 0;
+  }
+  .under {
+    align-self: start;
+  }
+}
+
+@media (width >= 56rem) {
+  .viewer {
+    grid-template: auto 1fr / 20rem minmax(0, 1fr);
+    gap: 1.25rem clamp(2rem, 3.5vw, 3.5rem);
+    margin-inline: calc((100% - var(--room)) / 2);
+  }
+  .show {
+    grid-area: 1 / 2;
+  }
+  .options {
+    grid-area: 1 / 1 / 3 / 2;
+    width: auto;
+    margin: 0;
+  }
+  .under {
+    grid-area: 2 / 2;
+    align-self: start;
+    width: auto;
+    margin: 0;
+  }
+}
+@media (width >= 72rem) {
+  .viewer {
+    grid-template-columns: 22rem minmax(0, 1fr);
+  }
+}
+
+/* One option: a pill that opens in place into a card. The corners are the same, half the height of the pill. */
+.option {
+  interpolate-size: allow-keywords;
+  width: max-content;
+  max-width: 100%;
+  overflow: clip;
+  border: 1px solid transparent;
+  border-radius: 29px;
+  background: var(--surface);
+}
+.option[data-open] {
+  width: 100%;
+}
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 1.5rem 0.5rem 0.875rem;
+  border-radius: 28px;
+  font-size: 1.0625rem;
+  font-weight: 620;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pill:focus-visible {
+  outline-offset: -4px;
+}
+.pill:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pill > svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+}
+.pill > svg > circle {
+  stroke: var(--edge);
+  stroke-width: 1.25;
+}
+.option[data-open] .pill > svg {
+  rotate: 45deg;
+}
+.value {
+  overflow: hidden;
+  color: var(--muted);
+  font-weight: 450;
+  text-overflow: ellipsis;
+}
+.option[data-open] .value {
+  opacity: 0;
+}
+/* It takes its width from the row, never the other way round, so a closed pill hugs its words. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 0;
+  min-width: 100%;
+}
+.option[data-open] .panel {
+  grid-template-rows: 1fr;
+}
+.panel > div {
+  min-height: 0;
+  overflow: clip;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  /* Laid out at its open width from the start, so words do not run about while the card grows. */
+  width: calc(100cqi - 2px);
+  padding: 0.25rem 1.5rem 1.5rem;
+}
+.option:not([data-open]) .content {
+  opacity: 0;
+}
+
+/* A round or square sample of paint that stands for a radio button. */
+.sample {
+  display: block;
+  overflow: clip;
+  /* A thin edge, for looks whose base is as light or as dark as the card. */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.sample > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+.choice > input:checked + .sample {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.choice:hover > input:not(:checked) + .sample {
+  outline: 1px solid var(--edge);
+  outline-offset: 3px;
+}
+.choice > input:focus-visible + .sample {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage:has(> .picture[data-on]) > svg {
+    transition: visibility 0s 480ms;
+  }
+  .widget,
+  .picture {
+    transition:
+      opacity 480ms var(--ease-soft),
+      scale 480ms var(--ease-soft),
+      visibility 480ms;
+  }
+  .option {
+    transition: width 480ms var(--ease-soft);
+  }
+  .panel {
+    transition: grid-template-rows 480ms var(--ease-soft);
+  }
+  .content,
+  .value {
+    transition: opacity 400ms var(--ease-soft);
+  }
+  .pill > svg {
+    transition: rotate 480ms var(--ease-soft);
+  }
+}

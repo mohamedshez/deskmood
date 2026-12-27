@@ -1,34 +1,53 @@
 import Link from 'next/link';
 import { BRAND } from '@deskmood/core';
+import { APP_VERSION, COMMIT, WEBSITE_VERSION } from '../lib/versions';
+
+const link = 'link inline-flex min-h-11 items-center';
 
 export function SiteFooter() {
   return (
-    <footer className="painted gutter mt-auto flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 py-10 text-[0.9375rem] font-medium">
-      <p>
-        {BRAND.name}. {BRAND.tagline}
-      </p>
-      <ul className="flex flex-wrap gap-x-5 gap-y-1">
-        <li>
-          <Link href="/download/" className="link py-1">
-            Download
-          </Link>
-        </li>
-        <li>
-          <Link href="/privacy/" className="link py-1">
-            Privacy
-          </Link>
-        </li>
-        <li>
-          <a href={BRAND.repoUrl} className="link py-1">
-            Source
-          </a>
-        </li>
-        <li>
-          <a href={`${BRAND.repoUrl}/issues`} className="link py-1">
-            Report a problem
-          </a>
-        </li>
-      </ul>
+    <footer className="mt-auto border-t border-line bg-panel text-small text-muted">
+      <div className="wrap flex flex-wrap justify-between gap-x-10 gap-y-2 py-8">
+        <ul aria-label="Versions" className="flex flex-wrap items-center gap-x-6 tabular-nums">
+          <li>
+            {/* The tag is made last, once this site is live. The commit is there from the start, and is the same code. */}
+            <a href={`${BRAND.repoUrl}/tree/${COMMIT ?? `web-v${WEBSITE_VERSION}`}`} className={link}>
+              Website {WEBSITE_VERSION}
+            </a>
+          </li>
+          <li>
+            {APP_VERSION ? (
+              <a href={`${BRAND.repoUrl}/releases/tag/v${APP_VERSION}`} className={link}>
+                App {APP_VERSION}
+              </a>
+            ) : (
+              'App not published yet'
+            )}
+          </li>
+        </ul>
+        <ul aria-label="More" className="flex flex-wrap items-center gap-x-6">
+          <li>
+            <Link href="/download/" className={link}>
+              Download
+            </Link>
+          </li>
+          <li>
+            <Link href="/privacy/" className={link}>
+              Privacy
+            </Link>
+          </li>
+          <li>
+            <a href={BRAND.repoUrl} className={link}>
+              Source
+            </a>
+          </li>
+          <li>
+            <a href={`${BRAND.repoUrl}/issues`} className={link}>
+              Report a problem
+            </a>
+          </li>
+        </ul>
+      </div>
     </footer>
   );
 }

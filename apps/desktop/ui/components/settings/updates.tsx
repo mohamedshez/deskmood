@@ -29,8 +29,9 @@ export function Updates() {
         <Button disabled={busy} onClick={() => void check()}>
           {busy ? 'Checking' : 'Check for an update'}
         </Button>
+        <p className="text-small text-muted">Version {version}</p>
         <p role="status">
-          {info && (info.newer ? `Version ${info.latest} is out. You have ${version}.` : `You have the latest version, ${version}.`)}
+          {info && (info.newer ? `Version ${info.latest} is out.` : 'You have the latest version.')}
         </p>
       </div>
       <ErrorText>{error}</ErrorText>

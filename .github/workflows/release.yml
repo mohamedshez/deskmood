@@ -199,4 +199,4 @@ jobs:
         run: |
           gh release create "$TAG" installers/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-          echo "Published $TAG from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published $TAG from $GITHUB_SHA. Run the Website workflow so that the site offers it. If main has new commits since its last run, raise the version in apps/web/package.json first." >> "$GITHUB_STEP_SUMMARY"

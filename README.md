@@ -162,6 +162,8 @@ Get-FileHash Deskmood-windows-setup.exe          # Windows
 
 The same letters and numbers mean the file arrived unchanged.
 
+**Which version is live?** Look at the foot of the website, [version.json](https://deskmood.shez.app/version.json), the sidebar of the app, or the [tags](https://github.com/mohamedshez/deskmood/tags): `v…` for the app, `web-v…` for the website.
+
 ## What works where
 
 | | macOS | Windows | Ubuntu |
@@ -190,7 +192,7 @@ When Deskmood cannot put a wallpaper back, it says so and you choose it again in
 
 | Part | Built with |
 | --- | --- |
-| App window and website | [Next.js 16](https://nextjs.org) and [React 19](https://react.dev), exported as static files, with [Tailwind CSS 4](https://tailwindcss.com) and [Lucide](https://lucide.dev) icons in the app |
+| App window and website | [Next.js 16](https://nextjs.org) and [React 19](https://react.dev), with [Tailwind CSS 4](https://tailwindcss.com). The app window is exported as static files and uses [Lucide](https://lucide.dev) icons |
 | Desktop app | [Electron 45](https://www.electronjs.org), bundled with [esbuild](https://esbuild.github.io) |
 | Checking data | [Zod 4](https://zod.dev) |
 | Hardware figures | [systeminformation](https://systeminformation.io), and Deskmood's own reader on Windows |
@@ -198,7 +200,7 @@ When Deskmood cannot put a wallpaper back, it says so and you choose it again in
 | Installers | [electron-builder](https://www.electron.build): `.dmg`, `.exe` and `.deb` |
 | Delivery | GitHub Actions, GitHub Releases, and [Vercel](https://vercel.com) for the website |
 
-There is no server and no database. The website is a set of static pages, and the app works without it.
+The app has no server and no database, and works without the website. The website is made of finished pages and one small function that keeps two totals: presses of Download and thumbs-up.
 
 ## Architecture
 
@@ -321,6 +323,7 @@ The end-to-end tests open the real app but never change your desktop. For the sa
 - Show or hide all widgets from the tray.
 - Save and open a single look as a file.
 - A rule for full-screen apps.
+- Phones: Android first, then iPhone. Work on this has not started, and a phone version will do less, because phones let apps change less.
 
 These are plans, not promises. [docs/LATER.md](docs/LATER.md) has the details.
 
