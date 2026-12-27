@@ -44,4 +44,4 @@ Checked on an Apple silicon Mac:
 2. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
 3. Try the app on real Windows computers with Intel and AMD hardware.
 
-The owner wants iPhone and Android versions later. The plan and the other ideas and open risks are in `docs/LATER.md`.
+`docs/HANDOVER.md` puts all open work in order and explains how to publish. The owner wants iPhone and Android versions later. The plan and the other ideas and open risks are in `docs/LATER.md`.

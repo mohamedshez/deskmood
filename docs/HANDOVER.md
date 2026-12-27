@@ -1,0 +1,106 @@
+# Handover
+
+_Written 2026-12-27 for the next person or coding agent. Update or delete it once it is out of date; `docs/STATUS.md` is the note that must always be current._
+
+Deskmood changes how a computer looks: wallpaper, light or dark mode, widgets, a monitor and rules. It is an Electron app for Mac (Apple silicon), Windows and Ubuntu, with a website where people try the looks and download it.
+
+## Where things stand
+
+| | Version | Where |
+| --- | --- | --- |
+| App, published | 0.1.0 | https://github.com/mohamedshez/deskmood/releases/tag/v0.1.0 |
+| App, in the files | 0.1.1 | Not published. It needs the owner's yes |
+| Website, live | 0.2.0 | https://deskmood.shez.app, and `/version.json` shows what is running |
+
+`main` holds all finished work. The only other branch is `probe-intel`, which the owner wants kept.
+
+## Start here
+
+1. Read `AGENTS.md`, then `docs/PROJECT.md`, `docs/STATUS.md` and `docs/DECISIONS.md`. Read `docs/BRAND.md` before visual work.
+2. Use Node.js 24. Run `npm ci`, then the checks listed in `README.md` under "Checks", so you know they pass before you change anything.
+3. Make a branch from `main`, and open a pull request. GitHub runs the checks on it in about 4 minutes.
+
+**Set `DESKMOOD_DRY_RUN=1` whenever a script or a test starts the app.** Without it the app can change the wallpaper of the computer you are working on. `DESKMOOD_ALLOW_DESKTOP_CHANGES=1` is only for GitHub's throwaway machines.
+
+## Where the code is
+
+| Folder | Holds |
+| --- | --- |
+| `packages/core/src` | Looks, wallpaper drawing, rules, saved data shapes, name and download links. Shared by the app and the website |
+| `apps/desktop/electron` | The app's main process. `controller.ts` ties it together |
+| `apps/desktop/electron/look` | Applying a look, and remembering and restoring the original desktop |
+| `apps/desktop/electron/os` | What differs between macOS, Windows and Linux |
+| `apps/desktop/electron/monitor` | Processor, graphics, memory and alerts |
+| `apps/desktop/electron/windows` | The control window and the widgets |
+| `apps/desktop/ui` | The app's interface (Next.js, exported as files) |
+| `apps/desktop/e2e` | End-to-end tests of the real app |
+| `apps/web` | The website. `app/api/tally` is its only server code |
+| `tools`, `.github/workflows` | Checks, installers, release and website upload |
+
+## Work to do, in this order
+
+### 1. Fix the known problems
+
+The list is in `docs/STATUS.md` under "Known problems". These four are in the app and need nobody's permission. For each, first write a test that shows the problem.
+
+- After the old desktop is put back while a rule is active, restarting applies the rule's look again.
+- Undoing the deletion of the look in use does not apply it again.
+- A warning about damaged settings stays until the app restarts.
+- A terminal start on Ubuntu keeps a second, idle process.
+
+### 2. Test on real computers
+
+Nobody has yet used the app for real on a person's own Windows or Ubuntu computer, or changed and restored a real wallpaper with it. "Not tested" in `docs/STATUS.md` is the full list. An agent cannot do most of it, so ask the owner to try it, and give them short steps. What they find comes before new features.
+
+### 3. Build the next features
+
+From `docs/LATER.md`, most useful first. The last column is where to start looking, not a full list of files; `electron/` there means `apps/desktop/electron/`.
+
+| Feature | Start in |
+| --- | --- |
+| Leave the wallpaper alone if the person has chosen a newer one since | `electron/look/desktop.ts` |
+| Remember a different original picture for each screen on Windows | `electron/look/original.ts`, `electron/os/windows.ts` |
+| Restore the macOS fit option and fill colour, not only the picture | `electron/look/original.ts`, `electron/os/macos.ts` |
+| Draw the wallpaper at each screen's own size | `electron/look/renderer.ts`, `electron/look/drawings.ts` |
+| Show or hide all widgets from the tray | `electron/tray.ts`, `electron/windows/widgets.ts` |
+| "Put it back and quit", and the same offer when uninstalling | `electron/tray.ts`, `electron/controller.ts` |
+| Save and open a single look as a file | `electron/backup.ts`, `packages/core/src/schema.ts` |
+| A rule for full-screen apps | `packages/core/src/rules.ts`, `electron/os` |
+
+### 4. Later
+
+- **Phones.** The owner wants Android and iPhone, and in the end every kind of device. Nothing is built. The plan, limits and costs are in `docs/LATER.md`. The first step, an Android version in an emulator, needs no account or fee.
+- **Macs with Intel.** Left out on purpose. See `docs/LATER.md`.
+
+## Publishing
+
+Ask the owner before each of these. Both are started by hand on GitHub, from `main`.
+
+**The app.** The version is in `apps/desktop/package.json`, the root `package.json` and `package-lock.json`.
+
+1. Run the workflow "Installers and release" with "publish" off. It builds, installs, opens and removes the app on all three systems.
+2. With the owner's yes, run it again with "publish" on.
+3. Publish the website again, or it keeps offering the old files.
+
+**The website.** The version is in `apps/web/package.json` and `package-lock.json`.
+
+1. Raise it if `main` has any new commit since the last website run. The workflow stops if you forget.
+2. Run the workflow "Website". It builds on GitHub, uploads the finished files to Vercel, checks the live site and adds the tag `web-v…`.
+
+Vercel must not build the site itself: the owner pays for build time. Keep `git.deploymentEnabled` off, collect changes, and publish once. The Vercel token is a GitHub secret. Never ask for it, print it or store it anywhere else.
+
+## Waiting for the owner
+
+- Publish app 0.1.1?
+- Add a rate limit for `/api/tally` in Vercel's firewall? Without it, a script can push the counts up.
+- Turn on private vulnerability reporting in the GitHub settings? `SECURITY.md` sends people there.
+- Pay for code signing later? Until then macOS and Windows warn people the first time they open the app.
+
+## The owner's own rules
+
+- Plain words, calm design, light and dark. Apple's product pages are the inspiration, never copied.
+- The thumbs-up stays alone. No thumbs-down.
+- The name, the repository and the web address are the owner's choice. Do not change them.
+- No credit line for an AI tool in commits, pull requests or files.
+- Keep logs and scratch files in `.logs/` inside this folder. Git ignores it.
+- Stage files by name, never force-push, and remove a branch once its pull request is merged. `probe-intel` stays.
