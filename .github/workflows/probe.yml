@@ -1,0 +1,29 @@
+name: Probe Intel wallpaper
+on:
+  push:
+    branches: [probe-intel]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [control, app, app-nogpu, selftest-nogpu]
+    name: probe (${{ matrix.kind }})
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install install-electron --no
+      - run: npm run build:desktop
+      - run: npx electron-builder --mac dir --x64 --publish never
+        working-directory: apps/desktop
+      - run: bash tools/probe.sh ${{ matrix.kind }}
