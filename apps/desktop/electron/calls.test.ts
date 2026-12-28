@@ -29,6 +29,8 @@ describe('answer', () => {
   });
 
   it.each([
+    ['applyGalleryPhoto', ['../private']],
+    ['applyGalleryPhoto', ['unknown']],
     ['applyLook', []],
     ['applyLook', [{}]],
     ['applyLook', ['a', 'b']],
@@ -41,6 +43,13 @@ describe('answer', () => {
     const { calls, ran } = setUp();
     expect(await answer(calls, 'control', method, args)).toMatchObject({ ok: false, error: expect.stringMatching(/not understood/) });
     expect(ran).not.toHaveBeenCalled();
+  });
+
+  it('allows only the control window to apply a bundled photograph', async () => {
+    const { calls, ran } = setUp();
+    expect(await answer(calls, 'clock', 'applyGalleryPhoto', ['earthrise'])).toEqual(REFUSED);
+    expect(await answer(calls, 'control', 'applyGalleryPhoto', ['earthrise'])).toMatchObject({ ok: true });
+    expect(ran).toHaveBeenCalledExactlyOnceWith('applyGalleryPhoto', 'earthrise');
   });
 
   it('lets a widget change only what it shows', async () => {

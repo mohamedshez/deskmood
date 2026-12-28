@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Copy, Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { BUILT_IN_LOOKS, type Look } from '@deskmood/core';
+import { BUILT_IN_LOOKS, GALLERY, type Look } from '@deskmood/core';
 import { useAppState, useRun, useSave, useStore } from '../../lib/app';
 import { dateAndTime, fileName } from '../../lib/format';
 import { copyOf, newLook, toggleFavourite } from '../../lib/looks';
@@ -30,6 +30,7 @@ export function Looks() {
       <LookSheet title="Yours" looks={customLooks} custom onEdit={setEditing} />
       <LookSheet title="Included" looks={BUILT_IN_LOOKS} onEdit={setEditing} />
 
+      <Gallery />
       <Cards>
         <ApplyChoices />
         <OwnPicture />
@@ -127,6 +128,30 @@ function LookSheet({ title, looks, custom = false, onEdit }: SheetProps) {
           </LookTile>
         ))}
       </ul>
+      <ErrorText>{error}</ErrorText>
+    </section>
+  );
+}
+
+function Gallery() {
+  const { api } = useStore();
+  const { busy, run, error } = useRun();
+  const { picture } = useAppState().settings;
+  return (
+    <section className="mb-8">
+      <h2 className="mb-3 text-lead font-bold">Earth and space</h2>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {GALLERY.map(({ id, name, credit }) => (
+          <button key={id} type="button" disabled={busy} aria-label={name}
+            aria-pressed={picture?.replaceAll('\\', '/').endsWith(`/gallery/${id}.jpg`) ?? false}
+            className="rounded-control text-left aria-pressed:ring-2 aria-pressed:ring-ink aria-pressed:ring-offset-4"
+            onClick={() => void run(() => api.applyGalleryPhoto(id))}>
+            <span className="block aspect-video rounded-control bg-cover bg-center" style={{ backgroundImage: `url(/preview/${id}.jpg)` }} />
+            <span className="mt-2 block font-semibold">{name}</span>
+            <span className="block text-small text-muted">{credit}</span>
+          </button>
+        ))}
+      </div>
       <ErrorText>{error}</ErrorText>
     </section>
   );
