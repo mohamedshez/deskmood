@@ -79,3 +79,7 @@ One small file holds the number of presses of the Download button for each syste
 ## 18. Phone apps are a goal (2026-12-27)
 
 The owner wants Deskmood on Android and iPhone after computers. Nothing is built yet, and version 0.1 stays for computers only. What phones allow, and the plan, are in `docs/LATER.md`.
+
+## 19. The owner tags and approves app releases (2026-12-28)
+
+Only the owner can create tags. After the installers pass, the owner tags the tested commit and approves the GitHub environment `app-release`. That environment permits only the main branch and lists only the owner as reviewer. The owner can approve their own run. Administrator bypass is disabled. Only the final job has write access. It checks the reviewed files, tag and main commit before publishing. No stored personal token or exception for the Actions bot is needed.
