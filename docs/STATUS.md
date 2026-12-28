@@ -4,7 +4,10 @@ _Last updated 2026-12-28._
 
 ## Works
 
-- The website keeps the Midnight logo in the header and shows release numbers only in the footer. Both builds, type checking, lint and 650 tests passed. Headless Chrome checked the Hive site at 320–1100 pixels in light and dark modes with keyboard focus. A production build matched all four published 0.1.0 asset URLs. The live site still needs the protected deployment.
+- If Downloads cannot store the internet security mark, the updater offers another folder. It checks the copy again and requires the mark before saving. Both builds, type checking, lint, 656 tests and both audits passed. Checked keyboard use at 480 and 1120 px in both themes with simulated updates. The picker still needs a real drive that lacks the mark.
+- Website 0.2.1 went live with app 0.1.0 at commit 532662b. The live pages, Midnight favicon, download links and installer checksums were verified.
+
+- The website keeps the Midnight logo in the header and shows release numbers only in the footer. Both builds, type checking, lint and 650 tests passed. Headless Chrome checked the Hive site at 320–1100 pixels in light and dark modes with keyboard focus. A production build matched all four published 0.1.0 asset URLs.
 
 - The development dependency audit dropped from eight findings to zero after updating the packaging tools’ copies of minimatch, semver and tar. Keep the overrides until Electron Builder and node-gyp accept patched versions directly. A clean Node 24 install, both audits, both builds, type checking, lint, 647 tests, archive and file matching checks and the Hive website checks passed locally. Verify all three installers on GitHub before merging.
 
@@ -63,14 +66,13 @@ These four reports were open on 27 December. See Works above for the fixes inclu
 
 - Run 52288595398 passed the three installer jobs and both interface jobs after retrying a Mac runner capacity failure. The installer hashes matched, but the DMG was unsigned. Nothing was published. Public Mac builds now require Developer ID signing, notarization and Gatekeeper checks. The protected mac-signing environment has no credentials yet. Local verification covered both builds, type checking, lint, 642 unit tests, 10 dry-run Electron tests, the download page in light and dark, a missing certificate and simulated signing failures. A real notarized install is still unverified.
 
-- A download fails, with a message, when the Downloads folder is on a drive that cannot mark files as coming from the internet.
 - The website allows inline scripts, because pages made ahead of time carry scripts that Next.js writes into them.
 - Anyone can send presses to `/api/tally` with a script. A rate limit in Vercel's firewall would slow that down. It is a setting in the owner's account and is not set by these files.
 - In a wide window under 640 px, such as a phone on its side, the studio's drawing scrolls away with the page. There is no room for it beside the options.
 
 ## Next
 
-1. Publish website 0.2.1 with app 0.1.0 through website-production. Keep the 0.1.1 app release on hold for Apple signing. Confirm the live version and download links after deployment.
+1. Check the updater on a drive that cannot store download security information. Leave signing and publication of 0.1.1 on hold.
 2. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
 3. Try the app on real Windows computers with Intel and AMD hardware.
 

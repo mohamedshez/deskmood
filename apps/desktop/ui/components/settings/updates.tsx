@@ -47,6 +47,7 @@ function NewVersion({ info }: { info: UpdateInfo }) {
   const [saved, setSaved] = useState<string | null>(null);
 
   async function download() {
+    setSaved(null);
     const result = await run(() => api.downloadUpdate());
     if (result.ok) setSaved(fileName(result.value));
   }
@@ -56,8 +57,8 @@ function NewVersion({ info }: { info: UpdateInfo }) {
       {info.asset ? (
         <>
           <p className="max-w-[62ch]">
-            The download goes to your Downloads folder and is checked against its published fingerprint. It is never opened for you: you
-            run it yourself.
+            Deskmood checks the installer against its published fingerprint and saves it in Downloads. If that drive cannot store
+            security information, you can choose another folder. You open the installer yourself.
           </p>
           <p className="max-w-[62ch]">{WARNING[platform]}</p>
           <Button kind="main" disabled={busy} onClick={() => void download()}>
@@ -67,7 +68,7 @@ function NewVersion({ info }: { info: UpdateInfo }) {
       ) : (
         <p>This version has no installer for this computer.</p>
       )}
-      <p role="status">{saved && `${saved} is in your Downloads folder, and its fingerprint matches.`}</p>
+      <p role="status">{saved && `${saved} was saved and its fingerprint matches.`}</p>
       <ErrorText>{error}</ErrorText>
       <LinkButton onClick={() => void run(() => api.openLink('releases'))}>See what changed</LinkButton>
     </div>

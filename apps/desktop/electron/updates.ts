@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
-import { open, writeFile } from 'node:fs/promises';
+import { constants, createReadStream, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { copyFile, open, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { BRAND, CHECKSUMS_FILE, DOWNLOADS, type DownloadId, type Result, type UpdateInfo } from '@deskmood/core';
@@ -11,6 +11,7 @@ import { fail, ok } from './result';
 const LATEST = `https://api.github.com/repos/${BRAND.repo}/releases/latest`;
 const API_TIMEOUT_MS = 15_000;
 const DOWNLOAD_TIMEOUT_MS = 15 * 60_000;
+const MARK_ERROR = 'The installer could not be marked as a download, so it was deleted. Try the release page instead.';
 const MARK_TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 5;
 
@@ -70,6 +71,8 @@ export async function markAsDownload(file: string, system: NodeJS.Platform = pro
   await promisify(execFile)('/usr/bin/xattr', ['-w', 'com.apple.quarantine', `0083;${seconds};${BRAND.name};`, file], { timeout: MARK_TIMEOUT_MS });
 }
 
+type ChooseFolder = () => Promise<string | null>;
+
 type Options = {
   version: string;
   downloadId: DownloadId | null;
@@ -92,12 +95,12 @@ export class Updates {
   }
 
   /** Downloads the installer, and keeps it only when its SHA-256 is the published one. Asking again meanwhile joins the running download. */
-  download(): Promise<Result<string>> {
-    this.running ??= this.downloadLatest().finally(() => (this.running = null));
+  download(chooseFolder?: ChooseFolder): Promise<Result<string>> {
+    this.running ??= this.downloadLatest(chooseFolder).finally(() => (this.running = null));
     return this.running;
   }
 
-  private async downloadLatest(): Promise<Result<string>> {
+  private async downloadLatest(chooseFolder?: ChooseFolder): Promise<Result<string>> {
     const release = await this.latest();
     if (!release.ok) return release;
     const { newer, latest } = this.describe(release.value);
@@ -111,7 +114,7 @@ export class Updates {
     try {
       const expected = findChecksum(await (await this.get(list.browser_download_url)).text(), file);
       if (!expected) return fail('The checksum for this installer is missing, so it cannot be verified. Nothing was downloaded.');
-      return await this.save(installer.browser_download_url, file, latest, expected);
+      return await this.save(installer.browser_download_url, file, latest, expected, chooseFolder);
     } catch (error) {
       return fail(error instanceof AddressError ? error.message : 'The download did not finish. Check your internet connection and try again.');
     }
@@ -170,8 +173,8 @@ export class Updates {
     throw new Error('Too many redirects');
   }
 
-  private async save(address: string, file: string, version: string, expected: string): Promise<Result<string>> {
-    const { folder, mark = markAsDownload } = this.options;
+  private async save(address: string, file: string, version: string, expected: string, chooseFolder?: ChooseFolder): Promise<Result<string>> {
+    const { folder } = this.options;
     // A name of its own, so another copy of the app can never write into it.
     const partial = path.join(folder, `${file}.${randomUUID()}.part`);
     try {
@@ -193,16 +196,45 @@ export class Updates {
         await reader.cancel().catch(() => undefined);
       }
       if (hash.digest('hex') !== expected) return fail('The downloaded file did not match its published checksum, so it was deleted.');
-      try {
-        await mark(partial);
-      } catch {
-        return fail('The installer could not be marked as a download, which your system needs to check it, so it was deleted. Download it from the release page instead.');
-      }
-      const target = freeName(folder, file, version);
-      renameSync(partial, target);
-      return ok(target);
+      const saved = await this.finish(partial, file, version);
+      if (saved || !chooseFolder) return saved ?? fail(MARK_ERROR);
+      const other = await chooseFolder();
+      if (!other) return fail('Download cancelled. No installer was saved.');
+      if (path.resolve(other) === path.resolve(folder)) return fail(MARK_ERROR);
+      return await this.saveElsewhere(partial, other, file, version, expected);
     } finally {
       rmSync(partial, { force: true });
+    }
+  }
+
+  /** Only a failed security mark can trigger a folder change. Never give an unmarked file its installer name. */
+  private async finish(partial: string, file: string, version: string): Promise<Result<string> | null> {
+    const { mark = markAsDownload } = this.options;
+    try {
+      await mark(partial);
+    } catch {
+      return null;
+    }
+    const target = freeName(path.dirname(partial), file, version);
+    renameSync(partial, target);
+    return ok(target);
+  }
+
+  private async saveElsewhere(source: string, folder: string, file: string, version: string, expected: string): Promise<Result<string>> {
+    const copy = path.join(folder, `${file}.${randomUUID()}.part`);
+    try {
+      await copyFile(source, copy, constants.COPYFILE_EXCL);
+      try {
+        // The source could have changed while the folder picker was open.
+        const hash = createHash('sha256');
+        for await (const chunk of createReadStream(copy)) hash.update(chunk);
+        if (hash.digest('hex') !== expected) return fail('The copy failed its checksum check and was deleted.');
+        return (await this.finish(copy, file, version)) ?? fail(MARK_ERROR);
+      } finally {
+        rmSync(copy, { force: true });
+      }
+    } catch {
+      return fail('The installer could not be saved in that folder. Try another location.');
     }
   }
 }
