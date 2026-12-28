@@ -66,7 +66,7 @@ export function lookShapes(look: Look, width: number, height: number): Shape[] {
   return painter.shapes;
 }
 
-/** A complete SVG file, for the site icon. */
+/** A standalone drawing of a look. */
 export function lookSvg(look: Look, size: number): string {
   const paths = lookShapes(look, size, size).map(({ strokeWidth, ...rest }) => {
     const attributes = Object.entries({ ...rest, 'stroke-width': strokeWidth }).filter(([, v]) => v !== undefined);

@@ -91,7 +91,7 @@ export function DownloadCards() {
             </p>
             <DownloadCount />
             <p className="mt-4 max-w-[52ch] text-small">
-              {SYSTEMS[id].unsigned}{' '}
+              {SYSTEMS[id].installNote}{' '}
               <a href={`#${SYSTEMS[id].guide}`} className="link font-semibold">
                 See the steps
               </a>
@@ -120,7 +120,7 @@ export function DownloadCards() {
             <h3>{SYSTEMS[other].name}</h3>
             <p className="text-muted">{SYSTEMS[other].needs}</p>
             <p className="mt-2 mb-5 text-small text-muted">
-              {SYSTEMS[other].unsigned}{' '}
+              {SYSTEMS[other].installNote}{' '}
               <a href={`#${SYSTEMS[other].guide}`} aria-label={`See the steps for ${SYSTEMS[other].name}`} className="link">
                 See the steps
               </a>

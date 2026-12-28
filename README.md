@@ -2,7 +2,9 @@
 
 <a href="https://deskmood.shez.app"><img src="docs/images/banner.png" width="100%" alt="Deskmood: one look for your whole desktop. Free and open source, for macOS, Windows and Ubuntu."></a>
 
-# Deskmood
+<img src="docs/images/desktop-preview.png" width="100%" alt="Deskmood’s Home and Looks screens in dark and light mode against the orange Marshal wallpaper.">
+
+<h1 align="center"><img src="apps/web/public/midnight.png" width="40" height="40" align="top" alt=""> Deskmood</h1>
 
 **One look for your whole desktop.**
 
@@ -127,15 +129,7 @@ Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. 
 
 ## First open
 
-The installers are not signed with a paid developer certificate, so macOS and Windows warn you the first time. The warning means they do not know who made the app. It does not mean they found something wrong with it. If you would rather not go past it, you can [build the app yourself](#build-from-source).
-
-**macOS.** Open the `.dmg` and drag Deskmood to Applications. The first time you open it, macOS says it could not verify the app.
-
-1. Choose **Done**, not **Move to Bin**.
-2. Open **System Settings**, then **Privacy & Security**, and scroll down to the message about Deskmood.
-3. Choose **Open Anyway** and confirm.
-
-On macOS 13 and 14 you can instead hold Control, click the app, and choose **Open**.
+**macOS.** Open the `.dmg`, drag Deskmood to Applications and open it there. If macOS cannot verify the app, stop and check for a newer download. Version 0.1.0 lacks Developer ID signing. See [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 **Windows.** Run the installer. If you see "Windows protected your PC", choose **More info**, then **Run anyway**. It installs for your account only and needs no administrator rights. If Smart App Control is on in Windows 11, it blocks unsigned apps with no way past. Turning it off lowers the protection of the whole computer, so we do not suggest doing that for Deskmood.
 
@@ -309,7 +303,7 @@ The end-to-end tests open the real app but never change your desktop. For the sa
 
 ## Known limits
 
-- The installers are not signed, so macOS and Windows show a warning. See [First open](#first-open).
+- Windows may warn about the unsigned installer. See [First open](#first-open).
 - On Windows, the processor temperature is not available.
 - The hardware reader has been tested on virtual machines, not yet on a wide range of real Intel, AMD and NVIDIA computers.
 

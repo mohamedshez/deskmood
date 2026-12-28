@@ -107,6 +107,72 @@ beforeEach(() => {
 });
 
 describe('Controller', () => {
+  it('rejects an unreadable JPEG before offering to apply it', async () => {
+    const { folder, file } = withPicture('broken.jpg');
+    const system = new FakeSystem(picture('before.jpg'));
+    const controller = await start(folder, system);
+    outside.size = { width: 0, height: 0 };
+    outside.chosen = [file];
+    outside.confirm.mockClear();
+    expect(await controller.calls.choosePicture()).toMatchObject({ ok: false });
+    expect(outside.confirm).not.toHaveBeenCalled();
+    expect(system.wallpapersSet).toHaveLength(0);
+    expect(controller.settings.picture).toBeNull();
+    controller.prepareToQuit();
+  });
+
+  it('keeps the active rule after a refused restore and returns to the custom picture when the rule ends', async () => {
+    const { folder, file } = withPicture('before.jpg');
+    const mine = path.join(folder, 'mine.jpg');
+    writeFileSync(mine, 'mine');
+    const system = new FakeSystem(picture(file));
+    const controller = await start(folder, system);
+    outside.chosen = [mine];
+    await controller.calls.choosePicture();
+    await controller.calls.updateSettings({ rules: [ruleWith(first.id)] });
+    useBattery(true);
+    await soon(() => expect(system.wallpapersSet).toHaveLength(2));
+    vi.spyOn(system, 'setWallpaper').mockRejectedValueOnce(new Error('Not allowed'));
+    expect(await controller.calls.restoreOriginal()).toMatchObject({ ok: false });
+    expect(controller.state.currentLook?.id).toBe(first.id);
+    useBattery(false);
+    await soon(() => expect(system.wallpaper).toEqual(picture(mine)));
+    controller.prepareToQuit();
+  });
+
+  it.each(['clearPicture', 'restoreOriginal'] as const)('keeps the picture after a refused %s and lets the user retry', async (action) => {
+    const { folder, file } = withPicture('before.jpg');
+    const mine = path.join(folder, 'mine.jpg');
+    writeFileSync(mine, 'mine');
+    const system = new FakeSystem(picture(file));
+    const controller = await start(folder, system);
+    outside.chosen = [mine];
+    expect(await controller.calls.choosePicture()).toEqual({ ok: true, value: true });
+    vi.spyOn(system, 'setWallpaper').mockRejectedValueOnce(new Error('Not allowed'));
+    expect(await controller.calls[action]()).toEqual({ ok: false, error: 'Not allowed' });
+    expect(controller.settings.picture).toBe(mine);
+    expect(system.wallpaper).toEqual(picture(mine));
+    expect(await controller.calls[action]()).toMatchObject({ ok: true });
+    expect(system.wallpaper.pictures).toEqual(picture(file).pictures);
+    expect(controller.settings.picture).toBeNull();
+    controller.prepareToQuit();
+  });
+
+  it('returns to the painted look on explicit request with automatic wallpaper changes disabled', async () => {
+    const { folder, file } = withPicture('before.jpg');
+    const system = new FakeSystem(picture(file));
+    const controller = await start(folder, system);
+    await controller.calls.updateSettings({ apply: { wallpaper: false, systemAppearance: false } });
+    await controller.calls.applyLook(first.id);
+    outside.chosen = [file];
+    await controller.calls.choosePicture();
+    expect(await controller.calls.clearPicture()).toMatchObject({ ok: true });
+    expect(system.wallpapersSet).toHaveLength(2);
+    expect(system.wallpaper).not.toEqual(picture(file));
+    expect(controller.settings.apply.wallpaper).toBe(false);
+    controller.prepareToQuit();
+  });
+
   it('no longer says that the look of a rule is in use once the original was put back', async () => {
     const { folder, file } = withPicture('mine.jpg');
     const system = new FakeSystem(picture(file));

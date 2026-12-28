@@ -30,7 +30,7 @@ ${downloads.map(({ file, label, needs }) => `- **${label}** (${needs}): \`${file
 
 Every installer was installed and opened by GitHub on its own kind of system before this release was made.
 
-These installers are not signed with a paid certificate, so your computer warns you the first time. The [README](${BRAND.repoUrl}#first-open) says what you will see and what to do. \`${CHECKSUMS_FILE}\` lets you check that a download arrived unchanged.
+Windows may warn you about the unsigned Windows installer. The [README](${BRAND.repoUrl}#first-open) says what you will see and what to do. \`${CHECKSUMS_FILE}\` lets you check that a download arrived unchanged.
 `;
 writeFileSync(notesFile, notes);
 console.log(lines.join('\n'));

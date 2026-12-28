@@ -78,6 +78,8 @@ Ask the owner before each of these. Both are started by hand on GitHub, from `ma
 
 **The app.** The version is in `apps/desktop/package.json`, the root `package.json` and `package-lock.json`.
 
+Publishing requires the main-only `mac-signing` environment with the owner as sole reviewer. Store a base64-encoded Developer ID Application certificate and private key exported as a password-protected PKCS#12 in `MAC_CERTIFICATE`, its password in `MAC_CERTIFICATE_PASSWORD`, plus `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets. Never put credentials in the repository or chat. Approve signing only for the reviewed main commit. A local or preview build uses an ad hoc signature and cannot be distributed as a verified release.
+
 1. Run the workflow "Installers and release" with "publish" off. It builds, installs, opens and removes the app on all three systems.
 2. Only `mohamedshez` can start a publishing run. Start a fresh run on `main` with "publish" on. Wait for all tests, installer checks and checksums.
 3. Review the commit, files and checksums. The run summary shows a command to create the lightweight version tag on the tested commit. Run that command locally as the owner if the tag is absent. Never move an existing tag.
@@ -99,7 +101,7 @@ Vercel must not build the site itself: the owner pays for build time. Keep `git.
 - Publish app 0.1.1?
 - Add a rate limit for `/api/tally` in Vercel's firewall? Without it, a script can push the counts up.
 - Turn on private vulnerability reporting in the GitHub settings? `SECURITY.md` sends people there.
-- Pay for code signing later? Until then macOS and Windows warn people the first time they open the app.
+- The Mac release requires Developer ID signing and notarization. Windows still has no signing certificate.
 
 ## The owner's own rules
 

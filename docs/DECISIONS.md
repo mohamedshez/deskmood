@@ -87,3 +87,7 @@ Only the owner can create tags. After the installers pass, the owner tags the te
 ## 20. The owner approves website updates separately (2026-12-28)
 
 The Website workflow has read-only repository access. The owner creates the website tag on the checked commit and approves the main-only `website-production` environment. Only the owner can review, including their own run, and administrator bypass is disabled. The deployment credential belongs in that environment. Automatic Git deployments stay disabled. Check `/version.json` to see what is live.
+
+## 21. Public Mac installers must pass Gatekeeper (2026-12-28)
+
+The owner wants normal first launch without overriding Gatekeeper. For a public build the Mac job signs with Developer ID and hardened runtime, notarizes the app and disk image, staples the tickets and checks both with Gatekeeper. Test the installed copy too. Only the main-only mac-signing environment can supply credentials for this workflow. The separate app-release approval remains mandatory. A tag must never be created for an ad hoc build.

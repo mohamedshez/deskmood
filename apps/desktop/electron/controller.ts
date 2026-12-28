@@ -345,7 +345,10 @@ export class Controller {
 
   private async applyPicture(file: string): Promise<Result<boolean>> {
     if (!isUsablePicture(file, platform)) return fail('That picture cannot be used. Choose one that is stored on this computer.');
-    const warning = photoWarning(nativeImage.createFromPath(file).getSize(), largestScreen());
+    const size = nativeImage.createFromPath(file).getSize();
+    // The OS may support additional formats that Electron cannot measure.
+    if ((!size.width || !size.height) && /\.(png|jpe?g)$/i.test(file)) return fail('This picture could not be opened. Choose another picture.');
+    const warning = photoWarning(size, largestScreen());
     if (warning) {
       const { response } = await dialog.showMessageBox(this.control.window, {
         type: 'warning',
@@ -365,10 +368,19 @@ export class Controller {
   }
 
   private async restoreOriginal(): Promise<Result> {
+    const { activeLookId, picture } = this.settings;
+    const previousUndo = this.store.undoneRuleLook;
+    const rule = this.effects.lookId;
     this.keep({ ...this.settings, activeLookId: null, picture: null });
-    this.store.undoneRuleLook = this.effects.lookId;
+    this.store.undoneRuleLook = rule;
     const restored = await this.desktop.restore(this.target);
     if (restored.ok) this.report('desktop', restored.value);
+    else if (this.settings.activeLookId === null && this.settings.picture === null) {
+      // A newer choice or a new rule can arrive while the system is restoring.
+      this.keep({ ...this.settings, activeLookId, picture });
+      if (this.store.undoneRuleLook === rule) this.store.undoneRuleLook = previousUndo;
+      if (this.effects.lookId === rule) this.desktop.giveUp(this.target);
+    }
     this.publish();
     return restored.ok ? done : restored;
   }
@@ -415,10 +427,12 @@ export class Controller {
         return this.applyPicture(path.join(root, 'gallery', `${id}.jpg`));
       },
       clearPicture: async () => {
-        this.keep({ ...this.settings, picture: null });
-        const result = await this.desktop.follow(this.target, this.settings.apply);
-        this.publish();
-        return result && !result.ok ? result : done;
+        const before = this.settings;
+        if (!before.picture) return done;
+        if (!this.userLook && !this.ruleLook) return this.restoreOriginal();
+        this.keep({ ...before, picture: null });
+        if (this.ruleLook) this.desktop.oweWallpaper();
+        return this.showChoice(before, { ...before.apply, wallpaper: true });
       },
       dismissSettingsWarning: async () => {
         if (this.canDismissSettingsWarning) this.store.dismissWarning();

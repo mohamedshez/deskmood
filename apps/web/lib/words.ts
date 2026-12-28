@@ -14,25 +14,25 @@ export const PATTERN_NAMES: Record<Pattern, string> = {
 
 export const PATTERN_ORDER = Object.keys(PATTERN_NAMES) as Pattern[];
 
-/** `guide` is the id of the folded steps on the Download page. `unsigned` says what happens the first time. */
-export const SYSTEMS: Record<DownloadId, { name: string; needs: string; guide: string; unsigned: string }> = {
+/** `guide` is the id of the folded steps on the Download page. `installNote` says what happens the first time. */
+export const SYSTEMS: Record<DownloadId, { name: string; needs: string; guide: string; installNote: string }> = {
   'mac-arm64': {
     name: 'macOS',
     needs: `Macs with Apple silicon, ${DOWNLOADS['mac-arm64'].needs}`,
     guide: 'mac',
-    unsigned: 'Unsigned: macOS stops it the first time, until you allow it in System Settings.',
+    installNote: 'Drag Deskmood to Applications.',
   },
   'windows-x64': {
     name: 'Windows',
     needs: DOWNLOADS['windows-x64'].needs,
     guide: 'windows',
-    unsigned: 'Unsigned: Windows will ask you to confirm the first time.',
+    installNote: 'Unsigned: Windows will ask you to confirm the first time.',
   },
   'linux-x64': {
     name: 'Ubuntu',
     needs: DOWNLOADS['linux-x64'].needs,
     guide: 'ubuntu',
-    unsigned: 'Unsigned: you install it with one command in a terminal.',
+    installNote: 'Unsigned: you install it with one command in a terminal.',
   },
 };
 

@@ -18,14 +18,14 @@ export const metadata: Metadata = {
   title: { default: title, template: `%s | ${BRAND.name}` },
   description: DESCRIPTION,
   applicationName: BRAND.name,
-  icons: { icon: { url: '/icon.svg', type: 'image/svg+xml' }, apple: '/apple-icon.png' },
+  icons: { icon: { url: '/midnight-64.png', type: 'image/png', sizes: '64x64' }, apple: '/apple-icon.png' },
   openGraph: {
     type: 'website',
     siteName: BRAND.name,
     title,
     description: DESCRIPTION,
     url: '/',
-    images: [{ url: '/share.png', width: 1200, height: 630, alt: `${BRAND.tagline} Large stripes on orange.` }],
+    images: [{ url: '/share.png', width: 1200, height: 630, alt: `${BRAND.name} — ${BRAND.tagline}` }],
   },
   twitter: { card: 'summary_large_image' },
 };

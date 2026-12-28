@@ -33,7 +33,12 @@ const macos = {
       rmdirSync(mount);
     }
     run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
-    check('The signature is intact', true, 'Signed without a paid certificate, so macOS warns on first open.');
+    check('The signature is intact', true);
+    if (process.env.VERIFY_MAC_RELEASE === 'true') {
+      run('/usr/bin/xcrun', ['stapler', 'validate', bundle]);
+      run('/usr/sbin/spctl', ['--assess', '--type', 'execute', bundle]);
+      check('Gatekeeper accepts the installed app and its notarization ticket', true);
+    }
     const chip = run('/usr/bin/lipo', ['-archs', this.app]).trim();
     check('The app is built for this chip', chip === (process.arch === 'arm64' ? 'arm64' : 'x86_64'), chip);
   },
@@ -94,6 +99,8 @@ export const startedOnX11 = (commandLine) =>
     .filter((arg) => /^--?ozone-platform=/.test(arg))
     .at(-1) === X11_SWITCH;
 
+export const singleX11Process = (programs) => programs.length === 1 && startedOnX11(programs[0]);
+
 const processIds = () => readdirSync('/proc').filter((name) => /^\d+$/.test(name));
 
 /** The command lines of the app's main processes: not its pages and helpers, which have a type. */
@@ -142,17 +149,16 @@ const linux = {
     return menuCommand(readFileSync(this.menuEntry, 'utf8'));
   },
 
-  /** A start without the switch leaves the first process waiting for a second one that has it. */
+  /** The terminal launcher replaces itself, so no idle parent should remain. */
   whileRunningFromTerminal(check) {
     const programs = mainProcesses();
-    const onX11 = programs.filter(startedOnX11);
-    check('A start from a terminal runs the app once more, on X11', programs.length === 2 && onX11.length === 1, `${onX11.length} of ${programs.length} processes`);
+    check('A start from a terminal runs the app once, on X11', singleX11Process(programs), programs.join(' | ').replaceAll('\0', ' '));
   },
 
   /** Asks the kernel, not the app: a sandboxed page has its own process namespace and a system call filter. */
   whileRunning(check) {
     const programs = mainProcesses();
-    check('A start from the menu runs the app once, on X11', programs.length === 1 && startedOnX11(programs[0]), programs.join(' | ').replaceAll('\0', ' '));
+    check('A start from the menu runs the app once, on X11', singleX11Process(programs), programs.join(' | ').replaceAll('\0', ' '));
     const pages = renderers();
     const sandboxed = pages.filter(
       ({ command, status }) =>

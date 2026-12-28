@@ -4,6 +4,10 @@ _Last updated 2026-12-28._
 
 ## Works
 
+- The development dependency audit dropped from eight findings to zero after updating the packaging tools’ copies of minimatch, semver and tar. Keep the overrides until Electron Builder and node-gyp accept patched versions directly. A clean Node 24 install, both audits, both builds, type checking, lint, 647 tests, archive and file matching checks and the Hive website checks passed locally. Verify all three installers on GitHub before merging.
+
+- Deskmood keeps a custom wallpaper and the active rule available for retry when the system refuses a restore. An explicit return to the painted look works with automatic wallpaper changes off. Unreadable PNG and JPEG files are rejected before applying. Both builds, type checking, lint and 647 tests passed, including five new controller cases using an in-memory desktop. Headless website checks covered the gallery, custom images and all 12 export sizes. A real user desktop still needs an apply and restore check.
+
 - Website 0.2.1 is prepared for app 0.1.1. A local production build reported both versions, passed web type checking and 20 version and workflow checks, and passed Chrome gallery, photo and link checks at 320, 390 and 1440 px. Use the live /version.json to confirm deployment.
 
 - Undo now dismisses only the deletion it completed. The second Undo button disappeared on main and in one of five repeat runs when the first wallpaper application finished late. The regression test exercises two deletions with the same message. Both builds, type checking, lint, 638 unit tests, 10 Electron tests and 16 packaged Mac checks passed. The previously failing test also passed ten consecutive runs.
@@ -14,11 +18,13 @@ _Last updated 2026-12-28._
 
 Checked on an Apple silicon Mac:
 
+- The Midnight ribbon icon now appears in the desktop app, native icon sets, website, repository banner and screenshots. Both builds, type checking, lint and 650 tests passed. The packaged Mac icon and sidebar artwork matched their source files. Checked the exported pages in light and dark with sample data, plus the Hive website at 320 to 1440 px. Physical launcher appearance on Windows and Ubuntu still needs a visual check.
+
 - The handover baseline passed both builds, type checking, lint, 552 unit tests and 10 end-to-end tests.
 - The previous public versions were app 0.1.0 and website 0.2.0. Check GitHub Releases and /version.json for current public versions. Each has its own version (item 14 in `docs/DECISIONS.md`).
 - A saved copy of damaged settings can be acknowledged with Dismiss. Save failures stay visible. Both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests passed. Checked with Enter in light and dark at 1120 and 480 px. Screen readers remain untested.
 - The Mac (Apple silicon) installer builds. The packaged app passes its own 15 checks without changing the desktop.
-- Terminal launches replace the launcher on runtimes with execve. A process ID test passed on macOS, along with both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests. A packaged Ubuntu terminal launch still needs checking.
+- Terminal launches replace the launcher on runtimes with execve. A process ID test passed on macOS, along with both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests. GitHub run 52286261475 found exactly one X11 process after a packaged Ubuntu terminal launch. The installer check still expected the old idle parent. It now requires exactly one X11 process for both entry points. Both builds, lint, type checking, 639 unit tests and 10 dry-run Electron tests passed. A real Ubuntu desktop still needs checking.
 - The Windows, Ubuntu and Apple silicon installers of commit ff983ff were installed, opened and removed on GitHub's machines. The hardware details and the card design came later: the Windows and Ubuntu installers with them (commit d6db07b) passed the same test, and the release run repeats it on every system before it publishes.
 - Restoring the original survives restart until the rule stops choosing that look. All checks passed with a simulated desktop, including 553 unit tests and 10 end-to-end tests. Real wallpaper restoration remains untested.
 - Every page of the card design was looked at in light and dark, at 1120 and 480 px, with sample data. Tab reaches every control with a visible outline.
@@ -52,6 +58,8 @@ These four reports were open on 27 December. See Works above for the fixes inclu
 - A terminal start on Ubuntu keeps a second, idle process, because the app starts itself again on X11.
 
 ## Known problems
+
+- Run 52288595398 passed the three installer jobs and both interface jobs after retrying a Mac runner capacity failure. The installer hashes matched, but the DMG was unsigned. Nothing was published. Public Mac builds now require Developer ID signing, notarization and Gatekeeper checks. The protected mac-signing environment has no credentials yet. Local verification covered both builds, type checking, lint, 642 unit tests, 10 dry-run Electron tests, the download page in light and dark, a missing certificate and simulated signing failures. A real notarized install is still unverified.
 
 - A download fails, with a message, when the Downloads folder is on a drive that cannot mark files as coming from the internet.
 - The website allows inline scripts, because pages made ahead of time carry scripts that Next.js writes into them.

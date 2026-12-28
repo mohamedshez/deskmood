@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { BRAND } from '@deskmood/core';
 import { app, BrowserWindow, nativeTheme } from 'electron';
 import { platform } from '../os';
@@ -19,6 +20,7 @@ export class ControlWindow {
     prepareSession(null);
     const window = new BrowserWindow({
       title: BRAND.name,
+      icon: path.join(app.getAppPath(), 'ui', app.isPackaged ? 'out' : 'public', 'midnight.png'),
       width: 1120,
       height: 760,
       minWidth: 900,
