@@ -10,7 +10,7 @@ _Last updated 2026-12-28._
 
 - Deskmood keeps a custom wallpaper and the active rule available for retry when the system refuses a restore. An explicit return to the painted look works with automatic wallpaper changes off. Unreadable PNG and JPEG files are rejected before applying. Both builds, type checking, lint and 647 tests passed, including five new controller cases using an in-memory desktop. Headless website checks covered the gallery, custom images and all 12 export sizes. A real user desktop still needs an apply and restore check.
 
-- Website 0.2.1 is prepared for app 0.1.1. A local production build reported both versions, passed web type checking and 20 version and workflow checks, and passed Chrome gallery, photo and link checks at 320, 390 and 1440 px. Use the live /version.json to confirm deployment.
+- Website 0.2.1 uses the latest published installers, currently app 0.1.0. The Midnight logo and footer changes ship independently of desktop signing.
 
 - Undo now dismisses only the deletion it completed. The second Undo button disappeared on main and in one of five repeat runs when the first wallpaper application finished late. The regression test exercises two deletions with the same message. Both builds, type checking, lint, 638 unit tests, 10 Electron tests and 16 packaged Mac checks passed. The previously failing test also passed ten consecutive runs.
 
@@ -70,7 +70,7 @@ These four reports were open on 27 December. See Works above for the fixes inclu
 
 ## Next
 
-1. The owner approved app 0.1.1 followed by website 0.2.1. Verify the app release and installer checksums before deploying the website. Confirm the live version and download links after deployment.
+1. Publish website 0.2.1 with app 0.1.0 through website-production. Keep the 0.1.1 app release on hold for Apple signing. Confirm the live version and download links after deployment.
 2. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
 3. Try the app on real Windows computers with Intel and AMD hardware.
 
