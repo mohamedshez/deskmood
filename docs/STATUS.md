@@ -51,6 +51,8 @@ These four reports were open on 27 December. See Works above for the fixes inclu
 
 ## Known problems
 
+- Run 52288595398 passed the three installer jobs and both interface jobs after retrying a Mac runner capacity failure. The installer hashes matched, but the DMG was unsigned. Nothing was published. Public Mac builds now require Developer ID signing, notarization and Gatekeeper checks. The protected mac-signing environment has no credentials yet. Local verification covered both builds, type checking, lint, 642 unit tests, 10 dry-run Electron tests, the download page in light and dark, a missing certificate and simulated signing failures. A real notarized install is still unverified.
+
 - A download fails, with a message, when the Downloads folder is on a drive that cannot mark files as coming from the internet.
 - The website allows inline scripts, because pages made ahead of time carry scripts that Next.js writes into them.
 - Anyone can send presses to `/api/tally` with a script. A rate limit in Vercel's firewall would slow that down. It is a setting in the owner's account and is not set by these files.

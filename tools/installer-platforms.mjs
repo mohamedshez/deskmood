@@ -33,7 +33,12 @@ const macos = {
       rmdirSync(mount);
     }
     run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
-    check('The signature is intact', true, 'Signed without a paid certificate, so macOS warns on first open.');
+    check('The signature is intact', true);
+    if (process.env.VERIFY_MAC_RELEASE === 'true') {
+      run('/usr/bin/xcrun', ['stapler', 'validate', bundle]);
+      run('/usr/sbin/spctl', ['--assess', '--type', 'execute', bundle]);
+      check('Gatekeeper accepts the installed app and its notarization ticket', true);
+    }
     const chip = run('/usr/bin/lipo', ['-archs', this.app]).trim();
     check('The app is built for this chip', chip === (process.arch === 'arm64' ? 'arm64' : 'x86_64'), chip);
   },
