@@ -1,12 +1,12 @@
 # Status
 
-_Last updated 2026-12-27._
+_Last updated 2026-12-28._
 
 ## Works
 
 Checked on an Apple silicon Mac:
 
-- Type check, lint, 552 unit tests, both builds and the 10 end-to-end tests pass on the current files.
+- The handover baseline passed both builds, type checking, lint, 552 unit tests and 10 end-to-end tests.
 - App 0.1.0 is released on GitHub. The app files here are 0.1.1, which is not released. Website 0.2.0 is live. Each has its own version (item 14 in `docs/DECISIONS.md`).
 - A saved copy of damaged settings can be acknowledged with Dismiss. Save failures stay visible. Both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests passed. Checked with Enter in light and dark at 1120 and 480 px. Screen readers remain untested.
 - The Mac (Apple silicon) installer builds. The packaged app passes its own 15 checks without changing the desktop.
@@ -28,11 +28,17 @@ Checked on an Apple silicon Mac:
 - Screen readers, Safari, Firefox, real phones, and the website with Windows' high contrast colours.
 - The Gatekeeper and SmartScreen steps in the README, and a real update download.
 
-## Known problems
+## App reports from the handover
+
+These four reports were open on 27 December. See Works above for the fixes included in this checkout. Real hardware checks are still pending.
 
 - After the old desktop is put back while a rule is active, restarting applies the rule's look again.
+- A warning about damaged settings stays until the app restarts.
 - Undoing the deletion of the look in use does not apply it again.
 - A terminal start on Ubuntu keeps a second, idle process, because the app starts itself again on X11.
+
+## Known problems
+
 - A download fails, with a message, when the Downloads folder is on a drive that cannot mark files as coming from the internet.
 - The website allows inline scripts, because pages made ahead of time carry scripts that Next.js writes into them.
 - Anyone can send presses to `/api/tally` with a script. A rate limit in Vercel's firewall would slow that down. It is a setting in the owner's account and is not set by these files.

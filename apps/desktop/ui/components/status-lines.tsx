@@ -19,7 +19,7 @@ export function StatusLines() {
           <TriangleAlert size={16} aria-hidden className="mt-0.5 flex-none" />
           <span>{state.problem}</span>
           {state.canDismissSettingsWarning && (
-            <button type="button" className="ml-auto shrink-0 text-ink underline underline-offset-2" aria-label="Dismiss settings warning"
+            <button type="button" className="ml-auto shrink-0 text-ink underline-offset-2 hover:underline" aria-label="Dismiss settings warning"
               onClick={() => void api.dismissSettingsWarning()}>
               Dismiss
             </button>
