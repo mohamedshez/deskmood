@@ -78,16 +78,20 @@ function LookSheet({ title, looks, custom = false, onEdit }: SheetProps) {
   const { customLooks, favourites } = settings;
 
   async function remove(look: Look) {
+    const wasActive = settings.activeLookId === look.id;
     const at = customLooks.findIndex((l) => l.id === look.id);
     const favouriteAt = favourites.indexOf(look.id);
     // Other changes may be saved before the undo, so it adds the look to what is there by then.
     const undo = async () => {
       const now = store.getState()?.settings;
       if (!now || now.customLooks.some((l) => l.id === look.id)) return done;
-      return store.save({
+      const restored = await store.save({
         customLooks: putBack(now.customLooks, look, at),
         ...(favouriteAt >= 0 && !now.favourites.includes(look.id) && { favourites: putBack(now.favourites, look.id, favouriteAt) }),
       });
+      const latest = store.getState()?.settings;
+      if (!restored.ok || !wasActive || !latest || latest.activeLookId || latest.picture !== settings.picture) return restored;
+      return store.api.applyLook(look.id);
     };
     const result = await save({
       customLooks: customLooks.filter((l) => l.id !== look.id),
