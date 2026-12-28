@@ -2,6 +2,7 @@ import path from 'node:path';
 import {
   CHANNEL,
   findLook,
+  photoWarning,
   resolveEffects,
   type AppState,
   type Effects,
@@ -11,7 +12,7 @@ import {
   type SoundEvent,
   type WidgetId,
 } from '@deskmood/core';
-import { app, dialog, nativeTheme, powerMonitor, screen, type BrowserWindow } from 'electron';
+import { app, dialog, nativeImage, nativeTheme, powerMonitor, screen, type BrowserWindow } from 'electron';
 import { Backups } from './backup';
 import type { Calls, Role } from './calls';
 import { describeCapabilities } from './capabilities';
@@ -336,6 +337,18 @@ export class Controller {
     const file = filePaths[0];
     if (!file) return ok(false);
     if (!isUsablePicture(file, platform)) return fail('That picture cannot be used. Choose one that is stored on this computer.');
+    const warning = photoWarning(nativeImage.createFromPath(file).getSize(), largestScreen());
+    if (warning) {
+      const { response } = await dialog.showMessageBox(this.control.window, {
+        type: 'warning',
+        message: 'Use this picture as wallpaper?',
+        detail: warning,
+        buttons: ['Use picture', 'Cancel'],
+        defaultId: 1,
+        cancelId: 1,
+      });
+      if (response !== 0) return ok(false);
+    }
     const before = this.settings;
     this.keep({ ...before, picture: file });
     const shown = await this.showChoice(before, { ...before.apply, wallpaper: true });

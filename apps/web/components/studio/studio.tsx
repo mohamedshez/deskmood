@@ -88,6 +88,10 @@ function useKeepInView(open: Part | null) {
 export function Studio() {
   const { look, chooseLook } = useLook();
   const size = useScreenSize();
+  const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
+  useEffect(() => () => {
+    if (photo?.src.startsWith('blob:')) URL.revokeObjectURL(photo.src);
+  }, [photo]);
   const [open, setOpen] = useState<Part | null>('look');
   // Changes belong to one look: choosing another starts from its own pattern and position.
   const [changes, setChanges] = useState<{ lookId: string; stripes: Partial<Stripes> }>({ lookId: look.id, stripes: {} });
@@ -144,7 +148,11 @@ export function Studio() {
           <DesktopStage look={shown} widgets={effects.widgetsHidden || saving ? NONE : widgets} time={clockFor(pretended)}>
             <div className={styles.picture} data-on={saving || undefined}>
               <div className={styles.frame} style={{ '--ratio': size.width / size.height } as CSSProperties}>
-                <Painting look={drawn} width={size.width} height={size.height} />
+                {photo ? (
+                  <svg viewBox={`0 0 ${size.width} ${size.height}`} role="img" aria-label="Wallpaper preview">
+                    <image href={photo.src} width={size.width} height={size.height} preserveAspectRatio="xMidYMid slice" />
+                  </svg>
+                ) : <Painting look={drawn} width={size.width} height={size.height} />}
               </div>
             </div>
           </DesktopStage>
@@ -153,6 +161,10 @@ export function Studio() {
         <div className={styles.options}>
           <Option {...option('look')} value={look.name}>
             <LookPanel look={look} choose={chooseLook} />
+            <PillButton onClick={() => {
+              show('wallpaper');
+              document.querySelector<HTMLButtonElement>('#studio-wallpaper h3 button')?.focus();
+            }}>Choose a picture</PillButton>
           </Option>
           <Option {...option('pattern')} value={PATTERN_NAMES[drawn.pattern]}>
             <PatternPanel look={look} drawn={drawn} change={change} reset={reset} />
@@ -164,7 +176,7 @@ export function Studio() {
             <RulesPanel moments={moments} toggle={pretend} effects={effects} look={shown} />
           </Option>
           <Option {...option('wallpaper')}>
-            <WallpaperPanel look={drawn} size={size} />
+            <WallpaperPanel look={drawn} size={size} photo={photo} select={setPhoto} />
           </Option>
         </div>
 
