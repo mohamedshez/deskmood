@@ -1,11 +1,11 @@
 'use client';
 
 import { AppWindow, Activity, House, Palette, Settings, Volume2, Workflow, type LucideIcon } from 'lucide-react';
-import { BRAND, DEFAULT_LOOK } from '@deskmood/core';
+import Image from 'next/image';
+import { BRAND } from '@deskmood/core';
 import { useAppState, useSave } from '../lib/app';
 import { VIEW_GROUPS, VIEW_TEXT, type View } from '../lib/views';
 import { ErrorText } from './controls';
-import { LookCanvas } from './look-canvas';
 
 const ICONS: Record<View, LucideIcon> = {
   home: House,
@@ -26,9 +26,7 @@ export function Sidebar({ view }: { view: View }) {
       {/* On a Mac the window's own buttons sit here, and the space around them moves the window. */}
       <div className={platform === 'macos' ? 'drag h-11 flex-none' : 'h-4 flex-none'} />
       <p className="display flex items-center gap-2.5 px-2 text-[1.25rem] leading-none">
-        <span aria-hidden className="block size-8 flex-none overflow-hidden rounded-control">
-          <LookCanvas look={DEFAULT_LOOK} className="size-full" />
-        </span>
+        <Image src="/midnight.png" alt="" width={32} height={32} unoptimized className="flex-none" />
         {BRAND.name}
       </p>
 

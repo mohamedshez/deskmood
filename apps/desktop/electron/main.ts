@@ -46,6 +46,7 @@ function failSelfTest(file: string, detail: string): void {
 }
 
 async function start(): Promise<void> {
+  if (!app.isPackaged) app.dock?.setIcon(path.join(app.getAppPath(), 'build', 'icons', '512x512.png'));
   const dryRun = isDryRun ? new DryRun(path.join(folder, 'dry-run.log')) : null;
   const system = desktopSystem(createRun(dryRun));
   const login = new LoginItem(dryRun);

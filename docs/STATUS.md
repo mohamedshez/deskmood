@@ -16,6 +16,8 @@ _Last updated 2026-12-28._
 
 Checked on an Apple silicon Mac:
 
+- The Midnight ribbon icon now appears in the desktop app, native icon sets, website, repository banner and screenshots. Both builds, type checking, lint and 650 tests passed. The packaged Mac icon and sidebar artwork matched their source files. Checked the exported pages in light and dark with sample data, plus the Hive website at 320 to 1440 px. Physical launcher appearance on Windows and Ubuntu still needs a visual check.
+
 - The handover baseline passed both builds, type checking, lint, 552 unit tests and 10 end-to-end tests.
 - App 0.1.0 is released on GitHub. The app files here are 0.1.1, which is not released. Website 0.2.0 is live. Each has its own version (item 14 in `docs/DECISIONS.md`).
 - A saved copy of damaged settings can be acknowledged with Dismiss. Save failures stay visible. Both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests passed. Checked with Enter in light and dark at 1120 and 480 px. Screen readers remain untested.
