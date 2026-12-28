@@ -74,8 +74,6 @@ export class Controller {
   /** Until the rules have been checked once, showing widgets or a look could be wrong. */
   private rulesChecked = false;
   private arranging = false;
-  /** The look of a rule still in effect when the user asked for the original back. It stays off until the rules choose another. */
-  private undoneRuleLook: string | null = null;
   private publishing = false;
   private followTimer: NodeJS.Timeout | null = null;
   private screensTimer: NodeJS.Timeout | null = null;
@@ -193,7 +191,7 @@ export class Controller {
   }
 
   private get ruleLook() {
-    return this.effects.lookId === null || this.effects.lookId === this.undoneRuleLook ? null : (findLook(this.effects.lookId, this.settings.customLooks) ?? null);
+    return this.effects.lookId === null || this.effects.lookId === this.store.undoneRuleLook ? null : (findLook(this.effects.lookId, this.settings.customLooks) ?? null);
   }
 
   private get target(): Target {
@@ -228,8 +226,9 @@ export class Controller {
   private useFacts(facts: Facts): void {
     this.countdown.check();
     const next = resolveEffects(this.settings, facts);
+    // Check even the first empty result, so a rule that ended while closed can run again.
+    if (next.lookId !== this.store.undoneRuleLook) this.store.undoneRuleLook = null;
     if (JSON.stringify(next) === JSON.stringify(this.effects)) return;
-    if (next.lookId !== this.effects.lookId) this.undoneRuleLook = null;
     this.effects = next;
     this.settle();
   }
@@ -345,7 +344,7 @@ export class Controller {
 
   private async restoreOriginal(): Promise<Result> {
     this.keep({ ...this.settings, activeLookId: null, picture: null });
-    this.undoneRuleLook = this.effects.lookId;
+    this.store.undoneRuleLook = this.effects.lookId;
     const restored = await this.desktop.restore(this.target);
     if (restored.ok) this.report('desktop', restored.value);
     this.publish();

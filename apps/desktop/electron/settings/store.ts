@@ -15,6 +15,19 @@ type Options = { onProblem: (problem: string | null) => void; now?: () => Date }
 
 export class SettingsStore {
   readonly file: string;
+  // Local desktop state only. Keep it out of exported settings and renderer patches.
+  private restoredLook: string | null = null;
+
+  get undoneRuleLook(): string | null {
+    return this.restoredLook;
+  }
+
+  set undoneRuleLook(id: string | null) {
+    if (this.restoredLook === id) return;
+    this.restoredLook = id;
+    this.set(this.current);
+  }
+
   private current: Settings;
   private timer: NodeJS.Timeout | null = null;
   private dirty = false;
@@ -50,7 +63,7 @@ export class SettingsStore {
     if (this.inTheWay) this.setAside(this.inTheWay);
     if (this.inTheWay) return this.options.onProblem(this.loadProblem);
     try {
-      writeAtomic(this.file, `${JSON.stringify(this.current, null, 2)}\n`);
+      writeAtomic(this.file, `${JSON.stringify({ ...this.current, undoneRuleLook: this.restoredLook }, null, 2)}\n`);
       this.dirty = false;
       this.options.onProblem(this.loadProblem);
     } catch (error) {
@@ -73,7 +86,10 @@ export class SettingsStore {
     }
     if (text === null) return defaultSettings();
     try {
-      return settingsSchema.parse(JSON.parse(text));
+      const saved = JSON.parse(text);
+      const settings = settingsSchema.parse(saved);
+      if (typeof saved.undoneRuleLook === 'string') this.restoredLook = saved.undoneRuleLook;
+      return settings;
     } catch {
       this.setAside('damaged');
       return defaultSettings();
