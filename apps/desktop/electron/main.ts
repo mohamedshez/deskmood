@@ -16,7 +16,7 @@ import { selfTest, selfTestFile, writeSelfTest } from './self-test';
 import { AppTray } from './tray';
 import { runOnX11 } from './x11';
 
-// Before anything else, so the waiting process touches no folder, no display and no single-instance lock.
+// Before anything else, before opening files, accessing displays or taking the single-instance lock.
 // Not in development, where the end-to-end tests are attached to this very process.
 if (platform === 'linux' && app.isPackaged) {
   const code = runOnX11(process.argv);

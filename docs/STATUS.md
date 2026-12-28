@@ -9,6 +9,7 @@ Checked on an Apple silicon Mac:
 - Type check, lint, 552 unit tests, both builds and the 10 end-to-end tests pass on the current files.
 - App 0.1.0 is released on GitHub. The app files here are 0.1.1, which is not released. Website 0.2.0 is live. Each has its own version (item 14 in `docs/DECISIONS.md`).
 - The Mac (Apple silicon) installer builds. The packaged app passes its own 15 checks without changing the desktop.
+- Terminal launches replace the launcher on runtimes with execve. A process ID test passed on macOS, along with both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests. A packaged Ubuntu terminal launch still needs checking.
 - The Windows, Ubuntu and Apple silicon installers of commit ff983ff were installed, opened and removed on GitHub's machines. The hardware details and the card design came later: the Windows and Ubuntu installers with them (commit d6db07b) passed the same test, and the release run repeats it on every system before it publishes.
 - Every page of the card design was looked at in light and dark, at 1120 and 480 px, with sample data. Tab reaches every control with a visible outline.
 - Website 0.2.0 is live at https://deskmood.shez.app, published by the Website workflow from commit bb84c9b, which it tagged `web-v0.2.0`. `/version.json` shows both versions and the commit. All pages were loaded there in Chrome, in light and dark, at 390 and 1440 px: no errors and nothing scrolls sideways.
@@ -32,7 +33,6 @@ Checked on an Apple silicon Mac:
 - After the old desktop is put back while a rule is active, restarting applies the rule's look again.
 - A warning about damaged settings stays until the app restarts.
 - Undoing the deletion of the look in use does not apply it again.
-- A terminal start on Ubuntu keeps a second, idle process, because the app starts itself again on X11.
 - A download fails, with a message, when the Downloads folder is on a drive that cannot mark files as coming from the internet.
 - The website allows inline scripts, because pages made ahead of time carry scripts that Next.js writes into them.
 - Anyone can send presses to `/api/tally` with a script. A rate limit in Vercel's firewall would slow that down. It is a setting in the owner's account and is not set by these files.
