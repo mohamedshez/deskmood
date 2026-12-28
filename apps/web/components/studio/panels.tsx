@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { CATEGORIES, GALLERY, type Category, photoWarning, BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
+import { WALLPAPER_SIZES, CATEGORIES, GALLERY, type Category, photoWarning, BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
 import { EXAMPLES, type Moment } from '../../lib/example-rules';
 import { saveWallpaper, type Size } from '../../lib/save-wallpaper';
 import { PATTERN_NAMES, PATTERN_ORDER } from '../../lib/words';
@@ -195,12 +195,15 @@ export function RulesPanel({ moments, toggle, effects, look }: RulesPanelProps) 
 
 type WallpaperProps = {
   look: Look;
+  screen: Size;
+  preset: string;
+  setPreset: (id: string) => void;
   size: Size;
   photo: HTMLImageElement | null;
   select: (photo: HTMLImageElement | null) => void;
 };
 
-export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
+export function WallpaperPanel({ screen, preset, setPreset, look, size, photo, select }: WallpaperProps) {
   const [category, setCategory] = useState<Category>('Space');
   const [page, setPage] = useState(0);
   const items = GALLERY.filter((item) => item.category === category);
@@ -210,7 +213,7 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState<Look | HTMLImageElement | null>(null);
+  const [saved, setSaved] = useState<{ source: Look | HTMLImageElement; size: Size } | null>(null);
   const warning = photo && photoWarning({ width: photo.naturalWidth, height: photo.naturalHeight }, size);
 
   async function choose(file: File | string) {
@@ -238,7 +241,7 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
     setError('');
     try {
       await saveWallpaper(look, size, photo);
-      setSaved(photo ?? look);
+      setSaved({ source: photo ?? look, size });
     } catch {
       setError('This picture could not be saved. Try another picture.');
     } finally {
@@ -248,7 +251,15 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
 
   return (
     <>
-      <p className={about}>For this screen, use {size.width} × {size.height} pixels. Your picture stays in this browser.</p>
+      <p className={about}>Your picture stays in this browser.{photo && ` Original: ${photo.naturalWidth} × ${photo.naturalHeight}.`}</p>
+      <label className="flex min-w-0 flex-col gap-2 text-small font-semibold">
+        Wallpaper size
+        <select className="min-h-11 w-full rounded-full bg-fill px-3" value={preset} disabled={busy}
+          onChange={(event) => setPreset(event.target.value)}>
+          <option value="">This screen · {screen.width} × {screen.height}</option>
+          {WALLPAPER_SIZES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </label>
       <div className="flex items-center justify-between gap-2">
         <select aria-label="Wallpaper category" className="min-h-11 min-w-0 rounded-full bg-fill px-3 text-small font-semibold"
           value={category} onChange={(event) => {
@@ -285,7 +296,7 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
       {warning && <p role="status" className="text-small">{warning}</p>}
       {error && <p role="alert" className="text-small">{error}</p>}
       <PillButton kind="grey" disabled={busy} onClick={save}>Save as PNG</PillButton>
-      {saved === (photo ?? look) && !error && <p role="status" className={about}>Saved with your downloads. Set it as your wallpaper in your system settings.</p>}
+      {saved?.source === (photo ?? look) && saved.size.width === size.width && saved.size.height === size.height && !error && <p role="status" className={about}>Saved with your downloads. Set it as your wallpaper in your system settings.</p>}
     </>
   );
 }

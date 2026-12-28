@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { findLook, resolveEffects, type WidgetId } from '@deskmood/core';
+import { WALLPAPER_SIZES, findLook, resolveEffects, type WidgetId } from '@deskmood/core';
 import { clockFor, EXAMPLES, factsFor, type Moment } from '../../lib/example-rules';
 import { useScreenSize } from '../../lib/use-screen-size';
 import { PATTERN_NAMES } from '../../lib/words';
@@ -87,7 +87,9 @@ function useKeepInView(open: Part | null) {
 /** The viewer: one desktop, and five things to change about it. */
 export function Studio() {
   const { look, chooseLook } = useLook();
-  const size = useScreenSize();
+  const screen = useScreenSize();
+  const [preset, setPreset] = useState('');
+  const size = WALLPAPER_SIZES.find(({ id }) => id === preset) ?? screen;
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   useEffect(() => () => {
     if (photo?.src.startsWith('blob:')) URL.revokeObjectURL(photo.src);
@@ -176,7 +178,7 @@ export function Studio() {
             <RulesPanel moments={moments} toggle={pretend} effects={effects} look={shown} />
           </Option>
           <Option {...option('wallpaper')}>
-            <WallpaperPanel look={drawn} size={size} photo={photo} select={setPhoto} />
+            <WallpaperPanel screen={screen} preset={preset} setPreset={setPreset} look={drawn} size={size} photo={photo} select={setPhoto} />
           </Option>
         </div>
 

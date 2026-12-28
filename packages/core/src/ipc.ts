@@ -120,6 +120,7 @@ export interface DeskmoodApi {
   applyLook(lookId: string): Promise<Result>;
   /** Opens a file picker, then uses that picture as the wallpaper. ok with false when cancelled. */
   choosePicture(): Promise<Result<boolean>>;
+  saveWallpaper(id: GalleryId | null, preset: string): Promise<Result<boolean>>;
   applyGalleryPhoto(id: GalleryId): Promise<Result<boolean>>;
   /** Stops using the picture and goes back to the drawn wallpaper. */
   clearPicture(): Promise<Result>;

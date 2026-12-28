@@ -149,6 +149,9 @@ export function createPreviewApi(options: URLSearchParams): DeskmoodApi {
       changed();
       return ok(true);
     },
+    async saveWallpaper() {
+      return ok(false);
+    },
     async applyGalleryPhoto(id) {
       settings = { ...settings, picture: `/gallery/${id}.jpg` };
       changed();

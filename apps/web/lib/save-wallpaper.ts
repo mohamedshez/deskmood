@@ -13,6 +13,7 @@ export async function saveWallpaper(look: Look, { width, height }: Size, photo?:
     const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
     const w = photo.naturalWidth * scale;
     const h = photo.naturalHeight * scale;
+    context.imageSmoothingQuality = 'high';
     context.drawImage(photo, (width - w) / 2, (height - h) / 2, w, h);
   } else drawLook(context, look, width, height);
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));

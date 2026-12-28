@@ -1,4 +1,4 @@
-import { GALLERY, WIDGET_IDS, widgetIdSchema, type DeskmoodApi, type WidgetId } from '@deskmood/core';
+import { WALLPAPER_SIZES, GALLERY, WIDGET_IDS, widgetIdSchema, type DeskmoodApi, type WidgetId } from '@deskmood/core';
 import { z } from 'zod';
 import { attempt, fail } from './result';
 import { explain } from './settings/merge';
@@ -17,6 +17,7 @@ const ARGUMENTS = {
   updateSettings: z.tuple([z.record(z.string(), z.unknown())]),
   applyLook: z.tuple([id]),
   choosePicture: nothing,
+  saveWallpaper: z.tuple([z.enum(GALLERY.map((item) => item.id)).nullable(), z.enum(WALLPAPER_SIZES.map((item) => item.id))]),
   applyGalleryPhoto: z.tuple([z.enum(GALLERY.map((photo) => photo.id))]),
   clearPicture: nothing,
   restoreOriginal: nothing,
