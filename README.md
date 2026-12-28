@@ -4,7 +4,7 @@
 
 <img src="docs/images/desktop-preview.png" width="100%" alt="Deskmood’s Home and Looks screens in dark and light mode against the orange Marshal wallpaper.">
 
-<h1 align="center"><img src="apps/web/public/midnight.png" width="40" height="40" align="middle" alt=""> Deskmood</h1>
+<h1 align="center"><img src="apps/web/public/midnight.png" width="40" height="40" align="top" alt=""> Deskmood</h1>
 
 **One look for your whole desktop.**
 
