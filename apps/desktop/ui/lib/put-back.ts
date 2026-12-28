@@ -5,3 +5,9 @@ export const putBack = <T>(list: readonly T[], item: T, index: number): T[] => l
 
 /** The answer when there is nothing left to put back. */
 export const done: Result = { ok: true, value: undefined };
+
+export type UndoOffer = { text: string; undo: () => Promise<Result> };
+
+/** A second deletion can arrive while the first undo is still applying the wallpaper. */
+export const dismissUndo = (finished: UndoOffer) => (current: UndoOffer | null) =>
+  current === finished ? null : current;

@@ -2,11 +2,10 @@
 
 import { createContext, use, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import type { Result } from '@deskmood/core';
 import { useRun } from '../lib/app';
+import { dismissUndo, type UndoOffer as Offer } from '../lib/put-back';
 import { Button, ErrorText, IconButton } from './controls';
 
-type Offer = { text: string; undo: () => Promise<Result> };
 const UndoContext = createContext<(offer: Offer) => void>(() => {});
 
 /** Offers to undo the last deletion. Stays until used or closed, so nobody has to hurry. */
@@ -16,7 +15,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     <UndoContext value={setOffer}>
       {children}
       <div role="region" aria-label="Undo" aria-live="polite">
-        {offer && <UndoBar key={offer.text} offer={offer} onDone={() => setOffer(null)} />}
+        {offer && <UndoBar key={offer.text} offer={offer} onDone={() => setOffer(dismissUndo(offer))} />}
       </div>
     </UndoContext>
   );
