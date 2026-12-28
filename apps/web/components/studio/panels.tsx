@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { photoWarning, BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
+import { GALLERY, photoWarning, BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
 import { EXAMPLES, type Moment } from '../../lib/example-rules';
 import { saveWallpaper, type Size } from '../../lib/save-wallpaper';
 import { PATTERN_NAMES, PATTERN_ORDER } from '../../lib/words';
@@ -207,20 +207,20 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
   const [saved, setSaved] = useState<Look | HTMLImageElement | null>(null);
   const warning = photo && photoWarning({ width: photo.naturalWidth, height: photo.naturalHeight }, size);
 
-  async function choose(file: File) {
+  async function choose(file: File | string) {
     setError('');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    if (typeof file !== 'string' && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       setError('Choose a JPEG, PNG or WebP picture.');
       return;
     }
     setBusy(true);
     const image = new Image();
-    image.src = URL.createObjectURL(file);
+    image.src = typeof file === 'string' ? file : URL.createObjectURL(file);
     try {
       await image.decode();
       select(image);
     } catch {
-      URL.revokeObjectURL(image.src);
+      if (typeof file !== 'string') URL.revokeObjectURL(image.src);
       setError('This picture could not be opened. Try another file.');
     } finally {
       setBusy(false);
@@ -243,6 +243,18 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
   return (
     <>
       <p className={about}>For this screen, use {size.width} × {size.height} pixels. Your picture stays in this browser.</p>
+      <div className="grid grid-cols-2 gap-3" role="group" aria-label="Earth and space">
+        {GALLERY.map(({ id, name, credit }) => (
+          <button key={id} type="button" disabled={busy} aria-label={name} title={credit}
+            aria-pressed={photo?.src.endsWith(`/gallery/${id}.jpg`) ?? false}
+            onClick={() => void choose(`/gallery/${id}.jpg`)}
+            className="rounded-xl text-left text-small font-medium aria-pressed:ring-2 aria-pressed:ring-ink aria-pressed:ring-offset-2">
+            <span className="mb-1 block aspect-video rounded-xl bg-cover bg-center" style={{ backgroundImage: `url(/preview/${id}.jpg)` }} />
+            {name}
+          </button>
+        ))}
+      </div>
+      <p className={about}>{GALLERY.find(({ id }) => photo?.src.endsWith(`/gallery/${id}.jpg`))?.credit ?? 'Photographs from NASA'}</p>
       <input ref={picker} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
         const file = event.target.files?.[0];
         event.target.value = '';

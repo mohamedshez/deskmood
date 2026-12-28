@@ -18,6 +18,8 @@ files:
   - "!node_modules/**/*"
   - "!**/*.map"
 extraResources:
+  - from: ../web/public/gallery
+    to: gallery
   - from: build/tray
     to: tray
 electronLanguages:

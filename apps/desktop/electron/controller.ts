@@ -340,6 +340,10 @@ export class Controller {
     });
     const file = filePaths[0];
     if (!file) return ok(false);
+    return this.applyPicture(file);
+  }
+
+  private async applyPicture(file: string): Promise<Result<boolean>> {
     if (!isUsablePicture(file, platform)) return fail('That picture cannot be used. Choose one that is stored on this computer.');
     const warning = photoWarning(nativeImage.createFromPath(file).getSize(), largestScreen());
     if (warning) {
@@ -406,6 +410,10 @@ export class Controller {
         return this.showChoice(before, before.apply);
       },
       choosePicture: () => this.choosePicture(),
+      applyGalleryPhoto: (id) => {
+        const root = app.isPackaged ? process.resourcesPath : path.resolve(app.getAppPath(), '../web/public');
+        return this.applyPicture(path.join(root, 'gallery', `${id}.jpg`));
+      },
       clearPicture: async () => {
         this.keep({ ...this.settings, picture: null });
         const result = await this.desktop.follow(this.target, this.settings.apply);
