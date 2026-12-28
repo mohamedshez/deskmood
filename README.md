@@ -2,7 +2,9 @@
 
 <a href="https://deskmood.shez.app"><img src="docs/images/banner.png" width="100%" alt="Deskmood: one look for your whole desktop. Free and open source, for macOS, Windows and Ubuntu."></a>
 
-# Deskmood
+<img src="docs/images/desktop-preview.png" width="100%" alt="Deskmood’s Home and Looks screens in dark and light mode against the orange Marshal wallpaper.">
+
+<h1 align="center"><img src="apps/web/public/midnight.png" width="40" height="40" align="top" alt=""> Deskmood</h1>
 
 **One look for your whole desktop.**
 
