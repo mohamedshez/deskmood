@@ -60,6 +60,16 @@ test('makes a look of your own and deletes it with a way back', async ({ deskmoo
   await expect(window.getByRole('button', { name: 'Edit Quay', exact: true })).toBeVisible();
   await window.getByRole('region', { name: 'Undo' }).getByRole('button', { name: 'Undo' }).click();
   await expect(window.getByRole('button', { name: 'Edit Harbour', exact: true })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Harbour, applied. Apply again' })).toBeVisible();
+  await expect.poll(() => deskmood.changes()).toHaveLength(2);
   await expect(window.getByRole('button', { name: 'Edit Quay', exact: true })).toBeVisible();
   await expect(window.getByRole('button', { name: 'Keep Ferry in favourites' })).toHaveAttribute('aria-pressed', 'true');
+
+  await window.getByRole('button', { name: 'Delete Harbour' }).click();
+  await window.getByRole('button', { name: 'Apply Marshal' }).click();
+  await expect(window.getByRole('button', { name: 'Marshal, applied. Apply again' })).toBeVisible();
+  await window.getByRole('region', { name: 'Undo' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(window.getByRole('region', { name: 'Undo' })).toBeHidden();
+  await expect(window.getByRole('button', { name: 'Edit Harbour', exact: true })).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Marshal, applied. Apply again' })).toBeVisible();
 });
