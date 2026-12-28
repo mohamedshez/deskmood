@@ -4,7 +4,9 @@ _Last updated 2026-12-28._
 
 ## Works
 
-- Undo now dismisses only the deletion it completed. The second Undo button disappeared on main and in one of five repeat runs when the first wallpaper application finished late. The regression test exercises two deletions with the same message. Both builds, type checking, lint and 638 unit tests passed.
+- Website 0.2.1 is prepared for app 0.1.1. A local production build reported both versions, passed web type checking and 20 version and workflow checks, and passed Chrome gallery, photo and link checks at 320, 390 and 1440 px. Use the live /version.json to confirm deployment.
+
+- Undo now dismisses only the deletion it completed. The second Undo button disappeared on main and in one of five repeat runs when the first wallpaper application finished late. The regression test exercises two deletions with the same message. Both builds, type checking, lint, 638 unit tests, 10 Electron tests and 16 packaged Mac checks passed. The previously failing test also passed ten consecutive runs.
 
 - Only mohamedshez can approve the main-only website-production environment. The website workflow requires an owner tag and checks the approved versions before upload. The environment credential still needs setting up and the old repository secret needs retiring. See docs/HANDOVER.md. Both builds, type checking, lint, 637 unit tests and 10 dry-run Electron tests passed. Workflow lint and simulated GitHub checks passed. No live deployment was attempted.
 
@@ -13,7 +15,7 @@ _Last updated 2026-12-28._
 Checked on an Apple silicon Mac:
 
 - The handover baseline passed both builds, type checking, lint, 552 unit tests and 10 end-to-end tests.
-- App 0.1.0 is released on GitHub. The app files here are 0.1.1, which is not released. Website 0.2.0 is live. Each has its own version (item 14 in `docs/DECISIONS.md`).
+- The previous public versions were app 0.1.0 and website 0.2.0. Check GitHub Releases and /version.json for current public versions. Each has its own version (item 14 in `docs/DECISIONS.md`).
 - A saved copy of damaged settings can be acknowledged with Dismiss. Save failures stay visible. Both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests passed. Checked with Enter in light and dark at 1120 and 480 px. Screen readers remain untested.
 - The Mac (Apple silicon) installer builds. The packaged app passes its own 15 checks without changing the desktop.
 - Terminal launches replace the launcher on runtimes with execve. A process ID test passed on macOS, along with both builds, type checking, lint, 553 unit tests and 10 dry-run end-to-end tests. A packaged Ubuntu terminal launch still needs checking.
@@ -21,7 +23,7 @@ Checked on an Apple silicon Mac:
 - Restoring the original survives restart until the rule stops choosing that look. All checks passed with a simulated desktop, including 553 unit tests and 10 end-to-end tests. Real wallpaper restoration remains untested.
 - Every page of the card design was looked at in light and dark, at 1120 and 480 px, with sample data. Tab reaches every control with a visible outline.
 - Undo reapplies a deleted active look unless a newer choice takes priority. Both builds, type checking, lint, 552 unit tests and 10 dry-run end-to-end tests passed. Real desktop changes still need testing.
-- Website 0.2.0 is live at https://deskmood.shez.app, published by the Website workflow from commit bb84c9b, which it tagged `web-v0.2.0`. `/version.json` shows both versions and the commit. All pages were loaded there in Chrome, in light and dark, at 390 and 1440 px: no errors and nothing scrolls sideways.
+- Website 0.2.0 was verified at https://deskmood.shez.app, published by the Website workflow from commit bb84c9b, which it tagged `web-v0.2.0`. `/version.json` shows both versions and the commit. All pages were loaded there in Chrome, in light and dark, at 390 and 1440 px: no errors and nothing scrolls sideways.
 - All 60 wallpapers meet 3840 × 2160 or larger. Both surfaces saved all 12 PNG sizes in Chrome and Electron checks with simulated dialogs. Both builds, type checking, lint, 620 unit tests and 10 dry-run Electron tests passed on the gallery branch. See docs/PHOTOS.md for sources and framing. Windows and Ubuntu packages still need checking.
 - Custom pictures stay local. The web Studio previews and saves screen-sized PNGs. Electron warns before using a poor fit. Both builds, type checking, lint, 554 unit and 10 dry-run end-to-end tests passed. Checked Chrome at 390 and 1440 px, Electron at 480 and 1120 px with simulated dialogs. Native dialogs and real wallpaper changes remain untested.
 - Website 0.2.0 has a calm design with one large drawing of the desktop, a studio to try looks, patterns, widgets and rules, a count of Download presses, and a thumbs-up button. Looked at in Chrome on a local copy, in light and dark, at 390 and 1440 px. Links into the folded sections scroll to them, by mouse and keyboard. Looks can be pressed 200 ms apart while the stage repaints. Nothing scrolls sideways at 320 px.
@@ -58,7 +60,7 @@ These four reports were open on 27 December. See Works above for the fixes inclu
 
 ## Next
 
-1. Release app 0.1.1 (`release.yml`) once the owner says yes. Then raise the website version in `apps/web/package.json` and run the Website workflow again, so the site offers the new files.
+1. The owner approved app 0.1.1 followed by website 0.2.1. Verify the app release and installer checksums before deploying the website. Confirm the live version and download links after deployment.
 2. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
 3. Try the app on real Windows computers with Intel and AMD hardware.
 
