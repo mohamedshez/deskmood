@@ -4,6 +4,8 @@ _Last updated 2026-12-28._
 
 ## Works
 
+- The development dependency audit dropped from eight findings to zero after updating the packaging tools’ copies of minimatch, semver and tar. Keep the overrides until Electron Builder and node-gyp accept patched versions directly. A clean Node 24 install, both audits, both builds, type checking, lint, 647 tests, archive and file matching checks and the Hive website checks passed locally. Verify all three installers on GitHub before merging.
+
 - Deskmood keeps a custom wallpaper and the active rule available for retry when the system refuses a restore. An explicit return to the painted look works with automatic wallpaper changes off. Unreadable PNG and JPEG files are rejected before applying. Both builds, type checking, lint and 647 tests passed, including five new controller cases using an in-memory desktop. Headless website checks covered the gallery, custom images and all 12 export sizes. A real user desktop still needs an apply and restore check.
 
 - Undo now dismisses only the deletion it completed. The second Undo button disappeared on main and in one of five repeat runs when the first wallpaper application finished late. The regression test exercises two deletions with the same message. Both builds, type checking, lint and 638 unit tests passed.
