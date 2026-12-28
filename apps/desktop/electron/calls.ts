@@ -18,6 +18,7 @@ const ARGUMENTS = {
   applyLook: z.tuple([id]),
   choosePicture: nothing,
   clearPicture: nothing,
+  dismissSettingsWarning: nothing,
   restoreOriginal: nothing,
   setArranging: z.tuple([z.boolean()]),
   resetWidgetPosition: z.tuple([widgetIdSchema]),

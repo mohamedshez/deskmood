@@ -79,6 +79,7 @@ export type AppState = {
   dataFolder: string;
   /** Last problem worth telling the user about, or null. */
   problem: string | null;
+  canDismissSettingsWarning?: boolean;
 };
 
 export type BackupPreview = {
@@ -122,6 +123,7 @@ export interface DeskmoodApi {
   /** Stops using the picture and goes back to the drawn wallpaper. */
   clearPicture(): Promise<Result>;
   /** Puts back the wallpaper and appearance recorded before the first change, and clears the active look. */
+  dismissSettingsWarning(): Promise<Result>;
   restoreOriginal(): Promise<Result>;
 
   /** While arranging, widgets can be dragged and show an outline. */

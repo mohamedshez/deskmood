@@ -153,6 +153,7 @@ export function createPreviewApi(options: URLSearchParams): DeskmoodApi {
       settings = { ...settings, picture: null };
       return changed();
     },
+    dismissSettingsWarning: async () => done,
     async restoreOriginal() {
       settings = { ...settings, activeLookId: null, picture: null };
       original = null;

@@ -49,6 +49,22 @@ describe('SettingsStore', () => {
     expect(onProblem).toHaveBeenLastCalledWith(expect.stringContaining(kept));
   });
 
+  it('keeps a dismissed warning quiet after saving but still reports a write failure', () => {
+    const folder = tempFolder();
+    writeFileSync(path.join(folder, 'settings.json'), '{');
+    const onProblem = vi.fn();
+    const store = new SettingsStore(folder, { onProblem });
+    store.dismissWarning();
+    expect(onProblem).toHaveBeenLastCalledWith(null);
+    store.set({ ...store.value, note: 'new' });
+    store.flush();
+    expect(onProblem).toHaveBeenLastCalledWith(null);
+    mkdirSync(`${store.file}.tmp`);
+    store.set({ ...store.value, note: 'changed' });
+    store.flush();
+    expect(onProblem).toHaveBeenLastCalledWith(expect.stringContaining('could not be saved'));
+  });
+
   it('fills in settings that a newer version added', () => {
     const folder = tempFolder();
     writeFileSync(path.join(folder, 'settings.json'), JSON.stringify({ version: 1, note: 'kept' }));
