@@ -12,12 +12,15 @@ import { FakeSystem, pngOf } from './testing/system';
 const outside = vi.hoisted(() => ({
   facts: null as ((facts: Facts) => void) | null,
   screens: new Map<string, () => void>(),
+  size: { width: 100, height: 50 },
+  confirm: vi.fn(async () => ({ response: 0 })),
   chosen: [] as string[],
 }));
 
 vi.mock('electron', () => ({
   app: { getVersion: () => '1.0.0', getPath: () => '', isPackaged: false, runningUnderARM64Translation: false, quit: () => undefined },
-  dialog: { showOpenDialog: async () => ({ filePaths: outside.chosen }) },
+  nativeImage: { createFromPath: () => ({ getSize: () => outside.size }) },
+  dialog: { showMessageBox: outside.confirm, showOpenDialog: async () => ({ filePaths: outside.chosen }) },
   nativeTheme: {},
   powerMonitor: { isOnBatteryPower: () => false, getSystemIdleTime: () => 0 },
   screen: { on: (event: string, listener: () => void) => outside.screens.set(event, listener) },
@@ -100,6 +103,7 @@ const soon = (check: () => void) => vi.waitFor(check, { timeout: 4000 });
 beforeEach(() => {
   outside.screens.clear();
   outside.chosen = [];
+  outside.size = { width: 100, height: 50 };
 });
 
 describe('Controller', () => {
@@ -207,6 +211,22 @@ describe('Controller', () => {
     outside.screens.get('display-added')?.();
     await vi.waitFor(() => expect(system.shows.get('B')).toBe(b), { timeout: 4000 });
     await vi.waitFor(() => expect(controller.state.problem).toBeNull());
+    controller.prepareToQuit();
+  });
+
+  it('allows cancelling a poor fit before saving or changing the wallpaper', async () => {
+    const { folder, file } = withPicture('small.jpg');
+    const system = new FakeSystem(picture(file));
+    const controller = await start(folder, system);
+    outside.chosen = [file];
+    outside.size = { width: 20, height: 30 };
+    outside.confirm.mockResolvedValueOnce({ response: 1 });
+    expect(await controller.calls.choosePicture()).toEqual({ ok: true, value: false });
+    expect(outside.confirm).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ detail: expect.stringContaining('100 × 50') }));
+    expect(controller.settings.picture).toBeNull();
+    expect(system.wallpapersSet).toHaveLength(0);
+    expect(await controller.calls.choosePicture()).toEqual({ ok: true, value: true });
+    expect(controller.settings.picture).toBe(file);
     controller.prepareToQuit();
   });
 

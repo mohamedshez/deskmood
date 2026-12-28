@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
+import { useRef, useState } from 'react';
+import { photoWarning, BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
 import { EXAMPLES, type Moment } from '../../lib/example-rules';
 import { saveWallpaper, type Size } from '../../lib/save-wallpaper';
 import { PATTERN_NAMES, PATTERN_ORDER } from '../../lib/words';
@@ -193,30 +193,67 @@ export function RulesPanel({ moments, toggle, effects, look }: RulesPanelProps) 
   );
 }
 
-export function WallpaperPanel({ look, size }: { look: Look; size: Size }) {
-  /** What happened, and to which picture, so the message goes when the picture changes. */
-  const [result, setResult] = useState<{ look: Look; message: string } | null>(null);
+type WallpaperProps = {
+  look: Look;
+  size: Size;
+  photo: HTMLImageElement | null;
+  select: (photo: HTMLImageElement | null) => void;
+};
 
-  const save = async () => {
-    try {
-      await saveWallpaper(look, size);
-      setResult({ look, message: 'Saved with your downloads. Set it as your wallpaper in your system settings.' });
-    } catch (error) {
-      setResult({ look, message: error instanceof Error ? error.message : 'The picture could not be saved.' });
+export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
+  const picker = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState<Look | HTMLImageElement | null>(null);
+  const warning = photo && photoWarning({ width: photo.naturalWidth, height: photo.naturalHeight }, size);
+
+  async function choose(file: File) {
+    setError('');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Choose a JPEG, PNG or WebP picture.');
+      return;
     }
-  };
+    setBusy(true);
+    const image = new Image();
+    image.src = URL.createObjectURL(file);
+    try {
+      await image.decode();
+      select(image);
+    } catch {
+      URL.revokeObjectURL(image.src);
+      setError('This picture could not be opened. Try another file.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function save() {
+    setBusy(true);
+    setError('');
+    try {
+      await saveWallpaper(look, size, photo);
+      setSaved(photo ?? look);
+    } catch {
+      setError('This picture could not be saved. Try another picture.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <>
-      <p className={about}>Take this design with you, without installing anything. It is drawn in your browser.</p>
-      <PillButton className="self-start" onClick={save}>
-        Save as PNG
-      </PillButton>
-      <p role="status" className={`${about} min-h-[3lh]`}>
-        {result?.look === look
-          ? result.message
-          : `The picture will be ${size.width} by ${size.height} pixels, the size of this screen.`}
-      </p>
+      <p className={about}>For this screen, use {size.width} × {size.height} pixels. Your picture stays in this browser.</p>
+      <input ref={picker} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (file) void choose(file);
+      }} />
+      <PillButton disabled={busy} onClick={() => picker.current?.click()}>{photo ? 'Change picture' : 'Use your own picture'}</PillButton>
+      {photo && <button className="link self-start text-small" disabled={busy} onClick={() => { select(null); setError(''); }}>Use the painted look</button>}
+      {warning && <p role="status" className="text-small">{warning}</p>}
+      {error && <p role="alert" className="text-small">{error}</p>}
+      <PillButton kind="grey" disabled={busy} onClick={save}>Save as PNG</PillButton>
+      {saved === (photo ?? look) && !error && <p role="status" className={about}>Saved with your downloads. Set it as your wallpaper in your system settings.</p>}
     </>
   );
 }

@@ -144,7 +144,7 @@ function OwnPicture() {
   const covered = currentLook !== null && currentLook.id === effects.lookId && settings.apply.wallpaper;
   const { run, error, busy } = useRun();
   return (
-    <Section title="Your own picture" note="The look still colours the widgets." className="self-stretch">
+    <Section title="Your own picture" note="Choose a local picture. We’ll check its fit before applying it. The look still colours the widgets." className="self-stretch">
       {picture && (
         <p>
           {covered ? 'A rule has changed the look. Your picture, ' : 'The wallpaper is '}
