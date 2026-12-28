@@ -4,6 +4,8 @@ _Last updated 2026-12-28._
 
 ## Works
 
+- The app-release environment allows only main and names mohamedshez as its sole reviewer. The owner creates the tag and approves publication. See docs/HANDOVER.md. Both builds, lint, type checking, 629 unit tests including 12 release workflow checks and 10 dry-run Electron tests passed. Tag checks and publishing used a simulated GitHub CLI. A real release and website deployment remain pending separate approval.
+
 Checked on an Apple silicon Mac:
 
 - The handover baseline passed both builds, type checking, lint, 552 unit tests and 10 end-to-end tests.

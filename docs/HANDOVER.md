@@ -79,8 +79,10 @@ Ask the owner before each of these. Both are started by hand on GitHub, from `ma
 **The app.** The version is in `apps/desktop/package.json`, the root `package.json` and `package-lock.json`.
 
 1. Run the workflow "Installers and release" with "publish" off. It builds, installs, opens and removes the app on all three systems.
-2. With the owner's yes, run it again with "publish" on.
-3. Publish the website again, or it keeps offering the old files.
+2. Only `mohamedshez` can start a publishing run. Start a fresh run on `main` with "publish" on. Wait for all tests, installer checks and checksums.
+3. Review the commit, files and checksums. The run summary shows a command to create the lightweight version tag on the tested commit. Run that command locally as the owner if the tag is absent. Never move an existing tag.
+4. In Actions, choose **Review deployments**, select **app-release**, then **Approve and deploy**. This publishes the GitHub release. If `main` advanced, start a fresh run with a free version. If the tag already matches, a fresh run can reuse it.
+5. The website needs its own approval and a separate fix for owner-only website tags before the next deployment.
 
 **The website.** The version is in `apps/web/package.json` and `package-lock.json`.
 

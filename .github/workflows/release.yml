@@ -25,6 +25,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Require an original owner dispatch for publishing
+        if: >-
+          inputs.publish && (github.repository != 'mohamedshez/deskmood' ||
+          github.actor_id != '2903699' || github.triggering_actor != 'mohamedshez' ||
+          github.run_attempt != 1)
+        run: |
+          echo "::error::The owner must start a fresh run to publish."
+          exit 1
       - name: Check the branch and version
         id: version
         env:
@@ -36,6 +44,7 @@ jobs:
             exit 1
           fi
           version="$(jq --raw-output .version apps/desktop/package.json)"
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]] || exit 1
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "$PUBLISH" = "true" ]; then
             if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
@@ -45,8 +54,11 @@ jobs:
             # A new release would silently reuse a leftover tag, and so point at the commit of that tag.
             tags="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$version" --jq '.[].ref')"
             if grep --quiet --line-regexp --fixed-strings "refs/tags/v$version" <<< "$tags"; then
-              echo "::error::The tag v$version already exists without a release. Delete the tag, or raise the version in apps/desktop/package.json."
-              exit 1
+              tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --jq '.object.sha')"
+              if [ "$tag_sha" != "$GITHUB_SHA" ]; then
+                echo "::error::The tag v$version points elsewhere. Use a new version."
+                exit 1
+              fi
             fi
           fi
 
@@ -126,8 +138,9 @@ jobs:
         working-directory: apps/desktop
         env:
           TARGET: ${{ matrix.target }}
-        # $TARGET is several arguments, so it is left unquoted on purpose.
-        run: npx electron-builder $TARGET --publish never
+        run: |
+          read -r -a flags <<< "$TARGET"
+          npx electron-builder "${flags[@]}" --publish never
       - name: Install what an Ubuntu desktop already has
         if: runner.os == 'Linux'
         run: |
@@ -169,8 +182,6 @@ jobs:
     needs: [ready, interface, package]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
-    permissions:
-      contents: write # to create the release and its tag
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -184,19 +195,62 @@ jobs:
           merge-multiple: true
           path: installers
       - name: Write the checksums and notes
-        run: node tools/prepare-release.mjs installers "$RUNNER_TEMP/notes.md"
+        run: node tools/prepare-release.mjs installers installers/notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checksums
-          path: installers/SHA256SUMS.txt
+          path: |
+            installers/SHA256SUMS.txt
+            installers/notes.md
           if-no-files-found: error
           retention-days: 14
-      - name: Publish the release
+      - name: Show the exact tag for owner approval
         if: inputs.publish
+        env:
+          TAG: v${{ needs.ready.outputs.version }}
+        run: |
+          {
+            echo "Review the installer results and checksums for $GITHUB_SHA."
+            echo "As mohamedshez, create the lightweight tag below if it does not exist, then approve app-release."
+            echo '~~~sh'
+            echo "gh api --method POST repos/$GITHUB_REPOSITORY/git/refs -f ref=refs/tags/$TAG -f sha=$GITHUB_SHA"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: [ready, release]
+    if: inputs.publish && github.repository == 'mohamedshez/deskmood' &&
+      github.ref == 'refs/heads/main' && github.actor_id == '2903699' &&
+      github.triggering_actor == 'mohamedshez' && github.run_attempt == 1
+    environment: app-release
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: installers
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checksums
+          path: metadata
+      - name: Verify the reviewed installers
+        working-directory: installers
+        run: sha256sum --strict --check ../metadata/SHA256SUMS.txt
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.ready.outputs.version }}
         run: |
-          gh release create "$TAG" installers/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-          echo "Published $TAG from $GITHUB_SHA. Run the Website workflow so that the site offers it. If main has new commits since its last run, raise the version in apps/web/package.json first." >> "$GITHUB_STEP_SUMMARY"
+          main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          tag="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha')"
+          if [ "$main" != "$GITHUB_SHA" ] || [ "$tag" != "$GITHUB_SHA" ]; then
+            echo "::error::Both main and $TAG must point to the tested commit."
+            exit 1
+          fi
+          gh release create "$TAG" installers/*.dmg installers/*.exe installers/*.deb metadata/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file metadata/notes.md
+          echo "Published $TAG from $GITHUB_SHA. The website requires separate approval." >> "$GITHUB_STEP_SUMMARY"
