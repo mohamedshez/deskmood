@@ -33,6 +33,7 @@ const api: DeskmoodApi = {
   applyLook: (lookId) => call('applyLook', lookId),
   choosePicture: () => call('choosePicture'),
   clearPicture: () => call('clearPicture'),
+  dismissSettingsWarning: () => call('dismissSettingsWarning'),
   restoreOriginal: () => call('restoreOriginal'),
   setArranging: (on) => call('setArranging', on),
   resetWidgetPosition: (id) => call('resetWidgetPosition', id),

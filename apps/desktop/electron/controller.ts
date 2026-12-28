@@ -146,7 +146,12 @@ export class Controller {
       arranging: this.arranging,
       dataFolder: this.parts.folder,
       problem: [...this.problems.values()].at(-1) ?? null,
+      canDismissSettingsWarning: this.canDismissSettingsWarning,
     };
+  }
+
+  private get canDismissSettingsWarning(): boolean {
+    return [...this.problems.keys()].at(-1) === 'settings' && this.store.warning !== null && this.problems.get('settings') === this.store.warning;
   }
 
   start(): void {
@@ -394,6 +399,10 @@ export class Controller {
         const result = await this.desktop.follow(this.target, this.settings.apply);
         this.publish();
         return result && !result.ok ? result : done;
+      },
+      dismissSettingsWarning: async () => {
+        if (this.canDismissSettingsWarning) this.store.dismissWarning();
+        return done;
       },
       restoreOriginal: () => this.restoreOriginal(),
       setArranging: async (on) => this.setArranging(on),

@@ -29,6 +29,14 @@ test('starts with the defaults when the settings file is damaged, and keeps the 
   await window.getByRole('button', { name: 'Look around' }).click();
   await expect(warning).toBeVisible();
 
+  const dismiss = window.getByRole('button', { name: 'Dismiss settings warning' });
+  await expect(dismiss).toBeVisible();
+  await dismiss.focus();
+  await window.keyboard.press('Enter');
+  await expect(warning).toBeHidden();
+  await deskmood.go('Settings');
+  await expect(warning).toBeHidden();
+
   const kept = readdirSync(deskmood.folder).filter((name) => name.startsWith('settings.damaged-'));
   expect(kept).toHaveLength(1);
   expect(readFileSync(deskmood.file(kept[0] ?? ''), 'utf8')).toBe(damaged);

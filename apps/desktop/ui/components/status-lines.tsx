@@ -1,11 +1,12 @@
 'use client';
 
 import { TriangleAlert } from 'lucide-react';
-import { useAppState } from '../lib/app';
+import { useAppState, useStore } from '../lib/app';
 import { effectsText } from '../lib/describe';
 
 /** Says why the desktop looks the way it does: a problem, a pause, or a rule. */
 export function StatusLines() {
+  const { api } = useStore();
   const state = useAppState();
   const effects = effectsText(state);
   const { paused } = state.settings;
@@ -16,7 +17,13 @@ export function StatusLines() {
       {state.problem && (
         <p role="alert" className="flex items-start gap-2 font-semibold text-bad">
           <TriangleAlert size={16} aria-hidden className="mt-0.5 flex-none" />
-          {state.problem}
+          <span>{state.problem}</span>
+          {state.canDismissSettingsWarning && (
+            <button type="button" className="ml-auto shrink-0 text-ink underline underline-offset-2" aria-label="Dismiss settings warning"
+              onClick={() => void api.dismissSettingsWarning()}>
+              Dismiss
+            </button>
+          )}
         </p>
       )}
       <div aria-live="polite">

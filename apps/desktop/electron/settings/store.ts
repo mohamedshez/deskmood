@@ -32,6 +32,18 @@ export class SettingsStore {
     if (this.loadProblem) options.onProblem(this.loadProblem);
   }
 
+  private acknowledged = false;
+
+  get warning(): string | null {
+    return this.inTheWay || this.acknowledged ? null : this.loadProblem;
+  }
+
+  dismissWarning(): void {
+    if (!this.warning) return;
+    this.acknowledged = true;
+    this.options.onProblem(null);
+  }
+
   get value(): Settings {
     return this.current;
   }
@@ -52,7 +64,7 @@ export class SettingsStore {
     try {
       writeAtomic(this.file, `${JSON.stringify(this.current, null, 2)}\n`);
       this.dirty = false;
-      this.options.onProblem(this.loadProblem);
+      this.options.onProblem(this.warning);
     } catch (error) {
       this.options.onProblem(`Your settings could not be saved. ${messageOf(error)}`);
     }
