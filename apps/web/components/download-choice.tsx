@@ -30,9 +30,7 @@ function DownloadButton({ id, main = false }: { id: DownloadId; main?: boolean }
   );
 }
 
-/** The version that the button downloads, or where to look while there is none. */
-function VersionLine({ id }: { id: DownloadId }) {
-  if (APP_VERSION) return `Version ${APP_VERSION} for ${SYSTEMS[id].name}`;
+function ReleasesLink() {
   return (
     <a href={RELEASES_URL} className="link">
       Releases on GitHub
@@ -50,8 +48,8 @@ export function DownloadChoice() {
       {id ? (
         <>
           <DownloadButton id={id} main />
-          <p className="text-small text-muted tabular-nums">
-            <VersionLine id={id} />
+          <p className="text-small text-muted">
+            {APP_VERSION ? `For ${SYSTEMS[id].name}` : <ReleasesLink />}
           </p>
         </>
       ) : visitor?.system === 'phone' || visitor?.intel ? (
@@ -86,9 +84,11 @@ export function DownloadCards() {
             <div className="mt-5">
               <DownloadButton id={id} main />
             </div>
-            <p className="text-small text-muted tabular-nums">
-              <VersionLine id={id} />
-            </p>
+            {!APP_VERSION && (
+              <p className="text-small text-muted">
+                <ReleasesLink />
+              </p>
+            )}
             <DownloadCount />
             <p className="mt-4 max-w-[52ch] text-small">
               {SYSTEMS[id].installNote}{' '}
