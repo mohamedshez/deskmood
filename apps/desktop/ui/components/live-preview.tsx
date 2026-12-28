@@ -71,7 +71,7 @@ function SampleReminder() {
       <div aria-hidden className="my-2.5 h-1.5 rounded-full bg-accent" />
       <p className="text-small text-muted">
         When a real timer ends, you hear a sound if it is on in{' '}
-        <a href="#sounds" className="text-ink underline underline-offset-2">
+        <a href="#sounds" className="text-link">
           Sounds
         </a>
         .

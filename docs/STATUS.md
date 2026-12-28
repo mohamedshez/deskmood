@@ -20,6 +20,7 @@ Checked on an Apple silicon Mac:
 - Custom pictures stay local. The web Studio previews and saves screen-sized PNGs. Electron warns before using a poor fit. Both builds, type checking, lint, 554 unit and 10 dry-run end-to-end tests passed. Checked Chrome at 390 and 1440 px, Electron at 480 and 1120 px with simulated dialogs. Native dialogs and real wallpaper changes remain untested.
 - Website 0.2.0 has a calm design with one large drawing of the desktop, a studio to try looks, patterns, widgets and rules, a count of Download presses, and a thumbs-up button. Looked at in Chrome on a local copy, in light and dark, at 390 and 1440 px. Links into the folded sections scroll to them, by mouse and keyboard. Looks can be pressed 200 ms apart while the stage repaints. Nothing scrolls sideways at 320 px.
 - The count works on the live site with the real Vercel Blob store. One Download press and one thumbs-up, both tests, were stored and stayed after a reload, so the totals started at 1 and 1. The site keeps the totals for up to a minute, so a new press can take a minute or two to show for other people.
+- Text links underline on hover and retain keyboard focus rings. Chrome and Electron checks passed in both themes and at narrow widths. Both builds, type checking, lint, 552 unit tests and 10 dry-run end-to-end tests passed. Real phones remain untested.
 - README: pictures in light and dark (`docs/images`), made from the app's windows with example data. Take them again when a page changes visibly.
 
 ## Not tested

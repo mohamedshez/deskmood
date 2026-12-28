@@ -250,7 +250,7 @@ const figure = (value: number | null, show: (v: number) => string) => (value ===
 function Table({ label, head, rows }: { label: string; head: string[]; rows: { key: number; cells: string[] }[] }) {
   return (
     <details>
-      <summary className="font-semibold underline underline-offset-4">{label}</summary>
+      <summary className="font-semibold hover:underline underline-offset-4">{label}</summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left text-small tabular-nums">
           <thead className="align-bottom text-muted">

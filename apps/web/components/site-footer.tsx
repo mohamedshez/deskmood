@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { BRAND } from '@deskmood/core';
 import { APP_VERSION, COMMIT, WEBSITE_VERSION } from '../lib/versions';
 
-const link = 'link inline-flex min-h-11 items-center';
+const link = 'inline-flex min-h-11 items-center underline-offset-4 hover:text-ink hover:underline';
 
 export function SiteFooter() {
   return (

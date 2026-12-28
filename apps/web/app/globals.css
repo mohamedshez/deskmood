@@ -180,11 +180,14 @@
 }
 
 @utility link {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
+  color: light-dark(#005db8, #70b7ff);
+  text-decoration: none;
   text-underline-offset: 0.2em;
-  &:hover {
-    text-decoration-thickness: 2px;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+    }
   }
 }
 

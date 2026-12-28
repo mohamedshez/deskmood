@@ -82,6 +82,20 @@
   background: var(--card);
 }
 
+@utility text-link {
+  color: light-dark(#005db8, #70b7ff);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+  @media (hover: hover) {
+    &:enabled:hover,
+    &:any-link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+    }
+  }
+}
+
 @layer base {
   /* No background here: widget windows are transparent. */
   body {

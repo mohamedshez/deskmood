@@ -287,9 +287,11 @@
 .pill:focus-visible {
   outline-offset: -4px;
 }
-.pill:hover .name {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .pill:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 .pill > svg {
   flex: none;
