@@ -1,8 +1,12 @@
+import { spawnSync } from 'node:child_process';
 import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { tempFolder } from './testing/folder';
-import { X11_SWITCH, runOnX11 } from './x11';
+import { X11_SWITCH, runOnX11 as launch } from './x11';
+
+// Exercise the fallback in-process. The execve test needs its own process to replace.
+const runOnX11 = (args: string[], program: string) => launch(args, program, null);
 
 /** Stands in for the app: notes its arguments and ends with the given code. */
 function fakeApp(code: number) {
@@ -15,6 +19,19 @@ function fakeApp(code: number) {
 }
 
 describe.skipIf(process.platform === 'win32')('a start from a terminal', () => {
+  it('replaces the launcher instead of leaving it waiting', () => {
+    const { program } = fakeApp(0);
+    writeFileSync(program, '#!/bin/sh\necho "$$"\nexit 7\n');
+    const moduleUrl = new URL('./x11.ts', import.meta.url).href;
+    const script = `
+      import { runOnX11 } from ${JSON.stringify(moduleUrl)};
+      process.exit(runOnX11(['deskmood'], process.argv[1]) ?? 1);
+    `;
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script, program], { encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(7);
+    expect(Number(result.stdout.trim())).toBe(result.pid);
+  });
+
   it('runs the app again with the switch, keeping the arguments and the exit code', () => {
     const app = fakeApp(7);
     expect(runOnX11(['deskmood', '--self-test=/tmp/a b.json', '--hidden', '%U'], app.program)).toBe(7);
