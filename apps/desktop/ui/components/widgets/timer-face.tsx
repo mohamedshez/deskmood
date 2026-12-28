@@ -29,7 +29,7 @@ export function TimerFace({ paint, live }: FaceProps) {
       {live ? (
         <div className="mt-2.5 flex gap-3 text-small font-semibold">
           {timer ? (
-            <button type="button" className="underline underline-offset-2 outline-current" onClick={() => void run(() => api.stopTimer())}>
+            <button type="button" className="hover:underline underline-offset-2 outline-current" onClick={() => void run(() => api.stopTimer())}>
               Stop
             </button>
           ) : (
@@ -37,7 +37,7 @@ export function TimerFace({ paint, live }: FaceProps) {
               <button
                 key={minutes}
                 type="button"
-                className="underline underline-offset-2 outline-current"
+                className="hover:underline underline-offset-2 outline-current"
                 onClick={() => void run(() => api.startTimer(minutes))}
               >
                 {minutes} min

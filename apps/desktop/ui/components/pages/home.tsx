@@ -38,7 +38,7 @@ export function Home() {
               ) : (
                 <p className="text-muted">
                   None yet. Press the star beside a look in{' '}
-                  <a href="#looks" className="text-ink underline underline-offset-2">
+                  <a href="#looks" className="text-link">
                     Looks
                   </a>{' '}
                   to keep it here.
@@ -73,7 +73,7 @@ function Invitation({ untouched }: { untouched: boolean }) {
       </p>
       <LookRow looks={BUILT_IN_LOOKS.slice(0, 4)} />
       <p className="mt-3">
-        <a href="#looks" className="font-semibold underline underline-offset-4">
+        <a href="#looks" className="text-link">
           See all looks
         </a>
       </p>
@@ -122,7 +122,7 @@ function LiveFigures({ now }: { now: Snapshot }) {
           </div>
         ))}
       </dl>
-      <a href="#monitor" className="inline-block font-semibold underline underline-offset-4">
+      <a href="#monitor" className="inline-block text-link">
         Open Monitor
       </a>
     </Section>

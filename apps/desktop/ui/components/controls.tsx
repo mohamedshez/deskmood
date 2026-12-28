@@ -31,7 +31,7 @@ export function LinkButton({ className = '', ...props }: ComponentProps<'button'
   return (
     <button
       type="button"
-      className={`font-semibold underline decoration-1 underline-offset-4 hover:decoration-2 ${className}`}
+      className={`text-link ${className}`}
       {...props}
     />
   );

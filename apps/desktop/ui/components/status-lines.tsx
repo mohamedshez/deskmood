@@ -24,7 +24,7 @@ export function StatusLines() {
         {effects && (
           <p>
             {effects}{' '}
-            <a href="#rules" className="underline underline-offset-2">
+            <a href="#rules" className="text-link">
               See rules
             </a>
           </p>
