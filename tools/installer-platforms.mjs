@@ -94,6 +94,8 @@ export const startedOnX11 = (commandLine) =>
     .filter((arg) => /^--?ozone-platform=/.test(arg))
     .at(-1) === X11_SWITCH;
 
+export const singleX11Process = (programs) => programs.length === 1 && startedOnX11(programs[0]);
+
 const processIds = () => readdirSync('/proc').filter((name) => /^\d+$/.test(name));
 
 /** The command lines of the app's main processes: not its pages and helpers, which have a type. */
@@ -142,17 +144,16 @@ const linux = {
     return menuCommand(readFileSync(this.menuEntry, 'utf8'));
   },
 
-  /** A start without the switch leaves the first process waiting for a second one that has it. */
+  /** The terminal launcher replaces itself, so no idle parent should remain. */
   whileRunningFromTerminal(check) {
     const programs = mainProcesses();
-    const onX11 = programs.filter(startedOnX11);
-    check('A start from a terminal runs the app once more, on X11', programs.length === 2 && onX11.length === 1, `${onX11.length} of ${programs.length} processes`);
+    check('A start from a terminal runs the app once, on X11', singleX11Process(programs), programs.join(' | ').replaceAll('\0', ' '));
   },
 
   /** Asks the kernel, not the app: a sandboxed page has its own process namespace and a system call filter. */
   whileRunning(check) {
     const programs = mainProcesses();
-    check('A start from the menu runs the app once, on X11', programs.length === 1 && startedOnX11(programs[0]), programs.join(' | ').replaceAll('\0', ' '));
+    check('A start from the menu runs the app once, on X11', singleX11Process(programs), programs.join(' | ').replaceAll('\0', ' '));
     const pages = renderers();
     const sandboxed = pages.filter(
       ({ command, status }) =>
