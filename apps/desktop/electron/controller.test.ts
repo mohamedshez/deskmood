@@ -120,6 +120,28 @@ describe('Controller', () => {
     controller.prepareToQuit();
   });
 
+  it('keeps the original across a restart until the rule ends and starts again', async () => {
+    const { folder, file } = withPicture('mine.jpg');
+    const system = new FakeSystem(picture(file));
+    const controller = await start(folder, system);
+    await controller.calls.updateSettings({ rules: [ruleWith(second.id)] });
+    useBattery(true);
+    await soon(() => expect(system.wallpapersSet).toHaveLength(1));
+    expect(await controller.calls.restoreOriginal()).toMatchObject({ ok: true });
+    controller.prepareToQuit();
+
+    const restarted = await start(folder, system);
+    useBattery(true);
+    expect(restarted.state.effects.activeRules).toHaveLength(1);
+    expect(restarted.state.currentLook).toBeNull();
+    expect(system.wallpapersSet).toHaveLength(2);
+    useBattery(false);
+    useBattery(true);
+    expect(restarted.state.currentLook?.id).toBe(second.id);
+    await soon(() => expect(system.wallpapersSet).toHaveLength(3));
+    restarted.prepareToQuit();
+  });
+
   it('still shows the look of a rule that began while a look of the user failed', async () => {
     const { folder, file } = withPicture('mine.jpg');
     const system = new FakeSystem(picture(file));
