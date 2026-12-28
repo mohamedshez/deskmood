@@ -32,49 +32,20 @@ export default function DownloadPage() {
 
       <Section id="help" title="Help with installing">
         <div className="mx-auto max-w-[44rem]">
-          <Fold id="warning" title="Your system will warn you first">
+          <Fold id="warning" title="Check your download">
             <p>
-              Apple and Microsoft sell certificates that tell your system who made an app. {BRAND.name} does not have one
-              yet, so macOS and Windows will say they cannot check it. That warning is about who made the app. It does not
-              mean something was found in it.
-            </p>
-            <p>
-              Go on only if you downloaded the file from this page. You can also{' '}
-              <a href="#check" className="link font-semibold">
-                check the file
-              </a>{' '}
-              first. You never need to turn off your system&apos;s protection, and you should not.
+              Download {BRAND.name} from this page and{' '}
+              <a href="#check" className="link font-semibold">check the file</a> before opening it.
+              If macOS cannot verify the app, stop and check for a newer release.
             </p>
           </Fold>
 
           <Fold id="mac" title="Install on a Mac">
-            <p>
-              Not sure which Mac you have? Open the Apple menu and choose About This Mac. A chip whose name starts with
-              Apple is Apple silicon. There is no version for Macs with Intel yet.
-            </p>
+            <p className="pt-3">Requires a Mac with Apple silicon and {mac.needs}.</p>
             <Steps>
               <li>Open the file you downloaded and drag {BRAND.name} to Applications.</li>
-              <li>
-                Open {BRAND.name} from Applications. macOS says it was not opened, because Apple could not check it. Choose{' '}
-                <strong>Done</strong>, not Move to Trash.
-              </li>
-              <li>
-                Open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>, and scroll down to
-                Security.
-              </li>
-              <li>
-                Next to the line about {BRAND.name}, choose <strong>Open Anyway</strong>. It is there for about an hour
-                after you tried to open the app.
-              </li>
-              <li>Confirm with your password. After this, {BRAND.name} opens like any other app.</li>
+              <li>Open {BRAND.name} from Applications.</li>
             </Steps>
-            <p className="text-muted">
-              The wording differs a little between versions of macOS. Apple describes the same steps in{' '}
-              <a href="https://support.apple.com/en-us/102445" className="link">
-                Safely open apps on your Mac
-              </a>
-              .
-            </p>
           </Fold>
 
           <Fold id="windows" title="Install on Windows">
