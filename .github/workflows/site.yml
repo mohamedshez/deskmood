@@ -4,10 +4,8 @@ name: Website
 # The site shows the newest published app release, so run this again after each one.
 # If main has new commits since the last run, raise the version in apps/web/package.json and the
 # lock file first, best in the same commit as the app's version. A used version is refused.
-# Once the new site is live, its commit gets the tag web-v<version>.
-# It needs, in the repository's Actions settings:
-#   secret   VERCEL_TOKEN
-#   variable VERCEL_ORG_ID
+# The owner reserves the version with a lightweight web-v<version> tag before approval.
+# Only website-production holds WEBSITE_VERCEL_TOKEN. VERCEL_ORG_ID is a repository variable.
 # The Vercel project's root directory must be set to apps/web.
 on:
   workflow_dispatch:
@@ -21,28 +19,15 @@ env:
   VERCEL_PROJECT_NAME: deskmood
   VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
 jobs:
-  deploy:
+  prepare:
+    if: github.repository == 'mohamedshez/deskmood' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '2903699' && github.triggering_actor == 'mohamedshez' && github.run_attempt == 1
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     outputs:
-      tag: ${{ steps.versions.outputs.tag }}
+      app: ${{ steps.versions.outputs.app }}
+      commit: ${{ steps.versions.outputs.commit }}
     steps:
-      - name: Check the settings this needs
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Run this workflow on main."
-            exit 1
-          fi
-          if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::error::Set VERCEL_TOKEN in this repository's Actions secrets before deploying."
-            exit 1
-          fi
-          if [ -z "$VERCEL_ORG_ID" ]; then
-            echo "::error::Set VERCEL_ORG_ID in this repository's Actions variables before deploying."
-            exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -55,58 +40,70 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tools/site-version.mjs prepare
+
+  checks:
+    needs: prepare
+    uses: ./.github/workflows/check.yml
+
+  deploy:
+    needs: [prepare, checks]
+    if: github.repository == 'mohamedshez/deskmood' && github.ref == 'refs/heads/main' &&
+      github.actor_id == '2903699' && github.triggering_actor == 'mohamedshez' && github.run_attempt == 1
+    environment: website-production
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify the owner tag and approved versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ needs.prepare.outputs.app }}
+        run: node tools/site-version.mjs verify
+      - name: Check deployment settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.WEBSITE_VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ]; then
+            echo "::error::Set WEBSITE_VERCEL_TOKEN in website-production and VERCEL_ORG_ID in repository variables."
+            exit 1
+          fi
       - name: Find the Vercel project by name
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.WEBSITE_VERCEL_TOKEN }}
         run: node tools/find-vercel-project.mjs apps/web
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
       # Vercel's commands run from the top of the repository. They read the root
       # directory from the project, so the shared package is found as well.
       - name: Pull project settings
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.WEBSITE_VERCEL_TOKEN }}
         run: npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
       - name: Build here, not on Vercel
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          NEXT_PUBLIC_APP_VERSION: ${{ steps.versions.outputs.app }}
-          NEXT_PUBLIC_COMMIT: ${{ steps.versions.outputs.commit }}
+          VERCEL_TOKEN: ${{ secrets.WEBSITE_VERCEL_TOKEN }}
+          NEXT_PUBLIC_APP_VERSION: ${{ needs.prepare.outputs.app }}
+          NEXT_PUBLIC_COMMIT: ${{ needs.prepare.outputs.commit }}
         run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
       - run: npm run typecheck --workspace @deskmood/web
+      - name: Recheck immediately before upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ needs.prepare.outputs.app }}
+        run: node tools/site-version.mjs verify
       - name: Upload the finished build
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.WEBSITE_VERCEL_TOKEN }}
         run: |
           deployment_url="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN")"
           echo "Deployed: $deployment_url" >> "$GITHUB_STEP_SUMMARY"
       - name: Wait until the live site shows these versions
         env:
-          APP: ${{ steps.versions.outputs.app }}
-          COMMIT: ${{ steps.versions.outputs.commit }}
+          APP: ${{ needs.prepare.outputs.app }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
         run: node tools/site-version.mjs confirm
-
-  # A tag only, never a GitHub release: the app and its links use the latest release.
-  tag:
-    needs: deploy
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions:
-      contents: write # to create the tag
-    steps:
-      - name: Tag the commit that is live
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.deploy.outputs.tag }}
-        run: |
-          tagged="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq ".[] | select(.ref == \"refs/tags/$TAG\") | .object.sha")"
-          if [ "$tagged" = "$GITHUB_SHA" ]; then
-            echo "$TAG is already on this commit."
-          elif [ -n "$tagged" ]; then
-            echo "::error::$TAG was put on another commit in the meantime."
-            exit 1
-          else
-            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
-            echo "Tagged $TAG" >> "$GITHUB_STEP_SUMMARY"
-          fi

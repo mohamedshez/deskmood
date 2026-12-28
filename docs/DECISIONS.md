@@ -62,7 +62,7 @@ They change at different times, so one number would say something untrue about o
 - **Website:** `version` in `apps/web/package.json`. Marked with the tag `web-v0.2.0`, never with a GitHub release, because the app's update check and its links use the latest release.
 - `package-lock.json` repeats both, and a test compares them.
 
-The Website workflow reads the newest published app release and stops if an installer is missing from it, so the site never offers a file that is not there. Run it again after every app release. It also stops when the website's version already belongs to another commit. So if `main` has any new commit since the last website run, first raise `version` in `apps/web/package.json` and in the lock file. After an app release that is always so: raise both versions in the same commit. The tag is made last, once `/version.json` on the live site shows the new version.
+The Website workflow reads the newest published app release and stops if an installer is missing from it, so the site never offers a file that is not there. Run it again after every app release. It also stops when the website's version already belongs to another commit. So if `main` has any new commit since the last website run, first raise `version` in `apps/web/package.json` and in the lock file. After an app release that is always so: raise both versions in the same commit. The owner now reserves the version before deployment (item 20).
 
 ## 15. The website is calm and shows one thing at a time (2026-12-27)
 
@@ -83,3 +83,7 @@ The owner wants Deskmood on Android and iPhone after computers. Nothing is built
 ## 19. The owner tags and approves app releases (2026-12-28)
 
 Only the owner can create tags. After the installers pass, the owner tags the tested commit and approves the GitHub environment `app-release`. That environment permits only the main branch and lists only the owner as reviewer. The owner can approve their own run. Administrator bypass is disabled. Only the final job has write access. It checks the reviewed files, tag and main commit before publishing. No stored personal token or exception for the Actions bot is needed.
+
+## 20. The owner approves website updates separately (2026-12-28)
+
+The Website workflow has read-only repository access. The owner creates the website tag on the checked commit and approves the main-only `website-production` environment. Only the owner can review, including their own run, and administrator bypass is disabled. The deployment credential belongs in that environment. Automatic Git deployments stay disabled. Check `/version.json` to see what is live.

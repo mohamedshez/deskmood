@@ -4,6 +4,8 @@ _Last updated 2026-12-28._
 
 ## Works
 
+- Only mohamedshez can approve the main-only website-production environment. The website workflow requires an owner tag and checks the approved versions before upload. The environment credential still needs setting up and the old repository secret needs retiring. See docs/HANDOVER.md. Both builds, type checking, lint, 637 unit tests and 10 dry-run Electron tests passed. Workflow lint and simulated GitHub checks passed. No live deployment was attempted.
+
 - The app-release environment allows only main and names mohamedshez as its sole reviewer. The owner creates the tag and approves publication. See docs/HANDOVER.md. Both builds, lint, type checking, 629 unit tests including 12 release workflow checks and 10 dry-run Electron tests passed. Tag checks and publishing used a simulated GitHub CLI. A real release and website deployment remain pending separate approval.
 
 Checked on an Apple silicon Mac:
