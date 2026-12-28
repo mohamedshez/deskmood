@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { BRAND, BUILT_IN_LOOKS, type Look } from '@deskmood/core';
 import { Painting } from '../painting';
 import styles from './studio.module.css';
@@ -8,6 +9,7 @@ export function AppWindow({ applied }: { applied: Look }) {
     <div className={styles.app}>
       <div className={styles.side}>
         <span className={styles.wordmark} style={{ color: 'light-dark(#16191b, #f1f2ef)' }}>
+          <Image src="/midnight.png" alt="" width={20} height={20} unoptimized className="mr-1 inline-block size-[1.4em]" />
           {BRAND.name}
         </span>
         {['Home', 'Looks', 'Widgets', 'Sounds', 'Monitor', 'Rules', 'Settings'].map((page) => (

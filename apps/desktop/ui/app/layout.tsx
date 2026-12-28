@@ -7,8 +7,7 @@ const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], varia
 
 export const metadata: Metadata = {
   title: BRAND.name,
-  // An app window has no tab icon. Without this the page asks for one and logs a missing file.
-  icons: { icon: 'data:,' },
+  icons: { icon: '/midnight.png' },
 };
 export const viewport: Viewport = { colorScheme: 'light dark' };
 

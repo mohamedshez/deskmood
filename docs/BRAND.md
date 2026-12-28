@@ -6,6 +6,12 @@ The app and the website share the name, the looks, the stripe, the typeface and 
 
 Paint, not glow. Deskmood takes its form from race cars, ferries and airliners: one flat base colour, a few confident stripes, a number in a circle. It should look like something a signwriter painted on metal.
 
+## App icon
+
+Midnight is the folded orange and coral D on a deep navy glass tile. Use the same artwork on macOS, Windows, Ubuntu and the website, regardless of the selected look. The Mac menu bar uses a monochrome D so the system can tint it. Keep the stripes for wallpaper previews.
+
+The master is [midnight.png](images/midnight.png). Run `node tools/make-icons.mjs` on macOS to rebuild the native icons, tray images and interface assets.
+
 ## The stripe
 
 The set of three or four parallel bands is the only decoration. It appears once per screen, large, and it always means "this is the current look". It is drawn by `packages/core/src/wallpaper.ts`, never by hand, so the app, the website and the wallpaper match exactly.
