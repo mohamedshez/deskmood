@@ -1,6 +1,7 @@
 /**
  * Works out what a website build should say about versions, and checks that the live site says it.
- * Usage: node tools/site-version.mjs prepare   before the build: writes tag, app and commit as step outputs
+ * Usage: node tools/site-version.mjs prepare   before review, records the app version and commit
+ *        node tools/site-version.mjs verify    after approval and before upload
  *        node tools/site-version.mjs confirm   after the upload: waits until /version.json shows them
  */
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -44,7 +45,7 @@ export async function waitUntilLive(expected, { fetch = globalThis.fetch, pause 
       seen = error.message;
     }
   }
-  throw new Error(`The live site should show ${wanted}, but it shows ${seen}. The website was not tagged.`);
+  throw new Error(`The live site should show ${wanted}, but it shows ${seen}. Check the deployment before retrying.`);
 }
 
 /** Reads from this repository on GitHub. Null when it does not exist. */
@@ -59,22 +60,53 @@ async function github(path) {
   return response.json();
 }
 
+/** Refuse stale approvals even if main changed while the production build ran. */
+export function verifyDeployment({ sha, main, tag, app, latest }) {
+  if (!sha || main !== sha) throw new Error('The reviewed commit must still be the tip of main.');
+  if (tag !== sha) throw new Error('The owner must create the website tag on the reviewed commit.');
+  if (app !== (latest ?? '')) throw new Error('The published app version changed. Start a fresh run.');
+}
+
+async function verify() {
+  const { GITHUB_SHA: sha, APP: app } = process.env;
+  const [main, tag, release] = await Promise.all([
+    github('git/ref/heads/main'),
+    github(`git/ref/tags/web-v${website}`),
+    github('releases/latest'),
+  ]);
+  verifyDeployment({ sha, main: main?.object.sha, tag: tag?.object.sha, app, latest: publishedVersion(release) });
+}
+
 async function prepare() {
   const { GITHUB_SHA, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
+  if (!/^\d+\.\d+\.\d+$/.test(website)) throw new Error('Expected a numeric website version.');
   const tag = `web-v${website}`;
-  checkTag(tag, await github(`git/ref/tags/${tag}`), GITHUB_SHA);
+  const ref = await github(`git/ref/tags/${tag}`);
+  checkTag(tag, ref, GITHUB_SHA);
   const app = publishedVersion(await github('releases/latest'));
   const commit = GITHUB_SHA.slice(0, 7);
-  appendFileSync(GITHUB_OUTPUT, `tag=${tag}\napp=${app ?? ''}\ncommit=${commit}\n`);
+  appendFileSync(GITHUB_OUTPUT, `app=${app ?? ''}\ncommit=${commit}\n`);
   appendFileSync(GITHUB_STEP_SUMMARY, `Website ${website}, ${app ? `app ${app}` : 'no app published yet'}, commit ${commit}\n\n`);
+  if (!ref) {
+    appendFileSync(GITHUB_STEP_SUMMARY, [
+      'After checks pass, create this tag as mohamedshez before approving website-production.',
+      '~~~sh',
+      `gh api --method POST repos/mohamedshez/deskmood/git/refs -f ref=refs/tags/${tag} -f sha=${GITHUB_SHA}`,
+      '~~~',
+      '',
+    ].join('\n'));
+  } else {
+    appendFileSync(GITHUB_STEP_SUMMARY, `${tag} already points to ${GITHUB_SHA}. Review the checks before approving website-production.\n`);
+  }
 }
 
 if (import.meta.main) {
   const { APP, COMMIT } = process.env;
   try {
     if (process.argv[2] === 'prepare') await prepare();
+    else if (process.argv[2] === 'verify') await verify();
     else if (process.argv[2] === 'confirm') await waitUntilLive({ website, app: APP || null, commit: COMMIT });
-    else throw new Error('Say prepare or confirm.');
+    else throw new Error('Say prepare, verify or confirm.');
   } catch (error) {
     console.error(`::error::${error.message}`);
     process.exitCode = 1;

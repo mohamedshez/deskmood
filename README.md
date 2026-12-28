@@ -162,7 +162,7 @@ Get-FileHash Deskmood-windows-setup.exe          # Windows
 
 The same letters and numbers mean the file arrived unchanged.
 
-**Which version is live?** Look at the foot of the website, [version.json](https://deskmood.shez.app/version.json), the sidebar of the app, or the [tags](https://github.com/mohamedshez/deskmood/tags): `v…` for the app, `web-v…` for the website.
+**Which version is live?** Check the website footer or [version.json](https://deskmood.shez.app/version.json). The app sidebar shows the installed version. A [tag](https://github.com/mohamedshez/deskmood/tags) reserves a version before publication.
 
 ## What works where
 
@@ -258,7 +258,7 @@ flowchart TB
   site --> vercel["deskmood.shez.app<br/>on Vercel"]
 ```
 
-The release and website runs are started by hand. A release is published only if every installer passes on its own system.
+The owner starts and approves app releases and website deployments separately. A release is published only if every installer passes on its own system.
 
 <details>
 <summary><b>Where things are</b></summary>

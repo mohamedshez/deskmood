@@ -82,12 +82,15 @@ Ask the owner before each of these. Both are started by hand on GitHub, from `ma
 2. Only `mohamedshez` can start a publishing run. Start a fresh run on `main` with "publish" on. Wait for all tests, installer checks and checksums.
 3. Review the commit, files and checksums. The run summary shows a command to create the lightweight version tag on the tested commit. Run that command locally as the owner if the tag is absent. Never move an existing tag.
 4. In Actions, choose **Review deployments**, select **app-release**, then **Approve and deploy**. This publishes the GitHub release. If `main` advanced, start a fresh run with a free version. If the tag already matches, a fresh run can reuse it.
-5. The website needs its own approval and a separate fix for owner-only website tags before the next deployment.
+5. The website needs its own approval. Follow the steps below when the owner wants it updated.
 
 **The website.** The version is in `apps/web/package.json` and `package-lock.json`.
 
-1. Raise it if `main` has any new commit since the last website run. The workflow stops if you forget.
-2. Run the workflow "Website". It builds on GitHub, uploads the finished files to Vercel, checks the live site and adds the tag `web-v…`.
+1. Set up the environment secret `WEBSITE_VERCEL_TOKEN` in `website-production` and retire the old repository secret `VERCEL_TOKEN`. Keep `VERCEL_ORG_ID` as a repository variable. Never put the deployment credential in a repository variable or in chat.
+2. Raise the website version and update the lock file in a PR if the current version already belongs to another commit.
+3. Only `mohamedshez` starts a fresh **Website** run on `main`. Review the checks, website version, published app version and commit. If the tag is absent, run the lightweight tag command from the summary as the owner. Never move a tag.
+4. To update deskmood.shez.app, choose **Review deployments**, select **website-production** and choose **Approve and deploy**. The workflow checks the tag, main and app version before using Vercel and again before uploading. It builds on GitHub and checks the live version after upload.
+5. If the build fails, the tag still reserves the version. Start a fresh run for the same commit, or raise the version for a different commit. A tag alone does not confirm deployment.
 
 Vercel must not build the site itself: the owner pays for build time. Keep `git.deploymentEnabled` off, collect changes, and publish once. The Vercel token is a GitHub secret. Never ask for it, print it or store it anywhere else.
 
