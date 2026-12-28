@@ -4,6 +4,8 @@ _Last updated 2026-12-28._
 
 ## Works
 
+- Deskmood keeps a custom wallpaper and the active rule available for retry when the system refuses a restore. An explicit return to the painted look works with automatic wallpaper changes off. Unreadable PNG and JPEG files are rejected before applying. Both builds, type checking, lint and 647 tests passed, including five new controller cases using an in-memory desktop. Headless website checks covered the gallery, custom images and all 12 export sizes. A real user desktop still needs an apply and restore check.
+
 - Undo now dismisses only the deletion it completed. The second Undo button disappeared on main and in one of five repeat runs when the first wallpaper application finished late. The regression test exercises two deletions with the same message. Both builds, type checking, lint and 638 unit tests passed.
 
 - Only mohamedshez can approve the main-only website-production environment. The website workflow requires an owner tag and checks the approved versions before upload. The environment credential still needs setting up and the old repository secret needs retiring. See docs/HANDOVER.md. Both builds, type checking, lint, 637 unit tests and 10 dry-run Electron tests passed. Workflow lint and simulated GitHub checks passed. No live deployment was attempted.
