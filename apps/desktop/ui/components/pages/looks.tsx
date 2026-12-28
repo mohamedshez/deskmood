@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { Copy, Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { BUILT_IN_LOOKS, GALLERY, type Look } from '@deskmood/core';
+import { WALLPAPER_SIZES, BUILT_IN_LOOKS, CATEGORIES, GALLERY, type Category, type Look } from '@deskmood/core';
 import { useAppState, useRun, useSave, useStore } from '../../lib/app';
 import { dateAndTime, fileName } from '../../lib/format';
 import { copyOf, newLook, toggleFavourite } from '../../lib/looks';
 import { done, putBack } from '../../lib/put-back';
-import { Button, Cards, Check, ErrorText, IconButton, PageTitle, Section } from '../controls';
+import { Button, Cards, Check, Choice, ErrorText, IconButton, PageTitle, Section } from '../controls';
 import { LookEditor } from '../look-editor';
 import { LookTile } from '../look-tile';
 import { useUndo } from '../undo';
@@ -30,12 +30,12 @@ export function Looks() {
       <LookSheet title="Yours" looks={customLooks} custom onEdit={setEditing} />
       <LookSheet title="Included" looks={BUILT_IN_LOOKS} onEdit={setEditing} />
 
-      <Gallery />
       <Cards>
         <ApplyChoices />
         <OwnPicture />
         <PutBack />
       </Cards>
+      <Gallery />
       {editing && <LookEditor key={editing.id} start={editing} onClose={() => setEditing(null)} />}
     </div>
   );
@@ -141,15 +141,34 @@ function Gallery() {
   const { api } = useStore();
   const { busy, run, error } = useRun();
   const { picture } = useAppState().settings;
+  const selected = GALLERY.find(({ id }) => picture?.replaceAll('\\', '/').endsWith(`/gallery/${id}.jpg`));
+  const [preset, setPreset] = useState('');
+  const [category, setCategory] = useState<Category>(selected?.category ?? 'Space');
   return (
-    <section className="mb-8">
-      <h2 className="mb-3 text-lead font-bold">Earth and space</h2>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {GALLERY.map(({ id, name, credit }) => (
+    <section className="my-8">
+      <h2 className="mb-3 text-lead font-bold">Wallpaper gallery</h2>
+      <Choice<Category> legend="Wallpaper category" hideLegend value={category}
+        options={CATEGORIES.map((label) => ({ label, value: label }))} onChange={setCategory} />
+      <div className="my-4 flex flex-wrap items-center gap-3">
+        <label className="flex max-w-full flex-wrap items-center gap-2 font-semibold">
+          Wallpaper size
+          <select className="min-h-11 max-w-full rounded-control bg-transparent px-2 ring-1" disabled={busy}
+            value={preset} onChange={(event) => setPreset(event.target.value)}>
+            <option value="">Apply original to desktop</option>
+            {WALLPAPER_SIZES.map(({ id, label }) => <option key={id} value={id}>Save PNG · {label}</option>)}
+          </select>
+        </label>
+        {preset && <Button disabled={busy} onClick={() => void run(() => api.saveWallpaper(null, preset))}>Save your own picture</Button>}
+      </div>
+      <p className="mb-4 text-small text-muted">{preset
+        ? 'Choose a wallpaper to save a copy. Your desktop stays as it is.'
+        : 'Choose a wallpaper to apply it. Your look still colours the widgets.'}</p>
+      <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+        {GALLERY.filter((item) => item.category === category).map(({ id, name, credit }) => (
           <button key={id} type="button" disabled={busy} aria-label={name}
-            aria-pressed={picture?.replaceAll('\\', '/').endsWith(`/gallery/${id}.jpg`) ?? false}
+            aria-pressed={selected?.id === id}
             className="rounded-control text-left aria-pressed:ring-2 aria-pressed:ring-ink aria-pressed:ring-offset-4"
-            onClick={() => void run(() => api.applyGalleryPhoto(id))}>
+            onClick={() => void run(() => preset ? api.saveWallpaper(id, preset) : api.applyGalleryPhoto(id))}>
             <span className="block aspect-video rounded-control bg-cover bg-center" style={{ backgroundImage: `url(/preview/${id}.jpg)` }} />
             <span className="mt-2 block font-semibold">{name}</span>
             <span className="block text-small text-muted">{credit}</span>

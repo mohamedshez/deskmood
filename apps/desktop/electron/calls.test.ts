@@ -29,6 +29,8 @@ describe('answer', () => {
   });
 
   it.each([
+    ['saveWallpaper', ['../private', '1920x1080']],
+    ['saveWallpaper', [null, '99999x99999']],
     ['applyGalleryPhoto', ['../private']],
     ['applyGalleryPhoto', ['unknown']],
     ['applyLook', []],

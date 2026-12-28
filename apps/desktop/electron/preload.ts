@@ -32,6 +32,7 @@ const api: DeskmoodApi = {
   updateSettings: (patch) => call('updateSettings', patch),
   applyLook: (lookId) => call('applyLook', lookId),
   choosePicture: () => call('choosePicture'),
+  saveWallpaper: (id, preset) => call('saveWallpaper', id, preset),
   applyGalleryPhoto: (id) => call('applyGalleryPhoto', id),
   clearPicture: () => call('clearPicture'),
   dismissSettingsWarning: () => call('dismissSettingsWarning'),
