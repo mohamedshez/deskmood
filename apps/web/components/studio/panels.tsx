@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { GALLERY, photoWarning, BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
+import { CATEGORIES, GALLERY, type Category, photoWarning, BUILT_IN_LOOKS, WIDGET_IDS, type Effects, type Look, type WidgetId } from '@deskmood/core';
 import { EXAMPLES, type Moment } from '../../lib/example-rules';
 import { saveWallpaper, type Size } from '../../lib/save-wallpaper';
 import { PATTERN_NAMES, PATTERN_ORDER } from '../../lib/words';
@@ -201,6 +201,12 @@ type WallpaperProps = {
 };
 
 export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
+  const [category, setCategory] = useState<Category>('Space');
+  const [page, setPage] = useState(0);
+  const items = GALLERY.filter((item) => item.category === category);
+  const selected = GALLERY.find(({ id }) => photo?.src.endsWith(`/gallery/${id}.jpg`));
+  const perPage = 4;
+  const pages = Math.ceil(items.length / perPage);
   const picker = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -243,10 +249,24 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
   return (
     <>
       <p className={about}>For this screen, use {size.width} × {size.height} pixels. Your picture stays in this browser.</p>
-      <div className="grid grid-cols-2 gap-3" role="group" aria-label="Earth and space">
-        {GALLERY.map(({ id, name, credit }) => (
+      <div className="flex items-center justify-between gap-2">
+        <select aria-label="Wallpaper category" className="min-h-11 min-w-0 rounded-full bg-fill px-3 text-small font-semibold"
+          value={category} onChange={(event) => {
+            setCategory(event.target.value as Category);
+            setPage(0);
+          }}>
+          {CATEGORIES.map((name) => <option key={name}>{name}</option>)}
+        </select>
+        <div className="flex items-center gap-1">
+          <PillButton size="round" aria-label="Previous wallpapers" onClick={() => setPage((page + pages - 1) % pages)}>←</PillButton>
+          <span aria-live="polite" className="text-small tabular-nums">{page + 1}/{pages}</span>
+          <PillButton size="round" aria-label="Next wallpapers" onClick={() => setPage((page + 1) % pages)}>→</PillButton>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3" role="group" aria-label={`${category} wallpapers`}>
+        {items.slice(page * perPage, (page + 1) * perPage).map(({ id, name, credit }) => (
           <button key={id} type="button" disabled={busy} aria-label={name} title={credit}
-            aria-pressed={photo?.src.endsWith(`/gallery/${id}.jpg`) ?? false}
+            aria-pressed={selected?.id === id}
             onClick={() => void choose(`/gallery/${id}.jpg`)}
             className="rounded-xl text-left text-small font-medium aria-pressed:ring-2 aria-pressed:ring-ink aria-pressed:ring-offset-2">
             <span className="mb-1 block aspect-video rounded-xl bg-cover bg-center" style={{ backgroundImage: `url(/preview/${id}.jpg)` }} />
@@ -254,7 +274,7 @@ export function WallpaperPanel({ look, size, photo, select }: WallpaperProps) {
           </button>
         ))}
       </div>
-      <p className={about}>{GALLERY.find(({ id }) => photo?.src.endsWith(`/gallery/${id}.jpg`))?.credit ?? 'Photographs from NASA'}</p>
+      {selected && <p className={about} aria-live="polite">{selected.name} · {selected.credit}</p>}
       <input ref={picker} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
         const file = event.target.files?.[0];
         event.target.value = '';

@@ -10,3 +10,10 @@ test.each(GALLERY)('ships the same $name preview on both surfaces and a full JPE
   expect(preview.equals(read(`../../web/public/preview/${id}.jpg`))).toBe(true);
   expect(preview.length).toBeLessThan(image.length);
 });
+
+test('offers twelve distinct wallpapers in each category', () => {
+  expect(new Set(GALLERY.map(({ id }) => id)).size).toBe(60);
+  for (const category of ['Gaming', 'Nature', 'Space', 'Material', 'Adventure']) {
+    expect(GALLERY.filter((item) => item.category === category)).toHaveLength(12);
+  }
+});
