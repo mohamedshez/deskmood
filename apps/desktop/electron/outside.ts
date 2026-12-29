@@ -112,7 +112,15 @@ export function outsideCalls({ window, dryRun, backups, updates, settings, state
     },
     checkForUpdate: () => updates.check(),
     downloadUpdate: async () => {
-      const saved = await updates.download();
+      const saved = await updates.download(async () => {
+        const { filePaths } = await dialog.showOpenDialog(window, {
+          title: 'Choose another folder for the installer',
+          message: 'Downloads cannot store the security information for this installer. Choose a folder on another drive.',
+          buttonLabel: 'Save installer here',
+          properties: ['openDirectory', 'createDirectory'],
+        });
+        return filePaths[0] ?? null;
+      });
       if (saved.ok && dryRun) dryRun.note('show-in-folder', saved.value);
       else if (saved.ok) shell.showItemInFolder(saved.value);
       return saved;

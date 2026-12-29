@@ -194,6 +194,79 @@ describe('Updates', () => {
     expect(readdirSync(folder)).toEqual([]);
   });
 
+  it('rechecks and marks the installer in a chosen folder without a second download', async () => {
+    const other = tempFolder();
+    const marked: string[] = [];
+    const { updates, folder, asked } = setUp({}, async (file) => {
+      marked.push(path.dirname(file));
+      if (path.dirname(file) !== other) throw new Error('unsupported drive');
+    });
+    const result = await updates.download(async () => other);
+    expect(marked).toEqual([folder, other]);
+    expect(readdirSync(folder)).toEqual([]);
+    expect(asked.filter((address) => address === STORED)).toHaveLength(1);
+    expect(result.ok && path.dirname(result.value)).toBe(other);
+    expect(result.ok && readFileSync(result.value, 'utf8')).toBe(BODY);
+    expect(readdirSync(other)).toHaveLength(1);
+  });
+
+  it('leaves neither installer behind if the second drive also refuses marking', async () => {
+    const other = tempFolder();
+    let attempts = 0;
+    const { updates, folder } = setUp({}, async () => {
+      attempts++;
+      throw new Error('unsupported drive');
+    });
+    const result = await updates.download(async () => other);
+    expect(attempts).toBe(2);
+    expect(!result.ok && result.error).toMatch(/could not be marked/);
+    expect(readdirSync(folder)).toEqual([]);
+    expect(readdirSync(other)).toEqual([]);
+  });
+
+  it('rejects a partial file modified while the folder picker was open', async () => {
+    const other = tempFolder();
+    const { updates, folder } = setUp({}, async () => { throw new Error('unsupported drive'); });
+    const result = await updates.download(async () => {
+      writeFileSync(path.join(folder, readdirSync(folder)[0]!), 'changed');
+      return other;
+    });
+    expect(!result.ok && result.error).toMatch(/checksum/);
+    expect(readdirSync(folder)).toEqual([]);
+    expect(readdirSync(other)).toEqual([]);
+  });
+
+  it('cleans up when the user cancels the folder picker', async () => {
+    const { updates, folder } = setUp({}, async () => { throw new Error('unsupported drive'); });
+    const result = await updates.download(async () => null);
+    expect(!result.ok && result.error).toMatch(/cancelled/);
+    expect(readdirSync(folder)).toEqual([]);
+  });
+
+  it('never offers another folder for an invalid download', async () => {
+    let offered = false;
+    const { updates, folder } = setUp({ stored: () => new Response('different') });
+    const result = await updates.download(async () => {
+      offered = true;
+      return null;
+    });
+    expect(!result.ok && result.error).toMatch(/checksum/);
+    expect(offered).toBe(false);
+    expect(readdirSync(folder)).toEqual([]);
+  });
+
+  it('keeps existing installers when saving to another folder', async () => {
+    const other = tempFolder();
+    const { name, ext } = path.parse(FILE);
+    const previous = path.join(other, `${name}-2.0.0${ext}`);
+    writeFileSync(previous, 'existing');
+    const { updates } = setUp({}, async (file) => {
+      if (path.dirname(file) !== other) throw new Error('unsupported drive');
+    });
+    expect(await updates.download(async () => other)).toEqual({ ok: true, value: path.join(other, `${name}-2.0.0-2${ext}`) });
+    expect(readFileSync(previous, 'utf8')).toBe('existing');
+  });
+
   it('gives a second request the download that is already running', async () => {
     const { updates, folder, asked } = setUp();
     const [first, second] = await Promise.all([updates.download(), updates.download()]);
