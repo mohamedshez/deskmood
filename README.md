@@ -165,13 +165,15 @@ The same letters and numbers mean the file arrived unchanged.
 | --- | --- | --- | --- |
 | Wallpaper | Every screen, on the desktop space you can see | The same picture on every screen | Every screen, on the GNOME desktop |
 | Light and dark mode | Yes, after you allow it once | Yes | Yes, on the GNOME desktop |
-| Putting your wallpaper back | Not if it was a moving or built-in macOS wallpaper | Not if it was a slideshow, Spotlight, or a different picture per screen | Yes |
+| Putting your wallpaper back | Not if it was a moving or built-in macOS wallpaper | Each monitor’s still picture in 0.1.1. Choose slideshows and Spotlight again in Windows | Yes |
 | Widgets | Yes | Yes | Yes, through X11, so some desktops may move them |
 | Processor, memory, disks, network | Yes | Yes | Yes |
 | Processor and graphics names and details | Yes | Yes, for Intel, AMD and others | Yes |
 | How busy the graphics are | Depends on the computer | Depends on the graphics driver | Depends on the graphics driver |
 | Temperatures | Depends on the computer | Graphics only, when the driver reports it | Depends on the computer |
 | Open at login | Yes | Yes | Yes |
+
+In the upcoming 0.1.1 release, Deskmood remembers each Windows monitor by its device path. You can rearrange displays or unplug one before restoring. Deskmood restores its picture when it reconnects and leaves newer manual choices alone. An older installation can only restore the shared picture it originally saved.
 
 When Deskmood cannot put a wallpaper back, it says so and you choose it again in the system settings. The app's home page lists what works on your own computer, so you do not have to guess.
 
@@ -313,7 +315,6 @@ The end-to-end tests open the real app but never change your desktop. For the sa
 ## Roadmap
 
 - A version for Macs with Intel.
-- Remember a different original picture for each screen on Windows.
 - Show or hide all widgets from the tray.
 - Save and open a single look as a file.
 - A rule for full-screen apps.

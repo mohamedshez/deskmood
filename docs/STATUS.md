@@ -4,6 +4,8 @@ _Last updated 2026-12-29._
 
 ## Works
 
+- App 0.1.1 uses Windows monitor device paths to restore each connected monitor’s original still image. Disconnected monitors wait for reconnection. Windows shares the fit setting, so partial changes leave it alone. Both builds, type checking, lint, 678 tests, both audits and headless layout checks passed locally. Ten new tests use simulated Windows responses. On physical hardware, set two different images, apply a look, disconnect one screen, restore, reconnect and check both images. Repeat after changing one image manually. Slideshows and Spotlight still require manual selection.
+
 - App 0.1.1 keeps a newer system wallpaper through automatic rules, display changes, restarts and Restore. Applying a wallpaper explicitly resumes control and records the newer restore point. Both builds, type checking, lint, 668 tests, both audits and the Hive website checks passed. The 12 new tests use simulated desktops. Test on real systems by changing the picture in system settings, triggering a rule, reconnecting a monitor and restoring. Then apply a look explicitly and check that Restore returns to the manual picture.
 
 - If Downloads cannot store the internet security mark, the updater offers another folder. It checks the copy again and requires the mark before saving. Both builds, type checking, lint, 656 tests and both audits passed. Checked keyboard use at 480 and 1120 px in both themes with simulated updates. The picker still needs a real drive that lacks the mark.

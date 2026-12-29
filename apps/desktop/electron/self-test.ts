@@ -44,17 +44,22 @@ function must<T>(result: Result<T>): T {
 }
 
 const files = ({ pictures }: Wallpaper) => pictures.map((p) => (p.kind === 'file' ? p.file : p.kind));
+/** Pair each picture with its monitor so a reordered list cannot hide a swap. */
+const wallpaperKey = (wallpaper: Wallpaper) =>
+  JSON.stringify(files(wallpaper).map((file, i) => [wallpaper.screens?.[i] ?? String(i), file]).sort());
+
 const listed = (found: string[]) => found.join(', ') || 'no displays';
 
 /** Waits until the system reports the wallpaper. Answers how long that took, or fails with what it reported instead. */
-async function untilWallpaper(system: DesktopSystem, isRight: (found: string[]) => boolean, problem: string): Promise<string> {
+async function untilWallpaper(system: DesktopSystem, isRight: (found: Wallpaper) => boolean, problem: string): Promise<string> {
   const start = Date.now();
   let reads = 0;
   for (;;) {
-    const found = files(await system.getWallpaper());
+    const wallpaper = await system.getWallpaper();
+    const found = files(wallpaper);
     reads += 1;
     const ms = Date.now() - start;
-    if (found.length > 0 && isRight(found)) return `after ${ms} ms`;
+    if (found.length > 0 && isRight(wallpaper)) return `after ${ms} ms`;
     if (ms > WALLPAPER_WAIT_MS) throw new Error(`${problem} After ${ms} ms and ${reads} reads it reports: ${listed(found)}.`);
     await wait(100);
   }
@@ -138,10 +143,11 @@ async function tryRealChange(controller: Controller, system: DesktopSystem, chec
     must(await controller.calls.updateSettings({ apply: { wallpaper: true, systemAppearance: withAppearance } }));
     must(await controller.calls.applyLook(look.id));
     const { folder } = controller.drawings;
-    const isDrawn = (found: string[]) => found.every((file) => isInside(folder, file));
+    const isDrawn = (found: Wallpaper) => files(found).every((file) => isInside(folder, file));
     const took = await untilWallpaper(system, isDrawn, `It was ${listed(files(original))}. The system does not report the new wallpaper.`);
     if (withAppearance && (await system.getAppearance()).mode !== look.mode) throw new Error(`The system did not change to ${look.mode} mode.`);
-    return `The system reports the drawn wallpaper${withAppearance ? ` and ${look.mode} mode` : ''}, ${took}.`;
+    const scope = original.screens ? `Per-monitor IDs: ${original.screens.length}.` : 'Shared wallpaper.';
+    return `${scope} The system reports the drawn wallpaper${withAppearance ? ` and ${look.mode} mode` : ''}, ${took}.`;
   });
 
   await check('Restore the original', async () => {
@@ -149,8 +155,8 @@ async function tryRealChange(controller: Controller, system: DesktopSystem, chec
     must(await controller.calls.restoreOriginal());
     if (withAppearance && (await system.getAppearance()).mode !== mode) throw new Error('Light or dark mode was not put back.');
     if (!known) return `This machine does not say what its wallpaper was (${listed(files(original))}), so only the call was checked.`;
-    const wanted = files(original).join('\n');
-    const took = await untilWallpaper(system, (found) => found.join('\n') === wanted, 'The wallpaper was not put back.');
+    const wanted = wallpaperKey(original);
+    const took = await untilWallpaper(system, (found) => wallpaperKey(found) === wanted, 'The wallpaper was not put back.');
     return `The system reports the wallpaper it had before, ${took}.`;
   });
   await controller.calls.updateSettings({ apply });

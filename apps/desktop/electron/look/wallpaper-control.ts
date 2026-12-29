@@ -41,6 +41,12 @@ export class WallpaperControl {
   /** Compare with the last file per display, even if the new choice is an older Deskmood picture. */
   inspect(found: Wallpaper, legacyChoice: (screen: string, picture: Picture) => boolean): Set<string> {
     const manual = new Set<string>();
+    // A previous Windows build tracked a single desktop-wide picture or manual override.
+    const shared = this.last.get('');
+    if (found.screens?.length && shared !== undefined) {
+      for (const screen of found.screens) if (!this.last.has(screen)) this.last.set(screen, shared);
+      this.last.delete('');
+    }
     for (const [index, screen] of displays(found).entries()) {
       const expected = this.last.get(screen);
       const pictures = found.screens ? found.pictures.slice(index, index + 1) : found.pictures;

@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { z } from 'zod';
+import { readMonitors, writeMonitors } from './windows-monitors';
 import type { Run } from './run';
-import { uniqueSorted, type DesktopSystem, type Picture } from './types';
+import { uniqueSorted, type DesktopSystem, type Picture, type Wallpaper } from './types';
 
 const TIMEOUT_MS = 20_000;
 
@@ -22,10 +23,34 @@ exit 1
 }
 `;
 
+// Only use the old shared setting if Windows independently confirms a single screen.
+const singleScreen = `
+Add-Type -AssemblyName System.Windows.Forms
+if ([System.Windows.Forms.Screen]::AllScreens.Length -ne 1) { throw 'Windows could not identify each monitor. No wallpaper was changed.' }
+`;
+const READ_MONITORS = orReason(`
+try {
+${readMonitors}
+} catch {
+${singleScreen}
+${READ}
+}
+`);
+const SET_MONITORS = orReason(writeMonitors);
+
+const screensSchema = z.array(z.string().trim().min(1)).refine((ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length);
+const positionSchema = z.number().int().min(0).max(5);
+const monitorsSchema = z.object({
+  monitors: z.array(z.object({ screen: z.string(), file: z.string().nullable() })),
+  position: positionSchema,
+  kind: z.number().nullable(),
+});
+
 /** Action 20 sets the wallpaper. Flags 3 save it and tell other programs. An empty path shows the plain colour. */
 export const SET_WALLPAPER = orReason(`
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+${singleScreen}
 $desktop = 'HKCU:\\Control Panel\\Desktop'
 Set-ItemProperty $desktop WallpaperStyle $env:DESKMOOD_STYLE
 Set-ItemProperty $desktop TileWallpaper $env:DESKMOOD_TILE
@@ -85,15 +110,35 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
   const read = async () => readSchema.parse(JSON.parse(await powershell(READ)));
 
   return {
-    async getWallpaper() {
-      const { file, style, tile, kind } = await read();
+    async getWallpaper(): Promise<Wallpaper> {
+      const response = JSON.parse(await powershell(READ_MONITORS));
+      if (response.monitors !== undefined) {
+        const { monitors, position, kind } = monitorsSchema.parse(response);
+        const screens = screensSchema.parse(monitors.map((monitor) => monitor.screen));
+        const pictures = monitors.map(({ file }): Picture => file ? { kind: 'file', file } : { kind: 'colour' });
+        return { screens, pictures, options: { position: String(position) }, exact: (kind ?? 0) < 2 };
+      }
+      const { file, style, tile, kind } = readSchema.parse(response);
       const plain = !file || kind === 1;
       const pictures: Picture[] = [plain ? { kind: 'colour' } : { kind: 'file', file }];
       // Kind 2 is a slideshow and 3 is Spotlight: only the picture showing now can be put back.
       return { pictures, options: { style: style ?? '10', tile: tile ?? '0' }, exact: plain || (kind ?? 0) < 2 };
     },
 
-    async setWallpaper({ pictures, options }) {
+    async setWallpaper({ pictures, options, screens }) {
+      if (screens) {
+        const ids = screensSchema.parse(screens);
+        if (ids.length !== pictures.length) throw new Error('Each monitor needs its own wallpaper entry.');
+        const changes = pictures.flatMap((p, index) =>
+          p.kind === 'unknown' ? [] : [{ screen: ids[index], file: p.kind === 'file' ? p.file : '' }],
+        );
+        if (!changes.length) return;
+        const legacyFit: Record<string, number> = { '0': 0, '2': 2, '6': 3, '10': 4, '22': 5 };
+        const fit = options['tile'] === '1' ? 1 : legacyFit[options['style'] ?? '10'];
+        const position = positionSchema.parse(Number(options['position'] ?? fit ?? 4));
+        await powershell(SET_MONITORS, { DESKMOOD_MONITORS: JSON.stringify(changes), DESKMOOD_POSITION: String(position) }, true);
+        return;
+      }
       const first = pictures[0];
       if (!first || first.kind === 'unknown') return;
       const file = first.kind === 'file' ? first.file : '';
@@ -131,7 +176,7 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
       return {
         wallpaper: {
           state: 'ready',
-          detail: 'Puts the same picture on every screen. A slideshow, Spotlight or a different picture per screen has to be chosen again by you afterwards.',
+          detail: 'Restores each monitor’s original picture. Choose a slideshow or Spotlight again in Windows settings.',
         },
         appearance: { state: 'ready', detail: 'Changes light and dark mode for apps and for the taskbar.' },
       };

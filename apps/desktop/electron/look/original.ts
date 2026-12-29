@@ -50,6 +50,14 @@ const only = <W extends { pictures: unknown[]; screens?: string[] | undefined }>
   return { ...wallpaper, pictures: pictures.filter((_, index) => wanted(screens[index] ?? '')), screens: screens.filter(wanted) };
 };
 
+/** Older Windows builds saved a single picture and its desktop-wide fit settings.
+ * Give that restore point explicit targets before filtering out newer manual choices. */
+function identifyShared(saved: SavedWallpaper, found: Wallpaper): SavedWallpaper {
+  const [first] = saved.pictures;
+  if (saved.screens || !found.screens?.length || saved.pictures.length !== 1 || !first || !('style' in saved.options)) return saved;
+  return { ...saved, screens: found.screens, pictures: found.screens.map(() => first) };
+}
+
 /** Whether a mode is the recorded one. Switching by itself can be left out, because no app can turn that on. */
 const isSameMode = (now: Appearance, recorded: Appearance, withAuto: boolean): boolean =>
   now.mode === recorded.mode && Object.entries(recorded.options).every(([name, value]) => (name === 'auto' && !withAuto) || now.options[name] === value);
@@ -136,7 +144,7 @@ export class OriginalStore {
 
     const now = new Date();
     const previous = before.wallpaper;
-    let wallpaper = before.changed.wallpaper ? this.withNewDisplays(previous, found, now) : this.savedWallpaper(found, now);
+    let wallpaper = before.changed.wallpaper ? this.withNewDisplays(identifyShared(previous, found), found, now) : this.savedWallpaper(found, now);
     if (!automatic && manual.size && before.changed.wallpaper) {
       if (!found.screens) wallpaper = this.savedWallpaper(found, now);
       else {
@@ -228,9 +236,9 @@ export class OriginalStore {
 
   /** Restore only connected displays still showing the wallpaper we put there. */
   private async restoreWallpaper(system: DesktopSystem, original: Original): Promise<string[] | null> {
-    const { wallpaper } = original;
     const control = new WallpaperControl(this.controlFile);
     const now = await system.getWallpaper();
+    const wallpaper = identifyShared(original.wallpaper, now);
     const manual = this.manualScreens(control, now, original);
     const isHere = (screen: string) => !now.screens || now.screens.includes(screen);
     const returned = only(wallpaper, isHere);
@@ -254,7 +262,7 @@ export class OriginalStore {
     this.save({ ...original, wallpaper: waiting ? away : { ...here, pictures }, changed: { ...original.changed, wallpaper: waiting }, waiting });
     // A copy that is now the wallpaper has to stay where it is.
     const kept = only(now, (screen) => manual.has(screen));
-    this.removeCopies(returned.pictures, pictures, manual.size ? kept.pictures : []);
+    this.removeCopies(returned.pictures, [...pictures, ...away.pictures], manual.size ? kept.pictures : []);
     if (pictures.length === 0) return [];
     return !here.exact || pictures.some((picture) => picture.kind === 'unknown') ? [CANNOT_PUT_BACK] : [];
   }
