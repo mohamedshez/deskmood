@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { BRAND } from '@deskmood/core';
-import { APP_VERSION, COMMIT, WEBSITE_VERSION } from '../lib/versions';
+import { APP_VERSION, MAC_VERSION, COMMIT, WEBSITE_VERSION } from '../lib/versions';
 
 const link = 'inline-flex min-h-11 items-center underline-offset-4 hover:text-ink hover:underline';
 
@@ -18,12 +18,19 @@ export function SiteFooter() {
           <li>
             {APP_VERSION ? (
               <a href={`${BRAND.repoUrl}/releases/tag/v${APP_VERSION}`} className={link}>
-                App {APP_VERSION}
+                {MAC_VERSION === APP_VERSION ? 'App' : 'Windows & Ubuntu'} {APP_VERSION}
               </a>
             ) : (
               'App not published yet'
             )}
           </li>
+          {MAC_VERSION && MAC_VERSION !== APP_VERSION && (
+            <li>
+              <a href={`${BRAND.repoUrl}/releases/tag/v${MAC_VERSION}`} className={link}>
+                Mac {MAC_VERSION}
+              </a>
+            </li>
+          )}
         </ul>
         <ul aria-label="More" className="flex flex-wrap items-center gap-x-6">
           <li>

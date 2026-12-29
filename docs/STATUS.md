@@ -2,6 +2,10 @@
 
 _Last updated 2026-12-29._
 
+## Release preparation
+
+Windows and Ubuntu 0.1.1 have a separate installer selection with the same owner approval and tag checks. Website 0.2.2 keeps Mac on 0.1.0 and verifies the two-platform release separately. Local tests cover missing and unexpected files, owner tag checks and download links. Apple enrollment and a signed Mac release are pending.
+
 ## Works
 
 - App 0.1.1 uses Windows monitor device paths to restore each connected monitor’s original still image. Disconnected monitors wait for reconnection. Windows shares the fit setting, so partial changes leave it alone. Both builds, type checking, lint, 678 tests, both audits and headless layout checks passed locally. Ten new tests use simulated Windows responses. On physical hardware, set two different images, apply a look, disconnect one screen, restore, reconnect and check both images. Repeat after changing one image manually. Slideshows and Spotlight still require manual selection.
@@ -76,7 +80,7 @@ These four reports were open on 27 December. See Works above for the fixes inclu
 
 ## Next
 
-1. Check the updater on a drive that cannot store download security information. Leave signing and publication of 0.1.1 on hold.
+1. Check the updater on a drive that cannot store download security information. Keep Mac publishing on hold until signing is verified.
 2. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
 3. Try the app on real Windows computers with Intel and AMD hardware.
 

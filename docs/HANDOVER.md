@@ -76,9 +76,11 @@ Ask the owner before each of these. Both are started by hand on GitHub, from `ma
 
 **The app.** The version is in `apps/desktop/package.json`, the root `package.json` and `package-lock.json`.
 
-Publishing requires the main-only `mac-signing` environment with the owner as sole reviewer. Store a base64-encoded Developer ID Application certificate and private key exported as a password-protected PKCS#12 in `MAC_CERTIFICATE`, its password in `MAC_CERTIFICATE_PASSWORD`, plus `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets. Never put credentials in the repository or chat. Approve signing only for the reviewed main commit. A local or preview build uses an ad hoc signature and cannot be distributed as a verified release.
+For 0.1.1 select **Windows and Ubuntu only** in the trial and the fresh publishing run. This excludes every Mac job and accepts only the two selected installers. Keep GitHub’s Latest badge on 0.1.0 because the old updater expects all three files. Users must download 0.1.1 manually. Website 0.2.2 verifies both releases and links each installer to its own checksums. The next signed release needs a new version and the full matrix.
 
-1. Run the workflow "Installers and release" with "publish" off. It builds, installs, opens and removes the app on all three systems.
+Publishing a new Mac installer requires the main-only `mac-signing` environment with the owner as sole reviewer. Store a base64-encoded Developer ID Application certificate and private key exported as a password-protected PKCS#12 in `MAC_CERTIFICATE`, its password in `MAC_CERTIFICATE_PASSWORD`, plus `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets. Never put credentials in the repository or chat. Approve signing only for the reviewed main commit. A local or preview build uses an ad hoc signature and cannot be distributed as a verified release.
+
+1. Run the workflow "Installers and release" with "publish" off. It builds, installs, opens and removes the app on each selected system.
 2. Only `mohamedshez` can start a publishing run. Start a fresh run on `main` with "publish" on. Wait for all tests, installer checks and checksums.
 3. Review the commit, files and checksums. The run summary shows a command to create the lightweight version tag on the tested commit. Run that command locally as the owner if the tag is absent. Never move an existing tag.
 4. In Actions, choose **Review deployments**, select **app-release**, then **Approve and deploy**. This publishes the GitHub release. If `main` advanced, start a fresh run with a free version. If the tag already matches, a fresh run can reuse it.

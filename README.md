@@ -123,8 +123,8 @@ The pictures follow the light or dark mode you use on GitHub, as the app follows
 | Your computer | Needs | Download |
 | --- | --- | --- |
 | Mac with Apple silicon | macOS 13 or later | [Deskmood-mac-apple-silicon.dmg](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-mac-apple-silicon.dmg) |
-| Windows | Windows 10 or 11, 64-bit | [Deskmood-windows-setup.exe](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-windows-setup.exe) |
-| Ubuntu | Latest LTS, 64-bit | [Deskmood-ubuntu-amd64.deb](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-ubuntu-amd64.deb) |
+| Windows | Windows 10 or 11, 64-bit | [Download for Windows](https://deskmood.shez.app/download/) |
+| Ubuntu | Latest LTS, 64-bit | [Download for Ubuntu](https://deskmood.shez.app/download/) |
 
 Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. "Chip: Apple" means Apple silicon. There is no version for Macs with Intel yet.
 
@@ -144,7 +144,7 @@ Ubuntu may say the package comes from a third party. The package adds an AppArmo
 
 ### Check your download
 
-Each release has a file called [SHA256SUMS.txt](https://github.com/mohamedshez/deskmood/releases/latest/download/SHA256SUMS.txt). Work out the checksum of your download and compare it with the line for that file:
+Each release has a file called `SHA256SUMS.txt` on its [release page](https://github.com/mohamedshez/deskmood/releases). Use the list for the version you downloaded. Work out the checksum of your download and compare it with the line for that file:
 
 ```sh
 shasum -a 256 Deskmood-mac-apple-silicon.dmg     # macOS

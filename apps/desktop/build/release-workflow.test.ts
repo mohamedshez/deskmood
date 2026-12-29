@@ -20,8 +20,8 @@ function scriptOf(step: string): string {
 const program = (name: string, script: string) => writeFileSync(join(folder, name), `#!/bin/bash\n${script}\n`, { mode: 0o755 });
 
 /** Runs the step as GitHub does, with an answer from GitHub for the release and for its tags. */
-function ready({ tagCommit = 'other', released = false, tags = [] as string[], apiFails = false, publish = true, ref = 'refs/heads/main' }) {
-  program('jq', 'echo 1.0.0');
+function ready({ split = false, version = '1.0.0', tagCommit = 'other', released = false, tags = [] as string[], apiFails = false, publish = true, ref = 'refs/heads/main' }) {
+  program('jq', `echo ${version}`);
   program(
     'gh',
     [
@@ -40,6 +40,7 @@ function ready({ tagCommit = 'other', released = false, tags = [] as string[], a
       GITHUB_REPOSITORY: 'owner/name',
       GITHUB_OUTPUT: join(folder, 'output'),
       PUBLISH: String(publish),
+      SPLIT: String(split),
     },
   });
   return { passed: status === 0, stdout };
@@ -95,10 +96,10 @@ it('reserves write access for the protected publish job after all installer test
   expect(publish).not.toContain('actions/checkout');
 });
 
-function publishWith(tag: string, main = 'tested') {
+function publishWith(tag: string, main = 'tested', split = false) {
   program('gh', `case "$1 $2" in
     "api repos/mohamedshez/deskmood/git/ref/heads/main") echo "${main}" ;;
-    "api repos/mohamedshez/deskmood/git/ref/tags/v1.0.0") ${tag ? 'echo ' + tag : 'exit 1'} ;;
+    "api repos/mohamedshez/deskmood/git/ref/tags/${split ? 'v0.1.1' : 'v1.0.0'}") ${tag ? 'echo ' + tag : 'exit 1'} ;;
     "release create") echo "CREATE $*" ;;
     *) exit 2 ;;
   esac`);
@@ -110,7 +111,8 @@ function publishWith(tag: string, main = 'tested') {
       GITHUB_REPOSITORY: 'mohamedshez/deskmood',
       GITHUB_SHA: 'tested',
       GITHUB_STEP_SUMMARY: join(folder, 'summary'),
-      TAG: 'v1.0.0',
+      TAG: split ? 'v0.1.1' : 'v1.0.0',
+      SPLIT: String(split),
     },
   });
 }
@@ -122,6 +124,20 @@ describe.runIf(process.platform !== 'win32')('after owner approval', () => {
     expect(result.stdout).not.toContain('CREATE');
   });
 
+  it('requires explicit selection for the two-platform release and keeps the owner tag check', () => {
+    expect(ready({ split: true }).passed).toBe(false);
+    expect(ready({ version: '0.1.1' }).passed).toBe(false);
+    expect(ready({ version: '0.1.1', publish: false }).passed).toBe(true);
+    expect(ready({ version: '0.1.1', split: true }).passed).toBe(true);
+    expect(publishWith('other', 'tested', true).status).toBe(1);
+    const result = publishWith('tested', 'tested', true);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('CREATE release create v0.1.1 installers/Deskmood-windows-setup.exe installers/Deskmood-ubuntu-amd64.deb metadata/SHA256SUMS.txt');
+    expect(result.stdout).toContain('--latest=false');
+    expect(result.stdout).toContain('--verify-tag');
+    expect(result.stdout).not.toContain('.dmg');
+  });
+
   it('only publishes an existing tag at the tested commit', () => {
     const result = publishWith('tested');
     expect(result.status).toBe(0);
@@ -129,4 +145,24 @@ describe.runIf(process.platform !== 'win32')('after owner approval', () => {
     expect(result.stdout).toContain('--verify-tag');
     expect(result.stdout).not.toContain('--target');
   });
+});
+
+it('includes only the selected installers in checksums and release notes', () => {
+  const dir = mkdtempSync(join(folder, 'assets-'));
+  const notes = join(folder, 'notes.md');
+  const prepare = (split: boolean) => spawnSync(process.execPath, ['tools/prepare-release.mjs', dir, notes], {
+    env: { ...process.env, SPLIT: String(split) }, encoding: 'utf8',
+  });
+  const mac = 'Deskmood-mac-apple-silicon.dmg';
+  writeFileSync(join(dir, 'Deskmood-windows-setup.exe'), 'windows');
+  expect(prepare(true).status).toBe(1);
+  writeFileSync(join(dir, 'Deskmood-ubuntu-amd64.deb'), 'linux');
+  expect(prepare(false).status).toBe(1);
+  expect(prepare(true).status).toBe(0);
+  expect(readFileSync(notes, 'utf8')).toContain('/releases/tag/v0.1.0');
+  expect(readFileSync(join(dir, 'SHA256SUMS.txt'), 'utf8').trim().split('\n')).toHaveLength(2);
+  writeFileSync(join(dir, mac), 'mac');
+  expect(prepare(true).status).toBe(1);
+  expect(prepare(false).status).toBe(0);
+  expect(readFileSync(join(dir, 'SHA256SUMS.txt'), 'utf8')).toContain(mac);
 });

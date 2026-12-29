@@ -6,7 +6,7 @@ import { Command, Steps } from '../../components/steps';
 import { ThumbsUp } from '../../components/tally';
 import { Fold } from '../../components/ui/fold';
 import { Section } from '../../components/ui/section';
-import { installerLink } from '../../lib/versions';
+import { APP_VERSION, MAC_VERSION, installerLink, macChecksumLink } from '../../lib/versions';
 import { RELEASES_URL } from '../../lib/words';
 
 export const metadata: Metadata = {
@@ -74,7 +74,9 @@ export default function DownloadPage() {
 
           <Fold id="check" title="Check the file">
             <p>
-              Every release comes with a list of SHA-256 values,{' '}
+              {MAC_VERSION !== APP_VERSION && macChecksumLink ? (
+                <>On Mac, use <a href={macChecksumLink} className="link font-semibold">the Mac checksum list</a>. On Windows or Ubuntu, use </>
+              ) : 'Check your download against '}
               <a href={installerLink(CHECKSUMS_FILE) ?? RELEASES_URL} className="link font-semibold">
                 {CHECKSUMS_FILE}
               </a>
