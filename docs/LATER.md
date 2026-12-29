@@ -2,13 +2,12 @@
 
 Ideas from studying similar projects, most useful first. No code, artwork or wording was taken from them.
 
-1. Remember a different original picture for each screen on Windows.
-2. Restore the macOS fit option and fill colour, not only the picture.
-3. Draw the wallpaper at each screen's own size.
-4. Show or hide all widgets from the tray.
-5. "Put it back and quit", and the same offer when uninstalling.
-6. Save and open a single look as a file.
-7. A rule for full-screen apps.
+1. Restore the macOS fit option and fill colour, not only the picture.
+2. Draw the wallpaper at each screen's own size.
+3. Show or hide all widgets from the tray.
+4. "Put it back and quit", and the same offer when uninstalling.
+5. Save and open a single look as a file.
+6. A rule for full-screen apps.
 
 ## Planned: a version for Macs with Intel
 

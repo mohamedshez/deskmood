@@ -58,7 +58,6 @@ From `docs/LATER.md`, most useful first. The last column is where to start looki
 
 | Feature | Start in |
 | --- | --- |
-| Remember a different original picture for each screen on Windows | `electron/look/original.ts`, `electron/os/windows.ts` |
 | Restore the macOS fit option and fill colour, not only the picture | `electron/look/original.ts`, `electron/os/macos.ts` |
 | Draw the wallpaper at each screen's own size | `electron/look/renderer.ts`, `electron/look/drawings.ts` |
 | Show or hide all widgets from the tray | `electron/tray.ts`, `electron/windows/widgets.ts` |
