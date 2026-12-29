@@ -3,9 +3,10 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync }
 import path from 'node:path';
 import { z } from 'zod';
 import { fileTime, isInside, writeAtomic } from '../files';
-import type { Appearance, DesktopSystem, Picture, Wallpaper } from '../os/types';
+import { picture, type Appearance, type DesktopSystem, type Picture, type Wallpaper } from '../os/types';
 import { messageOf } from '../result';
 import { readSaved } from '../settings/saved-file';
+import { displays, WallpaperControl } from './wallpaper-control';
 
 const savedPicture = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('file'), file: z.string(), copy: z.string().nullable(), sha256: z.string().nullable() }),
@@ -60,10 +61,7 @@ export class OriginalStore {
   private current: Original | null = null;
   /** True while a record exists that cannot be opened. Nothing may be changed or written over it then. */
   private unopened = false;
-  /** Whether this system has a picture per display. Null until it was asked. */
-  private perDisplay: boolean | null = null;
-  /** Displays seen to be away since the app was opened, so nobody can have chosen a picture for them meanwhile. */
-  private readonly away = new Set<string>();
+  private readonly controlFile: string;
 
   constructor(
     folder: string,
@@ -72,6 +70,7 @@ export class OriginalStore {
     private readonly onProblem: (problem: string | null) => void = () => undefined,
   ) {
     this.file = path.join(folder, 'original.json');
+    this.controlFile = path.join(folder, 'wallpaper-control.json');
     this.copies = path.join(folder, 'original');
     this.load();
   }
@@ -103,22 +102,66 @@ export class OriginalStore {
     });
   }
 
-  /**
-   * Brings the record up to date just before a change. A part that was not changed yet may have been changed by the
-   * user since it was recorded, and a display may have been connected. Throws when the desktop cannot be read.
-   */
-  async prepare(system: DesktopSystem, parts: Record<Part, boolean>, now = new Date()): Promise<void> {
+  /** Record before asking the OS for permission. Recheck the picture after any permission dialog. */
+  async prepare(system: DesktopSystem, appearance: boolean, now = new Date()): Promise<void> {
     this.mustBeOpen();
     const before = this.current;
     if (!before) return this.record(system, now);
-    const { changed } = before;
-    const appearance = parts.appearance && !changed.appearance ? await system.getAppearance() : before.appearance;
-    let { wallpaper } = before;
-    if (parts.wallpaper) wallpaper = changed.wallpaper ? await this.withNewDisplays(wallpaper, system, now) : this.savedWallpaper(await system.getWallpaper(), now);
-    if (appearance === before.appearance && wallpaper === before.wallpaper) return;
-    const startsAnew = !changed.appearance && (!changed.wallpaper || this.waiting);
-    this.save({ ...before, recordedAt: startsAnew ? now.toISOString() : before.recordedAt, wallpaper, appearance });
-    this.removeCopies(before.wallpaper.pictures, wallpaper.pictures);
+    if (appearance && !before.changed.appearance) this.save({ ...before, appearance: await system.getAppearance() });
+  }
+
+  /** Older records know which custom files were used, but not which one was last. */
+  private manualScreens(control: WallpaperControl, found: Wallpaper, before: Original): Set<string> {
+    if (before.wallpaper.screens && !found.screens) {
+      throw new Error('The system could not identify your displays. Try again when they are connected.');
+    }
+    return control.inspect(found, (screen, shown) => {
+      if (!before.changed.wallpaper || !before.painted || (before.wallpaper.screens && !before.wallpaper.screens.includes(screen))) return false;
+      return shown.kind !== 'file' || (!this.isOurs(shown) && !before.painted.includes(shown.file));
+    });
+  }
+
+  /** A manual picture becomes the new restore point only when the user explicitly replaces it. */
+  async applyWallpaper(system: DesktopSystem, file: string, automatic: boolean): Promise<boolean> {
+    const before = this.current;
+    if (!before) throw new Error('The original desktop has not been recorded.');
+    const control = new WallpaperControl(this.controlFile);
+    const found = await system.getWallpaper();
+    const manual = this.manualScreens(control, found, before);
+    const targets = displays(found).filter((screen) => !automatic || !manual.has(screen));
+    if (!targets.length) {
+      control.save([]);
+      return false;
+    }
+
+    const now = new Date();
+    const previous = before.wallpaper;
+    let wallpaper = before.changed.wallpaper ? this.withNewDisplays(previous, found, now) : this.savedWallpaper(found, now);
+    if (!automatic && manual.size && before.changed.wallpaper) {
+      if (!found.screens) wallpaper = this.savedWallpaper(found, now);
+      else {
+        const chosen = this.savedWallpaper(only(found, (screen) => manual.has(screen)), now, wallpaper.pictures.length);
+        const pictures = wallpaper.pictures.map((saved, index) => {
+          const screen = wallpaper.screens?.[index];
+          return (screen && chosen.pictures[chosen.screens?.indexOf(screen) ?? -1]) || saved;
+        });
+        wallpaper = { ...wallpaper, pictures, exact: wallpaper.exact && chosen.exact };
+      }
+    }
+    if (wallpaper !== previous) {
+      const startsAnew = !before.changed.appearance && (!before.changed.wallpaper || this.waiting);
+      this.save({ ...before, recordedAt: startsAnew ? now.toISOString() : before.recordedAt, wallpaper });
+      this.removeCopies(previous.pictures, wallpaper.pictures);
+    }
+    this.markChanged('wallpaper', file);
+    const next = picture(file);
+    if (found.screens) {
+      next.screens = targets;
+      next.pictures = targets.map(() => ({ kind: 'file', file }));
+    }
+    await system.setWallpaper(next);
+    control.save(targets, file);
+    return true;
   }
 
   /** `file` is the picture that is about to be put on, when the part is the wallpaper. */
@@ -176,29 +219,22 @@ export class OriginalStore {
   /** Puts the wallpaper back on displays that were away during `restore`. Answers null when none of them is here. */
   async resume(system: DesktopSystem): Promise<{ note: string | null } | null> {
     if (!this.current || !this.waiting) return null;
-    const notes = await this.restoreWallpaper(system, this.current, true);
+    const notes = await this.restoreWallpaper(system, this.current);
     if (!notes) return null;
     if (this.waiting) notes.push(NOT_CONNECTED);
     this.forgetWhenDone();
     return { note: notes.join(' ') || null };
   }
 
-  /**
-   * Puts back the wallpaper of the displays that are connected, and keeps the rest. Answers null when none of them is.
-   * With `keepChosen`, a display that came back while the app was closed keeps a picture the user chose for it since.
-   */
-  private async restoreWallpaper(system: DesktopSystem, original: Original, keepChosen = false): Promise<string[] | null> {
+  /** Restore only connected displays still showing the wallpaper we put there. */
+  private async restoreWallpaper(system: DesktopSystem, original: Original): Promise<string[] | null> {
     const { wallpaper } = original;
-    const now = wallpaper.screens ? await system.getWallpaper() : null;
-    const isHere = (screen: string) => !now?.screens || now.screens.includes(screen);
-    for (const screen of wallpaper.screens ?? []) if (!isHere(screen)) this.away.add(screen);
-    const isChosen = (screen: string) => {
-      const shown = now?.pictures[now.screens?.indexOf(screen) ?? -1];
-      if (!keepChosen || this.away.has(screen) || !original.painted || shown?.kind !== 'file') return false;
-      return !this.isOurs(shown) && !original.painted.includes(shown.file);
-    };
+    const control = new WallpaperControl(this.controlFile);
+    const now = await system.getWallpaper();
+    const manual = this.manualScreens(control, now, original);
+    const isHere = (screen: string) => !now.screens || now.screens.includes(screen);
     const returned = only(wallpaper, isHere);
-    const here = only(returned, (screen) => !isChosen(screen));
+    const here = manual.has('') ? { ...returned, pictures: [] } : only(returned, (screen) => !manual.has(screen));
     const away = wallpaper.screens ? only(wallpaper, (screen) => !isHere(screen)) : { ...wallpaper, pictures: [] };
     const waiting = away.pictures.length > 0;
     if (returned.pictures.length === 0 && waiting) {
@@ -213,10 +249,12 @@ export class OriginalStore {
       return saved.copy !== null && existsSync(saved.copy) ? { ...saved, file: saved.copy, copy: null } : { kind: 'unknown' };
     });
     if (pictures.length > 0) await system.setWallpaper({ ...here, pictures: pictures.map((p): Picture => (p.kind === 'file' ? { kind: 'file', file: p.file } : p)) });
+    control.save(displays(returned).filter((screen) => !manual.has(screen)));
     // Saved at once, so trying again after a later step failed does not undo what the user chose meanwhile.
     this.save({ ...original, wallpaper: waiting ? away : { ...here, pictures }, changed: { ...original.changed, wallpaper: waiting }, waiting });
     // A copy that is now the wallpaper has to stay where it is.
-    this.removeCopies(returned.pictures, pictures);
+    const kept = only(now, (screen) => manual.has(screen));
+    this.removeCopies(returned.pictures, pictures, manual.size ? kept.pictures : []);
     if (pictures.length === 0) return [];
     return !here.exact || pictures.some((picture) => picture.kind === 'unknown') ? [CANNOT_PUT_BACK] : [];
   }
@@ -248,10 +286,7 @@ export class OriginalStore {
   }
 
   /** Adds the displays that are not in the record. They were not painted yet, so they still show what the user had. */
-  private async withNewDisplays(recorded: SavedWallpaper, system: DesktopSystem, now: Date): Promise<SavedWallpaper> {
-    if (!recorded.screens && this.perDisplay === false) return recorded;
-    const found = await system.getWallpaper();
-    this.perDisplay = found.screens !== undefined;
+  private withNewDisplays(recorded: SavedWallpaper, found: Wallpaper, now: Date): SavedWallpaper {
     const known = recorded.screens ?? this.displaysOf(recorded, found);
     if (!found.screens || !known) return recorded;
     const added = this.savedWallpaper(only(found, (screen) => !known.includes(screen)), now, recorded.pictures.length);
@@ -300,8 +335,9 @@ export class OriginalStore {
   }
 
   /** Removes the copies of some pictures, except those that other pictures still need. */
-  private removeCopies(pictures: SavedPicture[], needed: SavedPicture[]): void {
+  private removeCopies(pictures: SavedPicture[], needed: SavedPicture[], manual: Picture[] = []): void {
     const stay = needed.flatMap((p) => (p.kind === 'file' ? [p.file, p.copy] : []));
+    for (const picture of manual) if (picture.kind === 'file') stay.push(picture.file);
     for (const picture of pictures) {
       if (picture.kind === 'file' && picture.copy && !stay.includes(picture.copy) && isInside(this.copies, picture.copy)) rmSync(picture.copy, { force: true });
     }

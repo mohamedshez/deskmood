@@ -2,14 +2,13 @@
 
 Ideas from studying similar projects, most useful first. No code, artwork or wording was taken from them.
 
-1. Leave the wallpaper alone if the person has chosen a newer one since.
-2. Remember a different original picture for each screen on Windows.
-3. Restore the macOS fit option and fill colour, not only the picture.
-4. Draw the wallpaper at each screen's own size.
-5. Show or hide all widgets from the tray.
-6. "Put it back and quit", and the same offer when uninstalling.
-7. Save and open a single look as a file.
-8. A rule for full-screen apps.
+1. Remember a different original picture for each screen on Windows.
+2. Restore the macOS fit option and fill colour, not only the picture.
+3. Draw the wallpaper at each screen's own size.
+4. Show or hide all widgets from the tray.
+5. "Put it back and quit", and the same offer when uninstalling.
+6. Save and open a single look as a file.
+7. A rule for full-screen apps.
 
 ## Planned: a version for Macs with Intel
 
@@ -93,7 +92,7 @@ Left out, and why:
 
 ## Risks to check
 
-- A screen or rule change may repaint over a newer wallpaper.
+- Check manual wallpaper changes with real monitors, including macOS Spaces and the light and dark wallpaper pair on Ubuntu.
 - macOS Spaces, and tidying drawings that are still in use.
 - Uninstalling may leave a login entry, or a wallpaper that points into the data folder.
 - Widget positions on Ubuntu, and after display scaling changes.

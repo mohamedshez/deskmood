@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Look, Result } from '@deskmood/core';
 import { z } from 'zod';
 import { writeAtomic } from '../files';
-import { picture, type Appearance, type DesktopSystem } from '../os/types';
+import type { Appearance, DesktopSystem } from '../os/types';
 import { attempt, fail, messageOf, ok } from '../result';
 import type { Drawings } from './drawings';
 import type { OriginalStore } from './original';
@@ -59,7 +59,7 @@ export class Desktop {
 
   /** Changes the desktop only when the target differs from the last one asked for, and answers null when it does not. */
   async follow(target: Target, allowed: Allowed): Promise<Result<string | null> | null> {
-    if (this.keyOf(target) !== this.asked) return isEmpty(target) ? this.restore(target) : this.show(target, allowed);
+    if (this.keyOf(target) !== this.asked) return isEmpty(target) ? this.restore(target) : this.show(target, allowed, true);
     if (!target.fromRule) this.tryRemember(this.shown.key, NOTHING);
     return null;
   }
@@ -81,7 +81,7 @@ export class Desktop {
   }
 
   /** Answers with what the user still has to do by hand, or null. */
-  async show(target: Target, allowed: Allowed): Promise<Result<string | null>> {
+  async show(target: Target, allowed: Allowed, automatic = Boolean(target.fromRule)): Promise<Result<string | null>> {
     const generation = ++this.generation;
     const key = this.keyOf(target);
     this.asked = key;
@@ -98,7 +98,8 @@ export class Desktop {
         // Counts from the start, because the rule may end while its look is still being put on.
         if (target.fromRule) this.shown = { ...this.shown, due: either(allowed, due) };
         try {
-          await this.change(parts.wallpaper ? (target.picture ?? drawn) : null, parts.systemAppearance ? target.look : null);
+          const painted = await this.change(parts.wallpaper ? (target.picture ?? drawn) : null, parts.systemAppearance ? target.look : null, automatic);
+          if (!painted && drawn) this.parts.drawings.remove(drawn);
         } catch (error) {
           this.shown = { ...this.shown, due };
           throw error;
@@ -141,11 +142,11 @@ export class Desktop {
     return this.parts.drawings.save(await this.parts.render(look, this.parts.size()));
   }
 
-  private async change(wallpaper: string | null, mode: Look | null): Promise<void> {
+  private async change(wallpaper: string | null, mode: Look | null, automatic: boolean): Promise<boolean> {
     const { system, original, drawings } = this.parts;
-    if (!wallpaper && !mode) return;
+    if (!wallpaper && !mode) return false;
     try {
-      await original.prepare(system, { wallpaper: wallpaper !== null, appearance: mode !== null });
+      await original.prepare(system, mode !== null);
     } catch (error) {
       throw new Error('Your current desktop could not be recorded, so nothing was changed.', { cause: error });
     }
@@ -154,10 +155,7 @@ export class Desktop {
     if (mode) await this.setAppearance({ mode: mode.mode, options: {} });
     if (wallpaper) {
       try {
-        // The system may have asked for permission for a while. Meanwhile a display or another picture may have come.
-        if (mode) await original.prepare(system, { wallpaper: true, appearance: false });
-        original.markChanged('wallpaper', wallpaper);
-        await system.setWallpaper(picture(wallpaper));
+        if (!(await original.applyWallpaper(system, wallpaper, automatic))) return false;
       } catch (error) {
         await original.unmarkSame('wallpaper', system);
         if (before) await this.setAppearance(before).catch(() => undefined);
@@ -166,6 +164,7 @@ export class Desktop {
       }
       await this.tidy(wallpaper, drawings);
     }
+    return wallpaper !== null;
   }
 
   private async setAppearance(appearance: Appearance): Promise<void> {

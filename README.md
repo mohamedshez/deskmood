@@ -30,6 +30,7 @@ A free, open source control panel for how a computer looks and behaves, on macOS
 Pick a look and the whole desktop follows it: a matching wallpaper, a few small widgets, short sounds, and rules that switch things when you play, work or run on battery.
 
 - **Nothing changes until you ask.** Every effect starts off.
+- **Your wallpaper choice takes priority in the upcoming 0.1.1 release.** If you change the picture in system settings, rules, screen changes and Restore leave it alone. To resume, apply a wallpaper or look in Deskmood with wallpaper changes enabled. Restore will then bring back the picture you chose.
 - **You can go back.** Your original wallpaper and appearance are recorded before the first change, so you can put them back.
 - **It stays on your computer.** No account and no tracking. The app only uses the network when you press the update check.
 
@@ -312,7 +313,6 @@ The end-to-end tests open the real app but never change your desktop. For the sa
 ## Roadmap
 
 - A version for Macs with Intel.
-- Leave the wallpaper alone if you have chosen a newer one since.
 - Remember a different original picture for each screen on Windows.
 - Show or hide all widgets from the tray.
 - Save and open a single look as a file.
