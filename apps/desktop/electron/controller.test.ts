@@ -248,6 +248,25 @@ describe('Controller', () => {
     controller.prepareToQuit();
   });
 
+  it('paints a newly connected screen without repainting a manual choice on the first one', async () => {
+    const { folder, file } = withPicture('a.jpg');
+    const system = new FakeScreens({ A: file });
+    const controller = await start(folder, system);
+    await controller.calls.applyLook(first.id);
+    system.shows.set('A', '/manual.jpg');
+    const c = path.join(folder, 'c.jpg');
+    writeFileSync(c, 'c');
+    system.shows.set('C', c);
+    system.connected = ['C', 'A'];
+    outside.screens.get('display-added')?.();
+    await soon(() => expect(system.wallpapersSet).toHaveLength(2));
+    expect(system.shows.get('C')).toContain(path.join(folder, 'wallpapers'));
+    expect(system.shows.get('A')).toBe('/manual.jpg');
+    await controller.calls.restoreOriginal();
+    expect(Object.fromEntries(system.shows)).toEqual({ A: '/manual.jpg', C: c });
+    controller.prepareToQuit();
+  });
+
   it('paints a new display, also when its size is reported right after it was connected', async () => {
     const { folder, file } = withPicture('a.jpg');
     const system = new FakeScreens({ A: file });

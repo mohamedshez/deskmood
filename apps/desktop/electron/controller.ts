@@ -277,7 +277,7 @@ export class Controller {
       this.settle();
       const { target } = this;
       // A new screen starts with the system's own wallpaper, even when nothing else changed.
-      if (isNew && (target.look || target.picture)) void this.desktop.show(target, this.settings.apply).then((result) => this.reportDesktop(result));
+      if (isNew && (target.look || target.picture)) void this.desktop.show(target, this.settings.apply, true).then((result) => this.reportDesktop(result));
       void this.resumeOriginal();
     }, SCREENS_DELAY_MS);
   }

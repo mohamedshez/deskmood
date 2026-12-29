@@ -1,8 +1,10 @@
 # Status
 
-_Last updated 2026-12-28._
+_Last updated 2026-12-29._
 
 ## Works
+
+- App 0.1.1 keeps a newer system wallpaper through automatic rules, display changes, restarts and Restore. Applying a wallpaper explicitly resumes control and records the newer restore point. Both builds, type checking, lint, 668 tests, both audits and the Hive website checks passed. The 12 new tests use simulated desktops. Test on real systems by changing the picture in system settings, triggering a rule, reconnecting a monitor and restoring. Then apply a look explicitly and check that Restore returns to the manual picture.
 
 - If Downloads cannot store the internet security mark, the updater offers another folder. It checks the copy again and requires the mark before saving. Both builds, type checking, lint, 656 tests and both audits passed. Checked keyboard use at 480 and 1120 px in both themes with simulated updates. The picker still needs a real drive that lacks the mark.
 - Website 0.2.1 went live with app 0.1.0 at commit 532662b. The live pages, Midnight favicon, download links and installer checksums were verified.
