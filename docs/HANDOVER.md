@@ -8,9 +8,10 @@ Deskmood changes how a computer looks: wallpaper, light or dark mode, widgets, a
 
 | | Version | Where |
 | --- | --- | --- |
-| macOS, published | 0.1.0 | https://github.com/mohamedshez/deskmood/releases/tag/v0.1.0 |
-| Windows and Ubuntu, published | 0.1.1 | https://github.com/mohamedshez/deskmood/releases/tag/v0.1.1 |
-| Website, live | 0.2.2 | https://deskmood.shez.app, and `/version.json` shows what is running |
+| All systems, target | 0.1.2 | https://github.com/mohamedshez/deskmood/releases/tag/v0.1.2 |
+| Website, target | 0.2.4 | https://deskmood.shez.app/version.json |
+
+Complete the existing Mac release with the owner-approved **Complete the existing 0.1.2 release** workflow on main. It only accepts the installers from trial 52733565589. Once all three are present and Latest, run Website. Keep the original app tag and DMG.
 
 `main` holds all finished work. The only other branch is `probe-intel`, which the owner wants kept.
 
