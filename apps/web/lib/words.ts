@@ -20,7 +20,7 @@ export const SYSTEMS: Record<DownloadId, { name: string; needs: string; guide: s
     name: 'macOS',
     needs: `Macs with Apple silicon, ${DOWNLOADS['mac-arm64'].needs}`,
     guide: 'mac',
-    installNote: 'Drag Deskmood to Applications.',
+    installNote: 'Apple has not notarized this build. macOS may block it on first launch.',
   },
   'windows-x64': {
     name: 'Windows',

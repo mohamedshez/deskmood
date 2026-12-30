@@ -91,3 +91,9 @@ The Website workflow has read-only repository access. The owner creates the webs
 ## 21. Public Mac installers must pass Gatekeeper (2026-12-28)
 
 The owner wants normal first launch without overriding Gatekeeper. For a public build the Mac job signs with Developer ID and hardened runtime, notarizes the app and disk image, staples the tickets and checks both with Gatekeeper. Test the installed copy too. Only the main-only mac-signing environment can supply credentials for this workflow. The separate app-release approval remains mandatory. A tag must never be created for an ad hoc build.
+
+## 22. One Mac release before enrollment (2026-12-30)
+
+The owner requested a Mac build while Apple enrollment is pending. Only version 0.1.2 can use the separate Mac workflow. It accepts a successful owner-run trial of the same main commit, including both interface tests and all three installers. The owner reviews the checksum, tags the commit and approves app-release. The workflow publishes just the tested disk image and its checksum. It cannot access signing secrets. Developer ID signing and notarization remain required by the normal release workflow.
+
+The download page and release notes warn that macOS may block this ad hoc build. Keep the GitHub Latest badge on the last complete release for older updaters. The website verifies both platform releases before deployment.

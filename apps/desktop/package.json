@@ -2,7 +2,7 @@
   "name": "@deskmood/desktop",
   "productName": "Deskmood",
   "desktopName": "deskmood.desktop",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "One look for your whole desktop.",
   "homepage": "https://deskmood.shez.app",

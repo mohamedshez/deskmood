@@ -6,6 +6,10 @@ name: Installers and release
 on:
   workflow_dispatch:
     inputs:
+      try_macos_15:
+        description: Use standard macOS 15 Apple silicon runners for this non-publishing trial
+        type: boolean
+        default: false
       windows_ubuntu:
         description: Windows and Ubuntu only for 0.1.1 (keep Mac on 0.1.0)
         type: boolean
@@ -93,7 +97,7 @@ jobs:
           '[{"name": "windows", "runner": "windows-2025"}]' ||
           '[{"name": "mac-apple-silicon", "runner": "macos-26"}, {"name": "windows", "runner": "windows-2025"}]') }}
     name: interface (${{ matrix.name }})
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.name == 'mac-apple-silicon' && inputs.try_macos_15 && !inputs.publish && 'macos-15' || matrix.runner }}
     timeout-minutes: 30
     defaults:
       run:
@@ -132,7 +136,7 @@ jobs:
           '[{"name": "mac-apple-silicon", "runner": "macos-26", "target": "--mac --arm64"}, {"name": "windows", "runner": "windows-2025", "target": "--win --x64"}, {"name": "ubuntu", "runner": "ubuntu-26.04", "target": "--linux --x64"}]') }}
     name: package (${{ matrix.name }})
     environment: ${{ matrix.name == 'mac-apple-silicon' && inputs.publish && 'mac-signing' || 'installer-tests' }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.name == 'mac-apple-silicon' && inputs.try_macos_15 && !inputs.publish && 'macos-15' || matrix.runner }}
     timeout-minutes: 40
     defaults:
       run:
