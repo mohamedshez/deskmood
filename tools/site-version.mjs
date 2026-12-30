@@ -35,10 +35,21 @@ export function downloadVersion(latest, split) {
   return '0.1.1';
 }
 
+// A mixed-platform site must never point to a missing, private or incomplete Mac release.
+export function checkMacRelease(release) {
+  const files = release?.assets.filter(({ state }) => state === 'uploaded').map(({ name }) => name);
+  if (release?.tag_name !== 'v0.1.2' || release.draft || release.prerelease ||
+      files.length !== 2 || !files.includes(DOWNLOADS['mac-arm64'].file) || !files.includes(CHECKSUMS_FILE)) {
+    throw new Error('Expected the published Mac 0.1.2 installer and its checksums.');
+  }
+}
+
 async function currentDownloads() {
   const latest = await github('releases/latest');
   const split = latest?.tag_name === 'v0.1.0' ? await github('releases/tags/v0.1.1') : null;
-  return downloadVersion(latest, split);
+  const app = downloadVersion(latest, split);
+  if (app === '0.1.1') checkMacRelease(await github('releases/tags/v0.1.2'));
+  return app;
 }
 
 /** A version belongs to one commit. The same commit may be uploaded again, for example after a new app release. */
@@ -104,7 +115,7 @@ async function prepare() {
   const ref = await github(`git/ref/tags/${tag}`);
   checkTag(tag, ref, GITHUB_SHA);
   const app = await currentDownloads();
-  if (app === '0.1.1') appendFileSync(GITHUB_STEP_SUMMARY, 'Windows and Ubuntu 0.1.1, Mac 0.1.0\n');
+  if (app === '0.1.1') appendFileSync(GITHUB_STEP_SUMMARY, 'Windows and Ubuntu 0.1.1, Mac 0.1.2\n');
   const commit = GITHUB_SHA.slice(0, 7);
   appendFileSync(GITHUB_OUTPUT, `app=${app ?? ''}\ncommit=${commit}\n`);
   appendFileSync(GITHUB_STEP_SUMMARY, `Website ${website}, ${app ? `app ${app}` : 'no app published yet'}, commit ${commit}\n\n`);
@@ -126,7 +137,7 @@ if (import.meta.main) {
   try {
     if (process.argv[2] === 'prepare') await prepare();
     else if (process.argv[2] === 'verify') await verify();
-    else if (process.argv[2] === 'confirm') await waitUntilLive({ website, app: APP || null, commit: COMMIT, mac: APP === '0.1.1' ? '0.1.0' : undefined });
+    else if (process.argv[2] === 'confirm') await waitUntilLive({ website, app: APP || null, commit: COMMIT, mac: APP === '0.1.1' ? '0.1.2' : undefined });
     else throw new Error('Say prepare, verify or confirm.');
   } catch (error) {
     console.error(`::error::${error.message}`);

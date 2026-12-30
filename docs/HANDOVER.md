@@ -77,7 +77,9 @@ Ask the owner before each of these. Both are started by hand on GitHub, from `ma
 
 For 0.1.1 select **Windows and Ubuntu only** in the trial and the fresh publishing run. This excludes every Mac job and accepts only the two selected installers. Keep GitHub’s Latest badge on 0.1.0 because the old updater expects all three files. Users must download 0.1.1 manually. Website 0.2.2 verifies both releases and links each installer to its own checksums. The next signed release needs a new version and the full matrix.
 
-Publishing a new Mac installer requires the main-only `mac-signing` environment with the owner as sole reviewer. Store a base64-encoded Developer ID Application certificate and private key exported as a password-protected PKCS#12 in `MAC_CERTIFICATE`, its password in `MAC_CERTIFICATE_PASSWORD`, plus `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets. Never put credentials in the repository or chat. Approve signing only for the reviewed main commit. A local or preview build uses an ad hoc signature and cannot be distributed as a verified release.
+For Mac 0.1.2 only, run the full installer workflow on main with both inputs off. After every job passes, use its run ID in **Mac 0.1.2 without Apple notarization**. Compare the disk image against the reviewed SHA-256, tag the exact main commit with `v0.1.2`, then approve `app-release`. Keep Windows and Ubuntu on 0.1.1. Deploy website 0.2.3 separately after the Mac release. See decision 22.
+
+The normal signed Mac release requires the main-only `mac-signing` environment with the owner as sole reviewer. Store a base64-encoded Developer ID Application certificate and private key exported as a password-protected PKCS#12 in `MAC_CERTIFICATE`, its password in `MAC_CERTIFICATE_PASSWORD`, plus `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_SPECIFIC_PASSWORD` as environment secrets. Never put credentials in the repository or chat. Approve signing only for the reviewed main commit. A local or preview build uses an ad hoc signature and cannot be distributed as a verified release.
 
 1. Run the workflow "Installers and release" with "publish" off. It builds, installs, opens and removes the app on each selected system.
 2. Only `mohamedshez` can start a publishing run. Start a fresh run on `main` with "publish" on. Wait for all tests, installer checks and checksums.
@@ -97,10 +99,9 @@ Vercel must not build the site itself: the owner pays for build time. Keep `git.
 
 ## Waiting for the owner
 
-- Publish app 0.1.1?
 - Add a rate limit for `/api/tally` in Vercel's firewall? Without it, a script can push the counts up.
 - Turn on private vulnerability reporting in the GitHub settings? `SECURITY.md` sends people there.
-- The Mac release requires Developer ID signing and notarization. Windows still has no signing certificate.
+- Future Mac releases require Developer ID signing and notarization. Windows still has no signing certificate.
 
 ## The owner's own rules
 

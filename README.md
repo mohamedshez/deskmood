@@ -30,7 +30,7 @@ A free, open source control panel for how a computer looks and behaves, on macOS
 Pick a look and the whole desktop follows it: a matching wallpaper, a few small widgets, short sounds, and rules that switch things when you play, work or run on battery.
 
 - **Nothing changes until you ask.** Every effect starts off.
-- **Your wallpaper choice takes priority in the upcoming 0.1.1 release.** If you change the picture in system settings, rules, screen changes and Restore leave it alone. To resume, apply a wallpaper or look in Deskmood with wallpaper changes enabled. Restore will then bring back the picture you chose.
+- **Your wallpaper choice takes priority.** If you change the picture in system settings, rules, screen changes and Restore leave it alone. To resume, apply a wallpaper or look in Deskmood with wallpaper changes enabled. Restore will then bring back the picture you chose.
 - **You can go back.** Your original wallpaper and appearance are recorded before the first change, so you can put them back.
 - **It stays on your computer.** No account and no tracking. The app only uses the network when you press the update check.
 
@@ -122,7 +122,7 @@ The pictures follow the light or dark mode you use on GitHub, as the app follows
 
 | Your computer | Needs | Download |
 | --- | --- | --- |
-| Mac with Apple silicon | macOS 13 or later | [Deskmood-mac-apple-silicon.dmg](https://github.com/mohamedshez/deskmood/releases/latest/download/Deskmood-mac-apple-silicon.dmg) |
+| Mac with Apple silicon | macOS 13 or later | [Download for Mac](https://deskmood.shez.app/download/) |
 | Windows | Windows 10 or 11, 64-bit | [Download for Windows](https://deskmood.shez.app/download/) |
 | Ubuntu | Latest LTS, 64-bit | [Download for Ubuntu](https://deskmood.shez.app/download/) |
 
@@ -130,7 +130,7 @@ Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. 
 
 ## First open
 
-**macOS.** Open the `.dmg`, drag Deskmood to Applications and open it there. If macOS cannot verify the app, stop and check for a newer download. Version 0.1.0 lacks Developer ID signing. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+**macOS.** Open the `.dmg`, drag Deskmood to Applications and open it there. If macOS cannot verify the app, stop and check for a newer download. The Mac download lacks Developer ID signing and Apple notarization. See [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 **Windows.** Run the installer. If you see "Windows protected your PC", choose **More info**, then **Run anyway**. It installs for your account only and needs no administrator rights. If Smart App Control is on in Windows 11, it blocks unsigned apps with no way past. Turning it off lowers the protection of the whole computer, so we do not suggest doing that for Deskmood.
 
@@ -165,7 +165,7 @@ The same letters and numbers mean the file arrived unchanged.
 | --- | --- | --- | --- |
 | Wallpaper | Every screen, on the desktop space you can see | The same picture on every screen | Every screen, on the GNOME desktop |
 | Light and dark mode | Yes, after you allow it once | Yes | Yes, on the GNOME desktop |
-| Putting your wallpaper back | Not if it was a moving or built-in macOS wallpaper | Each monitor’s still picture in 0.1.1. Choose slideshows and Spotlight again in Windows | Yes |
+| Putting your wallpaper back | Still pictures with their original fit and fill colour in 0.1.2. Choose moving or hidden system wallpapers again | Each monitor’s still picture in 0.1.1. Choose slideshows and Spotlight again in Windows | Yes |
 | Widgets | Yes | Yes | Yes, through X11, so some desktops may move them |
 | Processor, memory, disks, network | Yes | Yes | Yes |
 | Processor and graphics names and details | Yes | Yes, for Intel, AMD and others | Yes |
@@ -173,7 +173,7 @@ The same letters and numbers mean the file arrived unchanged.
 | Temperatures | Depends on the computer | Graphics only, when the driver reports it | Depends on the computer |
 | Open at login | Yes | Yes | Yes |
 
-In the upcoming 0.1.1 release, Deskmood remembers each Windows monitor by its device path. You can rearrange displays or unplug one before restoring. Deskmood restores its picture when it reconnects and leaves newer manual choices alone. An older installation can only restore the shared picture it originally saved.
+Deskmood remembers each Windows monitor by its device path. You can rearrange displays or unplug one before restoring. Deskmood restores its picture when it reconnects and leaves newer manual choices alone. An older installation can only restore the shared picture it originally saved.
 
 When Deskmood cannot put a wallpaper back, it says so and you choose it again in the system settings. The app's home page lists what works on your own computer, so you do not have to guess.
 

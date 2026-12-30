@@ -6,6 +6,10 @@ _Last updated 2026-12-30._
 
 Windows and Ubuntu 0.1.1 and website 0.2.2 went live at 86c8828. Website 0.2.2 keeps Mac on 0.1.0 and verifies the two-platform release separately. Local tests cover missing and unexpected files, owner tag checks and download links. Apple enrollment and a signed Mac release are pending.
 
+## Mac release candidate
+
+Mac 0.1.2 includes the shared desktop changes and wallpaper fit restoration. The separate one-version workflow needs the successful full main trial, reviewed disk image, exact tag and app-release approval. Website 0.2.3 verifies the Mac release before offering it. Both local builds, type checks, lint, 691 tests, audits and layout checks passed. The release guard tests use simulated GitHub responses. Apple notarization is unavailable and users may see a launch warning.
+
 ## Works
 
 - Unreleased Mac builds save scaling, clipping and calibrated fill colour with each display’s original still image. Restore keeps these settings across restarts, backup copies and returning displays. Older records without settings retain the fill-screen fallback. Both builds, type checks, lint, 686 tests, both audits and light and dark layout checks passed locally. A read-only AppKit check built restore settings for two displays. Actual changes on a physical Mac remain untested. To verify, use the same picture with different fits and colours on two screens, apply a look, restart and restore with one screen disconnected. Reconnect and compare both displays.
@@ -82,7 +86,7 @@ These four reports were open on 27 December. See Works above for the fixes inclu
 
 ## Next
 
-1. Check the updater on a drive that cannot store download security information. Keep Mac publishing on hold until signing is verified.
+1. Check the updater on a drive that cannot store download security information. Track Apple enrollment for the next signed Mac release.
 2. Ask the owner about a rate limit for `/api/tally` in Vercel's firewall.
 3. Try the app on real Windows computers with Intel and AMD hardware.
 

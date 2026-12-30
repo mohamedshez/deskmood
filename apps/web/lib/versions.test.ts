@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CHECKSUMS_FILE, DOWNLOADS } from '@deskmood/core';
-import { checkTag, downloadVersion, publishedVersion, waitUntilLive } from '../../../tools/site-version.mjs';
+import { checkMacRelease, checkTag, downloadVersion, publishedVersion, waitUntilLive } from '../../../tools/site-version.mjs';
 
 const read = (file: string) => JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8'));
 
@@ -47,7 +47,18 @@ describe('the checks around an upload', () => {
   const names = [...Object.values(DOWNLOADS).map(({ file }) => file), CHECKSUMS_FILE];
   const release = (files: string[], tag_name = 'v0.1.0') => ({ tag_name, assets: files.map((name) => ({ name, state: 'uploaded' })) });
 
-  it('keeps Mac on the last complete release and verifies both sets of files', async () => {
+  it('requires a public Mac release with its own image and checksum list', () => {
+    const mac = DOWNLOADS['mac-arm64'].file;
+    const valid = release([mac, CHECKSUMS_FILE], 'v0.1.2');
+    expect(() => checkMacRelease(valid)).not.toThrow();
+    for (const invalid of [null, { ...valid, draft: true }, { ...valid, prerelease: true },
+      release([mac], 'v0.1.2'), release([CHECKSUMS_FILE], 'v0.1.2'), release(names, 'v0.1.2'),
+      release([mac, CHECKSUMS_FILE], 'v0.1.0'), { ...valid, assets: valid.assets.map((a) => ({ ...a, state: 'starter' })) }]) {
+      expect(() => checkMacRelease(invalid)).toThrow(/Mac 0.1.2/);
+    }
+  });
+
+  it('selects separate Mac and Windows/Ubuntu downloads and checksums', async () => {
     const mac = DOWNLOADS['mac-arm64'].file;
     const full = release(names);
     const files = names.filter((file) => file !== mac);
@@ -62,9 +73,9 @@ describe('the checks around an upload', () => {
     const version = downloadVersion(full, split);
     expect(version).toBe('0.1.1');
     const site = await built(version ?? undefined);
-    expect(await site.GET().json()).toMatchObject({ app: '0.1.1', mac: '0.1.0' });
-    expect(site.installerLink(mac)).toContain('/v0.1.0/' + mac);
-    expect(site.macChecksumLink).toContain('/v0.1.0/' + CHECKSUMS_FILE);
+    expect(await site.GET().json()).toMatchObject({ app: '0.1.1', mac: '0.1.2' });
+    expect(site.installerLink(mac)).toContain('/v0.1.2/' + mac);
+    expect(site.macChecksumLink).toContain('/v0.1.2/' + CHECKSUMS_FILE);
     for (const file of files) expect(site.installerLink(file)).toContain('/v0.1.1/' + file);
   });
 
