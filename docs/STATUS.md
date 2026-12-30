@@ -2,13 +2,9 @@
 
 _Last updated 2026-12-30._
 
-## Published versions
+## Downloads
 
-Windows and Ubuntu 0.1.1 and website 0.2.2 went live at 86c8828. Website 0.2.2 keeps Mac on 0.1.0 and verifies the two-platform release separately. Local tests cover missing and unexpected files, owner tag checks and download links. Apple enrollment and a signed Mac release are pending.
-
-## Mac release candidate
-
-Mac 0.1.2 includes the shared desktop changes and wallpaper fit restoration. The separate one-version workflow needs the successful full main trial, reviewed disk image, exact tag and app-release approval. Website 0.2.3 verifies the Mac release before offering it. Both local builds, type checks, lint, 691 tests, audits and layout checks passed. The release guard tests use simulated GitHub responses. Apple notarization is unavailable and users may see a launch warning.
+Website 0.2.3 offered Mac 0.1.2 and Windows and Ubuntu 0.1.1 separately. Website 0.2.4 uses the complete 0.1.2 release once GitHub marks it Latest. All three installers come from [the same trial](https://github.com/mohamedshez/deskmood/actions/runs/52733565589) at 07de346. The Mac build has an ad hoc signature and no Apple notarization. macOS may block it.
 
 ## Draft per-monitor drawing
 
