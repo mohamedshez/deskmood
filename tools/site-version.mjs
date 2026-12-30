@@ -21,6 +21,26 @@ export function publishedVersion(release) {
   return version;
 }
 
+// The 0.1.0 updater assumes every "latest" release supports every system.
+// Look up the two-platform release separately and validate both sources.
+export function downloadVersion(latest, split) {
+  const full = publishedVersion(latest);
+  if (full !== '0.1.0' || !split || split.draft || split.prerelease) return full;
+  if (split.tag_name !== 'v0.1.1') throw new Error('Expected the Windows and Ubuntu release v0.1.1.');
+  const files = split.assets.filter(({ state }) => state === 'uploaded').map(({ name }) => name).sort();
+  const expected = [DOWNLOADS['windows-x64'].file, DOWNLOADS['linux-x64'].file, CHECKSUMS_FILE].sort();
+  if (files.length !== expected.length || files.some((file, i) => file !== expected[i])) {
+    throw new Error('Expected only the Windows and Ubuntu installers and their checksums.');
+  }
+  return '0.1.1';
+}
+
+async function currentDownloads() {
+  const latest = await github('releases/latest');
+  const split = latest?.tag_name === 'v0.1.0' ? await github('releases/tags/v0.1.1') : null;
+  return downloadVersion(latest, split);
+}
+
 /** A version belongs to one commit. The same commit may be uploaded again, for example after a new app release. */
 export function checkTag(tag, ref, commit) {
   if (ref && ref.object.sha !== commit) {
@@ -37,8 +57,8 @@ export async function waitUntilLive(expected, { fetch = globalThis.fetch, pause 
     try {
       const response = await fetch(`${BRAND.site}/version.json`, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
       if (response.ok) {
-        const { website, app, commit } = await response.json();
-        seen = JSON.stringify({ website, app, commit });
+        const { website, app, commit, mac } = await response.json();
+        seen = JSON.stringify({ website, app, commit, mac });
         if (seen === wanted) return;
       } else seen = `an error (${response.status})`;
     } catch (error) {
@@ -72,9 +92,9 @@ async function verify() {
   const [main, tag, release] = await Promise.all([
     github('git/ref/heads/main'),
     github(`git/ref/tags/web-v${website}`),
-    github('releases/latest'),
+    currentDownloads(),
   ]);
-  verifyDeployment({ sha, main: main?.object.sha, tag: tag?.object.sha, app, latest: publishedVersion(release) });
+  verifyDeployment({ sha, main: main?.object.sha, tag: tag?.object.sha, app, latest: release });
 }
 
 async function prepare() {
@@ -83,7 +103,8 @@ async function prepare() {
   const tag = `web-v${website}`;
   const ref = await github(`git/ref/tags/${tag}`);
   checkTag(tag, ref, GITHUB_SHA);
-  const app = publishedVersion(await github('releases/latest'));
+  const app = await currentDownloads();
+  if (app === '0.1.1') appendFileSync(GITHUB_STEP_SUMMARY, 'Windows and Ubuntu 0.1.1, Mac 0.1.0\n');
   const commit = GITHUB_SHA.slice(0, 7);
   appendFileSync(GITHUB_OUTPUT, `app=${app ?? ''}\ncommit=${commit}\n`);
   appendFileSync(GITHUB_STEP_SUMMARY, `Website ${website}, ${app ? `app ${app}` : 'no app published yet'}, commit ${commit}\n\n`);
@@ -105,7 +126,7 @@ if (import.meta.main) {
   try {
     if (process.argv[2] === 'prepare') await prepare();
     else if (process.argv[2] === 'verify') await verify();
-    else if (process.argv[2] === 'confirm') await waitUntilLive({ website, app: APP || null, commit: COMMIT });
+    else if (process.argv[2] === 'confirm') await waitUntilLive({ website, app: APP || null, commit: COMMIT, mac: APP === '0.1.1' ? '0.1.0' : undefined });
     else throw new Error('Say prepare, verify or confirm.');
   } catch (error) {
     console.error(`::error::${error.message}`);

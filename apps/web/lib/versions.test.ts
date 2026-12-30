@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CHECKSUMS_FILE, DOWNLOADS } from '@deskmood/core';
-import { checkTag, publishedVersion, waitUntilLive } from '../../../tools/site-version.mjs';
+import { checkTag, downloadVersion, publishedVersion, waitUntilLive } from '../../../tools/site-version.mjs';
 
 const read = (file: string) => JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8'));
 
@@ -46,6 +46,27 @@ it('has one app version, and a lock file that agrees with every package', () => 
 describe('the checks around an upload', () => {
   const names = [...Object.values(DOWNLOADS).map(({ file }) => file), CHECKSUMS_FILE];
   const release = (files: string[], tag_name = 'v0.1.0') => ({ tag_name, assets: files.map((name) => ({ name, state: 'uploaded' })) });
+
+  it('keeps Mac on the last complete release and verifies both sets of files', async () => {
+    const mac = DOWNLOADS['mac-arm64'].file;
+    const full = release(names);
+    const files = names.filter((file) => file !== mac);
+    const split = release(files, 'v0.1.1');
+    expect(downloadVersion(full, null)).toBe('0.1.0');
+    expect(downloadVersion(full, { ...split, draft: true })).toBe('0.1.0');
+    expect(downloadVersion(full, { ...split, prerelease: true })).toBe('0.1.0');
+    expect(downloadVersion(release(names, 'v0.1.2'), split)).toBe('0.1.2');
+    expect(() => downloadVersion(release(files), split)).toThrow(mac);
+    expect(() => downloadVersion(full, release(names, 'v0.1.1'))).toThrow();
+    for (const file of files) expect(() => downloadVersion(full, release(files.filter((n) => n !== file), 'v0.1.1'))).toThrow();
+    const version = downloadVersion(full, split);
+    expect(version).toBe('0.1.1');
+    const site = await built(version ?? undefined);
+    expect(await site.GET().json()).toMatchObject({ app: '0.1.1', mac: '0.1.0' });
+    expect(site.installerLink(mac)).toContain('/v0.1.0/' + mac);
+    expect(site.macChecksumLink).toContain('/v0.1.0/' + CHECKSUMS_FILE);
+    for (const file of files) expect(site.installerLink(file)).toContain('/v0.1.1/' + file);
+  });
 
   it('takes the version of a complete release only', () => {
     expect(publishedVersion(null)).toBeNull();

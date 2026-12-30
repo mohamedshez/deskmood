@@ -8,12 +8,13 @@ import { join } from 'node:path';
 import { BRAND, CHECKSUMS_FILE, DOWNLOADS } from '../packages/core/src/brand.ts';
 
 const [folder, notesFile] = process.argv.slice(2);
-const downloads = Object.values(DOWNLOADS);
+const split = process.env.SPLIT === 'true';
+const downloads = split ? [DOWNLOADS['windows-x64'], DOWNLOADS['linux-x64']] : Object.values(DOWNLOADS);
 const expected = downloads.map(({ file }) => file).sort();
 const found = readdirSync(folder)
   .filter((file) => file !== CHECKSUMS_FILE)
   .sort();
-if (found.join() !== expected.join()) {
+if (found.length !== expected.length || found.some((name, index) => name !== expected[index])) {
   console.error(`Expected ${expected.join(', ')} but found ${found.join(', ') || 'nothing'}.`);
   process.exit(1);
 }
@@ -28,7 +29,7 @@ const notes = `${BRAND.tagline}
 
 ${downloads.map(({ file, label, needs }) => `- **${label}** (${needs}): \`${file}\``).join('\n')}
 
-Every installer was installed and opened by GitHub on its own kind of system before this release was made.
+${split ? 'Mac users can continue to download [version 0.1.0](' + BRAND.repoUrl + '/releases/tag/v0.1.0). This release is for Windows and Ubuntu only.\n\n' : ''}Every installer was installed and opened by GitHub on its own kind of system before this release was made.
 
 Windows may warn you about the unsigned Windows installer. The [README](${BRAND.repoUrl}#first-open) says what you will see and what to do. \`${CHECKSUMS_FILE}\` lets you check that a download arrived unchanged.
 `;
