@@ -10,6 +10,10 @@ Windows and Ubuntu 0.1.1 and website 0.2.2 went live at 86c8828. Website 0.2.2 k
 
 Mac 0.1.2 includes the shared desktop changes and wallpaper fit restoration. The separate one-version workflow needs the successful full main trial, reviewed disk image, exact tag and app-release approval. Website 0.2.3 verifies the Mac release before offering it. Both local builds, type checks, lint, 691 tests, audits and layout checks passed. The release guard tests use simulated GitHub responses. Apple notarization is unavailable and users may see a launch warning.
 
+## Draft per-monitor drawing
+
+Unreleased. macOS and Windows report pixel sizes alongside display IDs. Matching resolutions share one drawing. GNOME uses a clipped span across the virtual desktop and falls back to one image for mirrored or oversized layouts. Photos are left alone. Local builds, type checks, lint, both audits, layouts and 699 tests passed. Browser checks rendered seven sizes and compared both tiles against standalone images for eight looks. Physical multi-monitor application remains untested.
+
 ## Works
 
 - Unreleased Mac builds save scaling, clipping and calibrated fill colour with each display’s original still image. Restore keeps these settings across restarts, backup copies and returning displays. Older records without settings retain the fill-screen fallback. Both builds, type checks, lint, 686 tests, both audits and light and dark layout checks passed locally. A read-only AppKit check built restore settings for two displays. Actual changes on a physical Mac remain untested. To verify, use the same picture with different fits and colours on two screens, apply a look, restart and restore with one screen disconnected. Reconnect and compare both displays.

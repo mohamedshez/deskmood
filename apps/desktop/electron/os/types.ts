@@ -11,7 +11,11 @@ export const macFitSchema = z.object({
 /** What fills one screen. On Ubuntu the first entry is the light picture and the second the dark one. */
 export type Picture = { kind: 'file'; file: string; macFit?: z.infer<typeof macFitSchema> | undefined } | { kind: 'colour' } | { kind: 'unknown' };
 
+export const dimensions = z.object({ width: z.number().int().positive(), height: z.number().int().positive() });
+
 export type Wallpaper = {
+  /** Live pixel sizes by native display ID. Never persisted with the original pictures. */
+  sizes?: Map<string, z.infer<typeof dimensions>>;
   pictures: Picture[];
   /**
    * Which display each picture belongs to, in the same order, on systems with a picture per display.

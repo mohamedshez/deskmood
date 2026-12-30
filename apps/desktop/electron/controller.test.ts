@@ -59,7 +59,7 @@ vi.mock('./look/renderer', () => ({
     render = async () => pngOf(100, 50);
   },
 }));
-vi.mock('./screens', () => ({ largestScreen: () => ({ width: 100, height: 50 }) }));
+vi.mock('./screens', () => ({ screenLayout: () => ({ key: 'test', separate: false }), largestScreen: () => ({ width: 100, height: 50 }) }));
 vi.mock('./outside', () => ({ outsideCalls: () => ({}) }));
 
 const first = BUILT_IN_LOOKS[0] as Look;

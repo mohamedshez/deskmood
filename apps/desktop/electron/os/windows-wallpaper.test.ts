@@ -43,6 +43,16 @@ function desktop() {
 }
 
 describe('Windows monitor wallpapers', () => {
+  it('reads physical monitor dimensions by device path', async () => {
+    const wide = { width: 3840, height: 2160 };
+    const rotated = { width: 1440, height: 2560 };
+    const system = windows(async () => JSON.stringify({
+      monitors: [{ screen: right, file: null, size: rotated }, { screen: left, file: 'left.png', size: wide }],
+      position: 4, kind: 0,
+    }));
+    expect((await system.getWallpaper()).sizes).toEqual(new Map([[left, wide], [right, rotated]]));
+  });
+
   it('restores by device path across restart and display reordering', async () => {
     const { system, original, shown, screens, open, apply, positions } = desktop();
     expect((await system.getWallpaper()).screens).toEqual([left, right]);

@@ -1,9 +1,11 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
 import { BUILT_IN_LOOKS, WIDGET_IDS, type Look, type Result } from '@deskmood/core';
 import type { Bridge } from './bridge';
 import type { Controller } from './controller';
 import { isInside } from './files';
+import { pngSize } from './look/drawings';
+import { bounded, resolution } from './look/layout';
 import { coresInWords, hardwareInWords } from './monitor/hardware/summary';
 import type { DesktopSystem, Wallpaper } from './os/types';
 import { platform } from './os';
@@ -147,8 +149,14 @@ async function tryRealChange(controller: Controller, system: DesktopSystem, chec
     must(await controller.calls.updateSettings({ apply: { wallpaper: true, systemAppearance: withAppearance } }));
     must(await controller.calls.applyLook(look.id));
     const { folder } = controller.drawings;
-    const isDrawn = (found: Wallpaper) => files(found).every((file) => isInside(folder, file));
-    const took = await untilWallpaper(system, isDrawn, `It was ${listed(files(original))}. The system does not report the new wallpaper.`);
+    const isDrawn = (found: Wallpaper) => files(found).every((file, index) => {
+      if (!isInside(folder, file)) return false;
+      const expected = found.sizes?.get(found.screens?.[index] ?? '');
+      if (!expected) return true;
+      const actual = pngSize(readFileSync(file));
+      return actual !== null && resolution(actual) === resolution(bounded(expected));
+    });
+    const took = await untilWallpaper(system, isDrawn, `It was ${listed(files(original))}. The system does not report the new wallpaper at the expected resolution.`);
     if (withAppearance && (await system.getAppearance()).mode !== look.mode) throw new Error(`The system did not change to ${look.mode} mode.`);
     const scope = original.screens ? `Per-monitor IDs: ${original.screens.length}.` : 'Shared wallpaper.';
     return `${scope} The system reports the drawn wallpaper${withAppearance ? ` and ${look.mode} mode` : ''}, ${took}.`;

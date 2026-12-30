@@ -101,7 +101,13 @@ export type UpdateInfo = {
   asset: { name: string; bytes: number } | null;
 };
 
-export type RenderRequest = { id: string; look: Look; width: number; height: number };
+export type RenderRequest = {
+  id: string;
+  look: Look;
+  width: number;
+  height: number;
+  tiles?: { x: number; y: number; width: number; height: number }[];
+};
 export type SoundRequest = { event: SoundEvent; cue: Cue; volume: number };
 
 /** A shallow patch. Nested objects in `widgets`, `sounds` and `apply` are merged; arrays are replaced. */

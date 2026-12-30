@@ -5,7 +5,7 @@ import type { Run } from './run';
 import type { Wallpaper } from './types';
 
 type Settings = { scaling?: number; clipping?: boolean; fill?: number[] };
-type Screen = { id: number; file: string | null; settings?: Settings };
+type Screen = { id: number; size?: { width: number; height: number }; file: string | null; settings?: Settings };
 
 const text = (value: string | null) => ({ isNil: () => value === null, value });
 
@@ -23,7 +23,7 @@ function runScript(source: string, screens: Screen[], args: string[] = []): stri
     NSScreen: {
       screens: {
         count: screens.length,
-        objectAtIndex: (index: number) => ({ screen: screens[index], deviceDescription: { objectForKey: () => ({ value: screens[index]?.id }) } }),
+        objectAtIndex: (index: number) => ({ screen: screens[index], convertRectToBacking: () => ({ size: screens[index]?.size }), deviceDescription: { objectForKey: () => ({ value: screens[index]?.id }) } }),
       },
     },
     NSWorkspace: {
@@ -65,6 +65,13 @@ const system = (screens: Screen[]) => {
 const file = (name: string) => ({ kind: 'file', file: name }) as const;
 
 describe('wallpapers of several displays', () => {
+  it('pairs backing pixels with persistent IDs independently of screen order', async () => {
+    const wide = { width: 3440, height: 1440 };
+    const retina = { width: 3024, height: 1964 };
+    const result = await system([{ id: 2, file: null, size: wide }, { id: 1, file: '/photo.png', size: retina }]).getWallpaper();
+    expect(result.sizes).toEqual(new Map([['uuid-1', retina], ['uuid-2', wide]]));
+  });
+
   it('restores scaling, clipping and calibrated fill per display after reordering', async () => {
     const fit = { scaling: 0, clipping: false, fill: [0, 0.25, 0.8, 1] };
     const centre = { scaling: 2, clipping: false };
