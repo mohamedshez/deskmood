@@ -1,7 +1,7 @@
 import { BRAND } from '@deskmood/core';
 import { z } from 'zod';
 import type { Run } from './run';
-import { macFitSchema, uniqueSorted, type DesktopSystem, type Picture } from './types';
+import { dimensions, macFitSchema, uniqueSorted, type DesktopSystem, type Picture } from './types';
 
 const OSASCRIPT = '/usr/bin/osascript';
 /** Long enough for someone to read and answer the permission question macOS shows. */
@@ -46,7 +46,8 @@ function run() {
   for (let i = 0; i < screens.count; i++) {
     const screen = screens.objectAtIndex(i);
     const url = $.NSWorkspace.sharedWorkspace.desktopImageURLForScreen(screen);
-    found.push({ screen: displayId(screen), file: url.isNil() ? null : ObjC.unwrap(url.path), macFit: readFit(screen) });
+    const size = screen.convertRectToBacking(screen.frame).size;
+    found.push({ screen: displayId(screen), size, file: url.isNil() ? null : ObjC.unwrap(url.path), macFit: readFit(screen) });
   }
   return JSON.stringify(found);
 }`;
@@ -112,7 +113,7 @@ const NO_OPTIONS: Record<string, string> = {};
 
 const foundFile = z.string().nullable();
 /** Each entry names its display. A plain list of files is understood too. */
-const foundWallpapers = z.union([z.array(z.object({ screen: z.string(), file: foundFile, macFit: macFitSchema.optional() })), z.array(foundFile)]);
+const foundWallpapers = z.union([z.array(z.object({ screen: z.string(), size: dimensions.optional(), file: foundFile, macFit: macFitSchema.optional() })), z.array(foundFile)]);
 
 /** Darwin 23 is macOS 14. */
 export function macos(run: Run, darwinMajor: number): DesktopSystem {
@@ -121,13 +122,15 @@ export function macos(run: Run, darwinMajor: number): DesktopSystem {
       const found = foundWallpapers.parse(JSON.parse(await run(OSASCRIPT, script(READ_WALLPAPER))));
       const files = found.map((entry) => (typeof entry === 'object' && entry ? entry.file : entry));
       const screens = found.flatMap((entry) => (typeof entry === 'object' && entry ? [entry.screen] : []));
+      const sizes = new Map<string, { width: number; height: number }>();
+      for (const entry of found) if (typeof entry === 'object' && entry?.size) sizes.set(entry.screen, entry.size);
       const pictures = files.map((file, index): Picture => {
         const entry = found[index];
         const macFit = typeof entry === 'object' && entry?.macFit;
         return file ? { kind: 'file', file, ...(macFit && { macFit }) } : { kind: 'unknown' };
       });
       const hidden = files.length === 0 || files.some((file) => !file || (file === PLACEHOLDER && darwinMajor >= 23));
-      return { pictures, screens: screens.length === files.length ? screens : undefined, options: {}, exact: !hidden };
+      return { pictures, ...(sizes.size && { sizes }), screens: screens.length === files.length ? screens : undefined, options: {}, exact: !hidden };
     },
 
     async setWallpaper({ pictures, screens }) {

@@ -30,7 +30,7 @@ import type { DryRun } from './os/run';
 import type { DesktopSystem } from './os/types';
 import { outsideCalls } from './outside';
 import { done, fail, messageOf, ok } from './result';
-import { largestScreen } from './screens';
+import { largestScreen, screenLayout } from './screens';
 import { mergeSettings } from './settings/merge';
 import { isUsablePicture, pictureTypes } from './settings/picture';
 import { SettingsStore } from './settings/store';
@@ -94,6 +94,7 @@ export class Controller {
       drawings: this.drawings,
       render: (look, size) => this.renderer.render(look, size),
       size: largestScreen,
+      layout: screenLayout,
     });
     this.snapshots = new Snapshots(platform, () => powerMonitor.isOnBatteryPower(), (snapshot) => {
       const first = this.known === null;

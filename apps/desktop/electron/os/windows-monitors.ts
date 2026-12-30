@@ -44,6 +44,23 @@ public static class MonitorWallpaper {
         return ids.ToArray();
     }
 
+    [DllImport("user32.dll")]
+    static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+
+    public static int[] Pixels(string id) {
+        // PowerShell can report scaled logical coordinates. Request per-monitor DPI awareness for this read only.
+        IntPtr previous = IntPtr.Zero;
+        try {
+            try { previous = SetThreadDpiAwarenessContext(new IntPtr(-3)); }
+            catch (EntryPointNotFoundException) { } // Windows 10 before 1607
+            Rect rect;
+            if (desktop.GetMonitorRECT(id, out rect) != 0) throw new InvalidOperationException("Monitor disconnected.");
+            return new int[] { rect.Right - rect.Left, rect.Bottom - rect.Top };
+        } finally {
+            if (previous != IntPtr.Zero) SetThreadDpiAwarenessContext(previous);
+        }
+    }
+
     public static string Read(string id) {
         string file;
         desktop.GetWallpaper(id, out file);
@@ -70,7 +87,8 @@ $ProgressPreference = 'SilentlyContinue'
 ${monitors}
 $kind = Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Wallpapers' -ErrorAction SilentlyContinue
 $connected = @(foreach ($id in [MonitorWallpaper]::Connected()) {
-  @{ screen = $id; file = [MonitorWallpaper]::Read($id) }
+  $pixels = [MonitorWallpaper]::Pixels($id)
+  @{ screen = $id; file = [MonitorWallpaper]::Read($id); size = @{ width = $pixels[0]; height = $pixels[1] } }
 })
 if ($connected.Count -eq 0) { throw 'Windows did not report a connected monitor.' }
 @{ monitors = $connected; position = [MonitorWallpaper]::Position(); kind = $kind.BackgroundType } | ConvertTo-Json -Depth 4 -Compress

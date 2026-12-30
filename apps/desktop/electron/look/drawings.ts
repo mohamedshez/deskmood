@@ -3,6 +3,12 @@ import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { writeAtomic } from '../files';
 
+export type Drawing = { file: string; bySize?: Map<string, string>; spanned?: boolean };
+
+export function filesOf(drawing: Drawing): string[] {
+  return drawing.bySize ? [...drawing.bySize.values()] : [drawing.file];
+}
+
 /** macOS keeps the old file on desktop spaces that were not visible, so the last few drawings stay. */
 const KEEP = 5;
 

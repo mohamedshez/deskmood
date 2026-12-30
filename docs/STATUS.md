@@ -6,6 +6,10 @@ _Last updated 2026-12-30._
 
 Website 0.2.3 offered Mac 0.1.2 and Windows and Ubuntu 0.1.1 separately. Website 0.2.4 uses the complete 0.1.2 release once GitHub marks it Latest. All three installers come from [the same trial](https://github.com/mohamedshez/deskmood/actions/runs/52733565589) at 07de346. The Mac build has an ad hoc signature and no Apple notarization. macOS may block it.
 
+## Draft per-monitor drawing
+
+Unreleased. macOS and Windows report pixel sizes alongside display IDs. Matching resolutions share one drawing. GNOME uses a clipped span across the virtual desktop and falls back to one image for mirrored or oversized layouts. Photos are left alone. Local builds, type checks, lint, both audits, layouts and 699 tests passed. Browser checks rendered seven sizes and compared both tiles against standalone images for eight looks. Physical multi-monitor application remains untested.
+
 ## Works
 
 - Unreleased Mac builds save scaling, clipping and calibrated fill colour with each display’s original still image. Restore keeps these settings across restarts, backup copies and returning displays. Older records without settings retain the fill-screen fallback. Both builds, type checks, lint, 686 tests, both audits and light and dark layout checks passed locally. A read-only AppKit check built restore settings for two displays. Actual changes on a physical Mac remain untested. To verify, use the same picture with different fits and colours on two screens, apply a look, restart and restore with one screen disconnected. Reconnect and compare both displays.

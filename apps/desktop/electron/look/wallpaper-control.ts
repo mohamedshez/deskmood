@@ -62,10 +62,10 @@ export class WallpaperControl {
   }
 
   /** A successful explicit choice takes back control. A restore releases only the screens it restored. */
-  save(screens: string[], file?: string): void {
-    const next = file === undefined ? null : { file, stamp: stamp(file) };
-    for (const screen of screens) {
-      if (next) this.last.set(screen, next);
+  save(screens: string[], files?: string[]): void {
+    for (const [index, screen] of screens.entries()) {
+      const file = files?.[index];
+      if (file) this.last.set(screen, { file, stamp: stamp(file) });
       else this.last.delete(screen);
     }
     if (this.last.size) writeAtomic(this.file, JSON.stringify([...this.last]));

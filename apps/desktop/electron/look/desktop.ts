@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { writeAtomic } from '../files';
 import type { Appearance, DesktopSystem } from '../os/types';
 import { attempt, fail, messageOf, ok } from '../result';
-import type { Drawings } from './drawings';
+import { filesOf, type Drawing, type Drawings } from './drawings';
+import { bounded, resolution, type Layout } from './layout';
 import type { OriginalStore } from './original';
 import type { Size } from './renderer';
 
@@ -20,6 +21,7 @@ type Parts = {
   drawings: Drawings;
   render: (look: Look, size: Size) => Promise<Uint8Array>;
   size: () => Size;
+  layout?: () => Layout;
 };
 
 const NOTHING: Allowed = { wallpaper: false, systemAppearance: false };
@@ -87,19 +89,17 @@ export class Desktop {
     this.asked = key;
     const partsNow = () => (target.fromRule ? allowed : either(allowed, this.shown.due));
     return attempt(async () => {
-      const drawn = partsNow().wallpaper && !target.picture && target.look ? await this.draw(target.look) : null;
+      const rendered = partsNow().wallpaper && !target.picture && target.look ? await this.draw(target.look) : null;
       return this.inTurn(async () => {
-        if (generation !== this.generation) {
-          if (drawn) this.parts.drawings.remove(drawn);
-          return fail(SUPERSEDED);
-        }
+        if (generation !== this.generation) return fail(SUPERSEDED);
+        const drawn = rendered ? rendered() : null;
         const parts = partsNow();
         const { due } = this.shown;
         // Counts from the start, because the rule may end while its look is still being put on.
         if (target.fromRule) this.shown = { ...this.shown, due: either(allowed, due) };
         try {
           const painted = await this.change(parts.wallpaper ? (target.picture ?? drawn) : null, parts.systemAppearance ? target.look : null, automatic);
-          if (!painted && drawn) this.parts.drawings.remove(drawn);
+          if (!painted && drawn) for (const file of filesOf(drawn)) this.parts.drawings.remove(file);
         } catch (error) {
           this.shown = { ...this.shown, due };
           throw error;
@@ -138,11 +138,35 @@ export class Desktop {
     }
   }
 
-  private async draw(look: Look): Promise<string> {
-    return this.parts.drawings.save(await this.parts.render(look, this.parts.size()));
+  /** Save only once this request owns the queue. An older change may still be pruning files. */
+  private async draw(look: Look): Promise<() => Drawing> {
+    const { system, render, drawings } = this.parts;
+    const layout = this.parts.layout?.();
+    const sizes = layout?.separate ? (await system.getWallpaper()).sizes : undefined;
+    if (!sizes?.size) {
+      const png = await render(look, layout?.span ?? this.parts.size());
+      return () => ({ file: drawings.save(png), spanned: Boolean(layout?.span) });
+    }
+
+    // Render sequentially so only one large canvas is needed at a time.
+    const images = new Map<string, Uint8Array>();
+    for (const size of sizes.values()) {
+      const key = resolution(size);
+      if (!images.has(key)) images.set(key, await render(look, bounded(size)));
+    }
+    return () => {
+      const bySize = new Map<string, string>();
+      try {
+        for (const [key, png] of images) bySize.set(key, drawings.save(png));
+        return { file: bySize.values().next().value!, bySize };
+      } catch (error) {
+        for (const file of bySize.values()) drawings.remove(file);
+        throw error;
+      }
+    };
   }
 
-  private async change(wallpaper: string | null, mode: Look | null, automatic: boolean): Promise<boolean> {
+  private async change(wallpaper: string | Drawing | null, mode: Look | null, automatic: boolean): Promise<boolean> {
     const { system, original, drawings } = this.parts;
     if (!wallpaper && !mode) return false;
     try {
@@ -178,10 +202,11 @@ export class Desktop {
     }
   }
 
-  private async tidy(current: string, drawings: Drawings): Promise<void> {
+  private async tidy(current: string | Drawing, drawings: Drawings): Promise<void> {
     try {
       const { pictures } = await this.parts.system.getWallpaper();
-      drawings.prune([current, ...pictures.flatMap((p) => (p.kind === 'file' ? [p.file] : []))]);
+      const files = typeof current === 'string' ? [current] : filesOf(current);
+      drawings.prune([...files, ...pictures.flatMap((p) => (p.kind === 'file' ? [p.file] : []))]);
     } catch {
       // Old drawings only take up a little space. The next change tries again.
     }
@@ -196,8 +221,8 @@ export class Desktop {
   /** The screen size matters to a drawing, but not to the user's own picture. */
   private keyOf({ look, picture: file }: Target): string | null {
     if (!look && !file) return null;
-    const { width, height } = this.parts.size();
-    return JSON.stringify([file ?? `${width}x${height}`, look && { ...look, name: '' }]);
+    const key = file ?? this.parts.layout?.().key ?? resolution(this.parts.size());
+    return JSON.stringify([key, look && { ...look, name: '' }]);
   }
 
   /** Keeps what is on the desktop for the next start. Without a key, nothing of ours has to be there. */

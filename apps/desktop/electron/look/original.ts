@@ -6,6 +6,8 @@ import { fileTime, isInside, writeAtomic } from '../files';
 import { macFitSchema, picture, type Appearance, type DesktopSystem, type Picture, type Wallpaper } from '../os/types';
 import { messageOf } from '../result';
 import { readSaved } from '../settings/saved-file';
+import type { Drawing } from './drawings';
+import { resolution } from './layout';
 import { displays, WallpaperControl } from './wallpaper-control';
 
 const savedPicture = z.discriminatedUnion('kind', [
@@ -130,7 +132,7 @@ export class OriginalStore {
   }
 
   /** A manual picture becomes the new restore point only when the user explicitly replaces it. */
-  async applyWallpaper(system: DesktopSystem, file: string, automatic: boolean): Promise<boolean> {
+  async applyWallpaper(system: DesktopSystem, source: string | Drawing, automatic: boolean): Promise<boolean> {
     const before = this.current;
     if (!before) throw new Error('The original desktop has not been recorded.');
     const control = new WallpaperControl(this.controlFile);
@@ -142,6 +144,14 @@ export class OriginalStore {
       return false;
     }
 
+    const { file, bySize, spanned } = typeof source === 'string' ? { file: source } : source;
+    const files = targets.map((screen) => {
+      if (!bySize) return file;
+      const size = found.sizes?.get(screen);
+      const drawn = size && bySize.get(resolution(size));
+      if (!drawn) throw new Error('The displays changed while drawing. Try applying the look again.');
+      return drawn;
+    });
     const now = new Date();
     const previous = before.wallpaper;
     let wallpaper = before.changed.wallpaper ? this.withNewDisplays(identifyShared(previous, found), found, now) : this.savedWallpaper(found, now);
@@ -163,12 +173,13 @@ export class OriginalStore {
     }
     this.markChanged('wallpaper', file);
     const next = picture(file);
+    if (spanned) next.options = { fit: 'spanned' };
     if (found.screens) {
       next.screens = targets;
-      next.pictures = targets.map(() => ({ kind: 'file', file }));
+      next.pictures = files.map((name) => ({ kind: 'file', file: name }));
     }
     await system.setWallpaper(next);
-    control.save(targets, file);
+    control.save(targets, files);
     return true;
   }
 

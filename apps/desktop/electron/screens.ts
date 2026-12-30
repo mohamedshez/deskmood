@@ -1,16 +1,10 @@
-import { screen, type Display } from 'electron';
+import { screen } from 'electron';
+import { layout, physicalSize } from './look/layout';
 import type { Size } from './look/renderer';
 
-const MAX_SIDE = 8192;
+export const screenLayout = () => layout(screen.getAllDisplays(), process.platform === 'linux');
 
-export const physicalSize = ({ size, scaleFactor }: Pick<Display, 'size' | 'scaleFactor'>): Size => {
-  const width = Math.round(size.width * scaleFactor);
-  const height = Math.round(size.height * scaleFactor);
-  const shrink = Math.min(1, MAX_SIDE / Math.max(width, height));
-  return { width: Math.round(width * shrink), height: Math.round(height * shrink) };
-};
-
-/** One drawing serves every screen, so it is made for the one with the most pixels. */
+/** Used for photo warnings and systems that expose a single wallpaper. */
 export function largestScreen(): Size {
   const [largest] = screen
     .getAllDisplays()

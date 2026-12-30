@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Look, RenderRequest } from '@deskmood/core';
 import { pngSize } from './drawings';
 
-export type Size = { width: number; height: number };
+export type Size = Pick<RenderRequest, 'width' | 'height' | 'tiles'>;
 
 const READY_TIMEOUT_MS = 10_000;
 const RENDER_TIMEOUT_MS = 20_000;
@@ -29,15 +29,15 @@ export class Renderer {
     this.markReady();
   }
 
-  async render(look: Look, { width, height }: Size): Promise<Uint8Array> {
+  async render(look: Look, size: Size): Promise<Uint8Array> {
     await within(this.ready, READY_TIMEOUT_MS, 'The control window did not start, so the wallpaper could not be drawn.');
     const id = randomUUID();
     const answer = new Promise<Uint8Array | null>((resolve) => this.waiting.set(id, resolve));
-    this.send({ id, look, width, height });
+    this.send({ id, look, ...size });
     try {
       const png = await within(answer, RENDER_TIMEOUT_MS, 'Drawing the wallpaper took too long.');
-      const size = png && pngSize(png);
-      if (!png || size?.width !== width || size.height !== height) throw new Error('The wallpaper could not be drawn.');
+      const actual = png && pngSize(png);
+      if (!png || actual?.width !== size.width || actual.height !== size.height) throw new Error('The wallpaper could not be drawn.');
       return png;
     } finally {
       this.waiting.delete(id);

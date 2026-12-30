@@ -2,7 +2,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { readMonitors, writeMonitors } from './windows-monitors';
 import type { Run } from './run';
-import { uniqueSorted, type DesktopSystem, type Picture, type Wallpaper } from './types';
+import { dimensions, uniqueSorted, type DesktopSystem, type Picture, type Wallpaper } from './types';
 
 const TIMEOUT_MS = 20_000;
 
@@ -41,7 +41,7 @@ const SET_MONITORS = orReason(writeMonitors);
 const screensSchema = z.array(z.string().trim().min(1)).refine((ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length);
 const positionSchema = z.number().int().min(0).max(5);
 const monitorsSchema = z.object({
-  monitors: z.array(z.object({ screen: z.string(), file: z.string().nullable() })),
+  monitors: z.array(z.object({ screen: z.string(), size: dimensions.optional(), file: z.string().nullable() })),
   position: positionSchema,
   kind: z.number().nullable(),
 });
@@ -116,7 +116,8 @@ export function windows(run: Run, systemRoot = process.env['SystemRoot'] ?? 'C:\
         const { monitors, position, kind } = monitorsSchema.parse(response);
         const screens = screensSchema.parse(monitors.map((monitor) => monitor.screen));
         const pictures = monitors.map(({ file }): Picture => file ? { kind: 'file', file } : { kind: 'colour' });
-        return { screens, pictures, options: { position: String(position) }, exact: (kind ?? 0) < 2 };
+        const sizes = new Map(monitors.flatMap(({ screen, size }) => size ? [[screen, size] as const] : []));
+        return { screens, pictures, ...(sizes.size && { sizes }), options: { position: String(position) }, exact: (kind ?? 0) < 2 };
       }
       const { file, style, tile, kind } = readSchema.parse(response);
       const plain = !file || kind === 1;
