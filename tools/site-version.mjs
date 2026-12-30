@@ -44,12 +44,18 @@ export function checkMacRelease(release) {
   }
 }
 
+export function macDigest(release) {
+  const image = release?.assets.find(asset => asset.name === DOWNLOADS['mac-arm64'].file && asset.state === 'uploaded');
+  return /^sha256:([a-f0-9]{64})$/.exec(image?.digest)?.[1] ?? '';
+}
+
 async function currentDownloads() {
   const latest = await github('releases/latest');
   const split = latest?.tag_name === 'v0.1.0' ? await github('releases/tags/v0.1.1') : null;
   const app = downloadVersion(latest, split);
-  if (app === '0.1.1') checkMacRelease(await github('releases/tags/v0.1.2'));
-  return app;
+  const mac = app === '0.1.1' ? await github('releases/tags/v0.1.2') : latest;
+  if (app === '0.1.1') checkMacRelease(mac);
+  return { app, digest: macDigest(mac) };
 }
 
 /** A version belongs to one commit. The same commit may be uploaded again, for example after a new app release. */
@@ -105,7 +111,8 @@ async function verify() {
     github(`git/ref/tags/web-v${website}`),
     currentDownloads(),
   ]);
-  verifyDeployment({ sha, main: main?.object.sha, tag: tag?.object.sha, app, latest: release });
+  verifyDeployment({ sha, main: main?.object.sha, tag: tag?.object.sha, app, latest: release.app });
+  if (release.digest !== process.env.MAC_SHA256) throw new Error('The Mac download changed. Start a fresh run.');
 }
 
 async function prepare() {
@@ -114,10 +121,10 @@ async function prepare() {
   const tag = `web-v${website}`;
   const ref = await github(`git/ref/tags/${tag}`);
   checkTag(tag, ref, GITHUB_SHA);
-  const app = await currentDownloads();
+  const { app, digest } = await currentDownloads();
   if (app === '0.1.1') appendFileSync(GITHUB_STEP_SUMMARY, 'Windows and Ubuntu 0.1.1, Mac 0.1.2\n');
   const commit = GITHUB_SHA.slice(0, 7);
-  appendFileSync(GITHUB_OUTPUT, `app=${app ?? ''}\ncommit=${commit}\n`);
+  appendFileSync(GITHUB_OUTPUT, `app=${app ?? ''}\ncommit=${commit}\nmac_sha256=${digest}\n`);
   appendFileSync(GITHUB_STEP_SUMMARY, `Website ${website}, ${app ? `app ${app}` : 'no app published yet'}, commit ${commit}\n\n`);
   if (!ref) {
     appendFileSync(GITHUB_STEP_SUMMARY, [

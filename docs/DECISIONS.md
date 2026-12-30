@@ -97,3 +97,11 @@ The owner wants normal first launch without overriding Gatekeeper. For a public 
 The owner requested a Mac build while Apple enrollment is pending. Only version 0.1.2 can use the separate Mac workflow. It accepts a successful owner-run trial of the same main commit, including both interface tests and all three installers. The owner reviews the checksum, tags the commit and approves app-release. The workflow publishes just the tested disk image and its checksum. It cannot access signing secrets. Developer ID signing and notarization remain required by the normal release workflow.
 
 The download page and release notes warn that macOS may block this ad hoc build. Keep the GitHub Latest badge on the last complete release for older updaters. The website verifies both platform releases before deployment.
+
+## 23. First launch without a paid signing subscription (2026-12-30)
+
+Keep Developer ID signing, notarization and the protected publishing workflow available for later. Continue Mac development with ad hoc builds. For the existing unnotarized download, the website can compare a disk image locally with GitHub’s SHA-256 digest. The user decides whether to proceed in macOS. Leave Gatekeeper and quarantine intact. A match establishes only that the file is identical to the release asset.
+
+The free SignPath Foundation application is awaiting review. If accepted, require manual owner approval and verify the Windows installer and app signatures. Otherwise retain the unsigned Windows warning. Do not enrol in paid signing services.
+
+For standalone Ubuntu downloads, plan a detached OpenPGP signature for the .deb and publish the owner-controlled verification key fingerprint independently. Keep the private key out of the repository. If an APT repository is introduced later, sign its release metadata too.

@@ -130,7 +130,7 @@ Not sure which Mac you have? Open the Apple menu and choose **About This Mac**. 
 
 ## First open
 
-**macOS.** Open the `.dmg`, drag Deskmood to Applications and open it there. If macOS cannot verify the app, stop and check for a newer download. The Mac download lacks Developer ID signing and Apple notarization. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+**macOS.** Open the `.dmg`, drag Deskmood to Applications and open it there. If macOS cannot verify the app, [check the download and review the Mac installation steps](https://deskmood.shez.app/download/#mac). The Mac download lacks Developer ID signing and Apple notarization. See [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 **Windows.** Run the installer. If you see "Windows protected your PC", choose **More info**, then **Run anyway**. It installs for your account only and needs no administrator rights. If Smart App Control is on in Windows 11, it blocks unsigned apps with no way past. Turning it off lowers the protection of the whole computer, so we do not suggest doing that for Deskmood.
 

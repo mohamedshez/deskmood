@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { BRAND, CHECKSUMS_FILE, DOWNLOADS } from '@deskmood/core';
+import { MacFileCheck } from '../../components/mac-file-check';
 import { DownloadCards } from '../../components/download-choice';
 import { PageTitle } from '../../components/page-title';
 import { Command, Steps } from '../../components/steps';
@@ -20,6 +21,7 @@ const windows = DOWNLOADS['windows-x64'];
 const ubuntu = DOWNLOADS['linux-x64'];
 
 export default function DownloadPage() {
+  const digest = process.env.NEXT_PUBLIC_MAC_SHA256;
   return (
     <main>
       <PageTitle title="Download">
@@ -36,16 +38,30 @@ export default function DownloadPage() {
             <p>
               Download {BRAND.name} from this page and{' '}
               <a href="#check" className="link font-semibold">check the file</a> before opening it.
-              If macOS cannot verify the app, stop and check for a newer release.
+              If your Mac blocks the app, see <a href="#mac" className="link font-semibold">Mac installation help</a>.
             </p>
           </Fold>
 
           <Fold id="mac" title="Install on a Mac">
             <p className="pt-3">Requires a Mac with Apple silicon and {mac.needs}.</p>
+            {MAC_VERSION && digest && /^[a-f0-9]{64}$/.test(digest) && <MacFileCheck digest={digest} />}
             <Steps>
               <li>Open the file you downloaded and drag {BRAND.name} to Applications.</li>
               <li>Open {BRAND.name} from Applications.</li>
             </Steps>
+            <h3 className="font-semibold">If Apple can’t verify Deskmood</h3>
+            <p>
+              This build isn’t notarized. Cancel if you’re unsure. Only continue if you trust the source and
+              the file matches the published download.
+            </p>
+            <p>
+              After trying to open Deskmood, go to <strong>System Settings → Privacy &amp; Security</strong>.
+              Find Deskmood, choose <strong>Open Anyway</strong> and confirm when macOS asks.
+            </p>
+            <p className="text-small text-muted">
+              If the option is missing, or macOS reports damage or malware, stop. Leave your security settings on.{' '}
+              <a className="link" href="https://support.apple.com/en-us/102445">Read Apple’s guidance</a>
+            </p>
           </Fold>
 
           <Fold id="windows" title="Install on Windows">
