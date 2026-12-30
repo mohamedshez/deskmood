@@ -46,7 +46,11 @@ function must<T>(result: Result<T>): T {
 const files = ({ pictures }: Wallpaper) => pictures.map((p) => (p.kind === 'file' ? p.file : p.kind));
 /** Pair each picture with its monitor so a reordered list cannot hide a swap. */
 const wallpaperKey = (wallpaper: Wallpaper) =>
-  JSON.stringify(files(wallpaper).map((file, i) => [wallpaper.screens?.[i] ?? String(i), file]).sort());
+  JSON.stringify(wallpaper.pictures.map((p, i) => [
+    wallpaper.screens?.[i] ?? String(i),
+    p.kind === 'file' ? p.file : p.kind,
+    p.kind === 'file' ? p.macFit : undefined,
+  ]).sort());
 
 const listed = (found: string[]) => found.join(', ') || 'no displays';
 

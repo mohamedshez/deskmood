@@ -1,12 +1,14 @@
 # Status
 
-_Last updated 2026-12-29._
+_Last updated 2026-12-30._
 
-## Release preparation
+## Published versions
 
-Windows and Ubuntu 0.1.1 have a separate installer selection with the same owner approval and tag checks. Website 0.2.2 keeps Mac on 0.1.0 and verifies the two-platform release separately. Local tests cover missing and unexpected files, owner tag checks and download links. Apple enrollment and a signed Mac release are pending.
+Windows and Ubuntu 0.1.1 and website 0.2.2 went live at 86c8828. Website 0.2.2 keeps Mac on 0.1.0 and verifies the two-platform release separately. Local tests cover missing and unexpected files, owner tag checks and download links. Apple enrollment and a signed Mac release are pending.
 
 ## Works
+
+- Unreleased Mac builds save scaling, clipping and calibrated fill colour with each display’s original still image. Restore keeps these settings across restarts, backup copies and returning displays. Older records without settings retain the fill-screen fallback. Both builds, type checks, lint, 686 tests, both audits and light and dark layout checks passed locally. A read-only AppKit check built restore settings for two displays. Actual changes on a physical Mac remain untested. To verify, use the same picture with different fits and colours on two screens, apply a look, restart and restore with one screen disconnected. Reconnect and compare both displays.
 
 - App 0.1.1 uses Windows monitor device paths to restore each connected monitor’s original still image. Disconnected monitors wait for reconnection. Windows shares the fit setting, so partial changes leave it alone. Both builds, type checking, lint, 678 tests, both audits and headless layout checks passed locally. Ten new tests use simulated Windows responses. On physical hardware, set two different images, apply a look, disconnect one screen, restore, reconnect and check both images. Repeat after changing one image manually. Slideshows and Spotlight still require manual selection.
 

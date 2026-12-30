@@ -3,13 +3,13 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync }
 import path from 'node:path';
 import { z } from 'zod';
 import { fileTime, isInside, writeAtomic } from '../files';
-import { picture, type Appearance, type DesktopSystem, type Picture, type Wallpaper } from '../os/types';
+import { macFitSchema, picture, type Appearance, type DesktopSystem, type Picture, type Wallpaper } from '../os/types';
 import { messageOf } from '../result';
 import { readSaved } from '../settings/saved-file';
 import { displays, WallpaperControl } from './wallpaper-control';
 
 const savedPicture = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('file'), file: z.string(), copy: z.string().nullable(), sha256: z.string().nullable() }),
+  z.object({ kind: z.literal('file'), file: z.string(), macFit: macFitSchema.optional(), copy: z.string().nullable(), sha256: z.string().nullable() }),
   z.object({ kind: z.literal('colour') }),
   z.object({ kind: z.literal('unknown') }),
 ]);
@@ -256,7 +256,13 @@ export class OriginalStore {
       if (existsSync(saved.file) && (saved.sha256 === null || hashOf(saved.file) === saved.sha256)) return { ...saved, copy: null };
       return saved.copy !== null && existsSync(saved.copy) ? { ...saved, file: saved.copy, copy: null } : { kind: 'unknown' };
     });
-    if (pictures.length > 0) await system.setWallpaper({ ...here, pictures: pictures.map((p): Picture => (p.kind === 'file' ? { kind: 'file', file: p.file } : p)) });
+    if (pictures.length > 0) {
+      const restored = pictures.map((p): Picture => {
+        if (p.kind !== 'file') return p;
+        return { kind: 'file', file: p.file, ...(p.macFit && { macFit: p.macFit }) };
+      });
+      await system.setWallpaper({ ...here, pictures: restored });
+    }
     control.save(displays(returned).filter((screen) => !manual.has(screen)));
     // Saved at once, so trying again after a later step failed does not undo what the user chose meanwhile.
     this.save({ ...original, wallpaper: waiting ? away : { ...here, pictures }, changed: { ...original.changed, wallpaper: waiting }, waiting });
@@ -289,7 +295,8 @@ export class OriginalStore {
     return recorded.pictures.every((saved, index) => {
       const shown = now.pictures[index];
       if (saved.kind !== 'file' || shown?.kind !== 'file') return saved.kind === 'colour' && shown?.kind === 'colour';
-      return shown.file === saved.file && hashOf(shown.file) === saved.sha256;
+      return shown.file === saved.file && hashOf(shown.file) === saved.sha256 &&
+        (!saved.macFit || JSON.stringify(shown.macFit) === JSON.stringify(saved.macFit));
     });
   }
 

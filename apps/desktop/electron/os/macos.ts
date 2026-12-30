@@ -1,7 +1,7 @@
 import { BRAND } from '@deskmood/core';
 import { z } from 'zod';
 import type { Run } from './run';
-import { uniqueSorted, type DesktopSystem, type Picture } from './types';
+import { macFitSchema, uniqueSorted, type DesktopSystem, type Picture } from './types';
 
 const OSASCRIPT = '/usr/bin/osascript';
 /** Long enough for someone to read and answer the permission question macOS shows. */
@@ -25,13 +25,28 @@ function displayId(screen) {
 }`;
 
 export const READ_WALLPAPER = `${DISPLAY_ID}
+function readFit(screen) {
+  const options = $.NSWorkspace.sharedWorkspace.desktopImageOptionsForScreen(screen);
+  if (options.isNil()) return;
+  const scaling = options.objectForKey($.NSWorkspaceDesktopImageScalingKey);
+  const clipping = options.objectForKey($.NSWorkspaceDesktopImageAllowClippingKey);
+  const fit = {};
+  if (!scaling.isNil()) fit.scaling = ObjC.unwrap(scaling);
+  if (!clipping.isNil()) fit.clipping = Boolean(ObjC.unwrap(clipping));
+  const fill = options.objectForKey($.NSWorkspaceDesktopImageFillColorKey);
+  if (!fill.isNil()) {
+    const rgb = fill.colorUsingColorSpaceName($.NSCalibratedRGBColorSpace);
+    if (!rgb.isNil()) fit.fill = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent, rgb.alphaComponent];
+  }
+  return fit;
+}
 function run() {
   const screens = $.NSScreen.screens;
   const found = [];
   for (let i = 0; i < screens.count; i++) {
     const screen = screens.objectAtIndex(i);
     const url = $.NSWorkspace.sharedWorkspace.desktopImageURLForScreen(screen);
-    found.push({ screen: displayId(screen), file: url.isNil() ? null : ObjC.unwrap(url.path) });
+    found.push({ screen: displayId(screen), file: url.isNil() ? null : ObjC.unwrap(url.path), macFit: readFit(screen) });
   }
   return JSON.stringify(found);
 }`;
@@ -42,12 +57,20 @@ function run(argv) {
   const files = JSON.parse(argv[0]);
   const ids = argv.length > 1 ? JSON.parse(argv[1]) : null;
   const screens = $.NSScreen.screens;
-  const options = $.NSMutableDictionary.dictionary;
-  options.setObjectForKey($.NSNumber.numberWithInt(3), $.NSWorkspaceDesktopImageScalingKey);
-  options.setObjectForKey($.NSNumber.numberWithBool(true), $.NSWorkspaceDesktopImageAllowClippingKey);
+  const fits = argv.length > 2 ? JSON.parse(argv[2]) : [];
   for (let i = 0; i < screens.count; i++) {
-    const file = ids ? files[ids.indexOf(displayId(screens.objectAtIndex(i)))] : i < files.length ? files[i] : files[0];
+    const index = ids ? ids.indexOf(displayId(screens.objectAtIndex(i))) : i < files.length ? i : 0;
+    const file = files[index];
     if (!file) continue;
+    const fit = fits[index] || { scaling: 3, clipping: true };
+    const options = $.NSMutableDictionary.dictionary;
+    if (fit.scaling !== undefined) options.setObjectForKey($.NSNumber.numberWithInt(fit.scaling), $.NSWorkspaceDesktopImageScalingKey);
+    if (fit.clipping !== undefined) options.setObjectForKey($.NSNumber.numberWithBool(fit.clipping), $.NSWorkspaceDesktopImageAllowClippingKey);
+    if (fit.fill) {
+      const c = fit.fill;
+      const colour = $.NSColor.colorWithCalibratedRedGreenBlueAlpha(c[0], c[1], c[2], c[3]);
+      options.setObjectForKey(colour, $.NSWorkspaceDesktopImageFillColorKey);
+    }
     const error = Ref();
     const done = $.NSWorkspace.sharedWorkspace.setDesktopImageURLForScreenOptionsError(
       $.NSURL.fileURLWithPath(file), screens.objectAtIndex(i), options, error);
@@ -89,7 +112,7 @@ const NO_OPTIONS: Record<string, string> = {};
 
 const foundFile = z.string().nullable();
 /** Each entry names its display. A plain list of files is understood too. */
-const foundWallpapers = z.union([z.array(z.object({ screen: z.string(), file: foundFile })), z.array(foundFile)]);
+const foundWallpapers = z.union([z.array(z.object({ screen: z.string(), file: foundFile, macFit: macFitSchema.optional() })), z.array(foundFile)]);
 
 /** Darwin 23 is macOS 14. */
 export function macos(run: Run, darwinMajor: number): DesktopSystem {
@@ -98,7 +121,11 @@ export function macos(run: Run, darwinMajor: number): DesktopSystem {
       const found = foundWallpapers.parse(JSON.parse(await run(OSASCRIPT, script(READ_WALLPAPER))));
       const files = found.map((entry) => (typeof entry === 'object' && entry ? entry.file : entry));
       const screens = found.flatMap((entry) => (typeof entry === 'object' && entry ? [entry.screen] : []));
-      const pictures = files.map((file): Picture => (file ? { kind: 'file', file } : { kind: 'unknown' }));
+      const pictures = files.map((file, index): Picture => {
+        const entry = found[index];
+        const macFit = typeof entry === 'object' && entry?.macFit;
+        return file ? { kind: 'file', file, ...(macFit && { macFit }) } : { kind: 'unknown' };
+      });
       const hidden = files.length === 0 || files.some((file) => !file || (file === PLACEHOLDER && darwinMajor >= 23));
       return { pictures, screens: screens.length === files.length ? screens : undefined, options: {}, exact: !hidden };
     },
@@ -106,7 +133,11 @@ export function macos(run: Run, darwinMajor: number): DesktopSystem {
     async setWallpaper({ pictures, screens }) {
       const files = pictures.map((p) => (p.kind === 'file' ? p.file : null));
       if (files.every((file) => file === null)) return;
-      await run(OSASCRIPT, script(SET_WALLPAPER, JSON.stringify(files), ...(screens ? [JSON.stringify(screens)] : [])), { changes: true });
+      const fits = pictures.map((p) => p.kind === 'file' ? p.macFit : undefined);
+      const args = [JSON.stringify(files)];
+      if (fits.some(Boolean)) args.push(JSON.stringify(screens ?? null), JSON.stringify(fits));
+      else if (screens) args.push(JSON.stringify(screens));
+      await run(OSASCRIPT, script(SET_WALLPAPER, ...args), { changes: true });
     },
 
     async getAppearance() {
