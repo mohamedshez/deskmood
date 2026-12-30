@@ -47,6 +47,15 @@ describe('the checks around an upload', () => {
   const names = [...Object.values(DOWNLOADS).map(({ file }) => file), CHECKSUMS_FILE];
   const release = (files: string[], tag_name = 'v0.1.0') => ({ tag_name, assets: files.map((name) => ({ name, state: 'uploaded' })) });
 
+  it('serves one complete 0.1.2 release across all systems', async () => {
+    const site = await built(downloadVersion(release(names, 'v0.1.2'), null) ?? undefined, 'abc1234');
+    expect(await site.GET().json()).toEqual({ website: site.WEBSITE_VERSION, app: '0.1.2', commit: 'abc1234' });
+    for (const file of names) {
+      expect(site.installerLink(file)).toBe('https://github.com/mohamedshez/deskmood/releases/download/v0.1.2/' + file);
+      expect(() => downloadVersion(release(names.filter((name) => name !== file), 'v0.1.2'), null)).toThrow(file);
+    }
+  });
+
   it('requires a public Mac release with its own image and checksum list', () => {
     const mac = DOWNLOADS['mac-arm64'].file;
     const valid = release([mac, CHECKSUMS_FILE], 'v0.1.2');
