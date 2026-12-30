@@ -1,5 +1,15 @@
+import { z } from 'zod';
+
+// Stored alongside the file so filtering or reordering displays keeps each fit with its picture.
+const channel = z.number().min(0).max(1);
+export const macFitSchema = z.object({
+  scaling: z.number().int().min(0).max(3).optional(),
+  clipping: z.boolean().optional(),
+  fill: z.tuple([channel, channel, channel, channel]).optional(),
+});
+
 /** What fills one screen. On Ubuntu the first entry is the light picture and the second the dark one. */
-export type Picture = { kind: 'file'; file: string } | { kind: 'colour' } | { kind: 'unknown' };
+export type Picture = { kind: 'file'; file: string; macFit?: z.infer<typeof macFitSchema> | undefined } | { kind: 'colour' } | { kind: 'unknown' };
 
 export type Wallpaper = {
   pictures: Picture[];

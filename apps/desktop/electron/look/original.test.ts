@@ -33,6 +33,36 @@ describe('OriginalStore', () => {
     expect(open().summary).toBeNull();
   });
 
+  it('keeps Mac fit and fill after restart even when restoring the backup copy', async () => {
+    const { open, system, file } = setUp();
+    const macFit = { scaling: 0, clipping: false, fill: [0, 0.5, 1, 1] as [number, number, number, number] };
+    system.wallpaper = { ...picture(file), pictures: [{ kind: 'file', file, macFit }], screens: ['screen'] };
+    const store = open();
+    await store.record(system);
+    await store.applyWallpaper(system, '/drawn.png', false);
+    rmSync(file);
+    expect(await open().restore(system)).toBeNull();
+    expect(system.wallpaper.pictures[0]).toMatchObject({ kind: 'file', macFit });
+    expect(system.wallpaper.screens).toEqual(['screen']);
+  });
+
+  it('restores a returning monitor’s own settings even with the same original file', async () => {
+    const { open, system, file } = setUp();
+    const left = { kind: 'file', file, macFit: { scaling: 2, clipping: false } } as const;
+    const right = { kind: 'file', file, macFit: { scaling: 3, clipping: true } } as const;
+    system.wallpaper = { ...picture(file), pictures: [left, right], screens: ['left', 'right'] };
+    const store = open();
+    await store.record(system);
+    await store.applyWallpaper(system, '/drawn.png', false);
+    system.wallpaper = { ...picture('/drawn.png'), screens: ['right'] };
+    expect(await store.restore(system)).toMatch(/connect/);
+    expect(system.wallpaper.pictures).toEqual([right]);
+    system.wallpaper = { ...picture('/drawn.png'), screens: ['left'] };
+    expect(await open().resume(system)).toEqual({ note: null });
+    expect(system.wallpaper.pictures).toEqual([left]);
+    expect(open().summary).toBeNull();
+  });
+
   it('puts back only what was changed', async () => {
     const { open, system } = setUp();
     const store = open();

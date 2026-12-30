@@ -2,12 +2,11 @@
 
 Ideas from studying similar projects, most useful first. No code, artwork or wording was taken from them.
 
-1. Restore the macOS fit option and fill colour, not only the picture.
-2. Draw the wallpaper at each screen's own size.
-3. Show or hide all widgets from the tray.
-4. "Put it back and quit", and the same offer when uninstalling.
-5. Save and open a single look as a file.
-6. A rule for full-screen apps.
+1. Draw the wallpaper at each screen's own size.
+2. Show or hide all widgets from the tray.
+3. "Put it back and quit", and the same offer when uninstalling.
+4. Save and open a single look as a file.
+5. A rule for full-screen apps.
 
 ## Planned: a version for Macs with Intel
 
