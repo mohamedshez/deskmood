@@ -27,6 +27,7 @@ jobs:
     outputs:
       app: ${{ steps.versions.outputs.app }}
       commit: ${{ steps.versions.outputs.commit }}
+      mac_sha256: ${{ steps.versions.outputs.mac_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,6 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           APP: ${{ needs.prepare.outputs.app }}
+          MAC_SHA256: ${{ needs.prepare.outputs.mac_sha256 }}
         run: node tools/site-version.mjs verify
       - name: Check deployment settings
         env:
@@ -88,6 +90,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.WEBSITE_VERCEL_TOKEN }}
           NEXT_PUBLIC_APP_VERSION: ${{ needs.prepare.outputs.app }}
+          NEXT_PUBLIC_MAC_SHA256: ${{ needs.prepare.outputs.mac_sha256 }}
           NEXT_PUBLIC_COMMIT: ${{ needs.prepare.outputs.commit }}
         run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
       - run: npm run typecheck --workspace @deskmood/web
@@ -95,6 +98,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           APP: ${{ needs.prepare.outputs.app }}
+          MAC_SHA256: ${{ needs.prepare.outputs.mac_sha256 }}
         run: node tools/site-version.mjs verify
       - name: Upload the finished build
         env:

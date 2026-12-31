@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { verifyDeployment } from '../../../tools/site-version.mjs';
+import { macDigest, verifyDeployment } from '../../../tools/site-version.mjs';
 
 const workflow = readFileSync(new URL('../../../.github/workflows/site.yml', import.meta.url), 'utf8');
 
@@ -40,3 +40,14 @@ it.each([{ main: 'newer' }, { tag: undefined }, { tag: 'other' }, { latest: '0.1
   'blocks an upload when the approved state changes by %j',
   (change) => expect(() => verifyDeployment({ ...approved, ...change })).toThrow(/main|tag|app version/),
 );
+
+it('only embeds a valid digest for the uploaded Mac installer', () => {
+  const hash = 'b'.repeat(64);
+  const mac = { name: 'Deskmood-mac-apple-silicon.dmg', state: 'uploaded', digest: 'sha256:' + hash };
+  expect(macDigest({ assets: [mac] })).toBe(hash);
+  for (const change of [{ state: 'starter' }, { digest: 'sha256:abc' }, { name: 'wrong.dmg' }]) {
+    expect(macDigest({ assets: [{ ...mac, ...change }] })).toBe('');
+  }
+  expect(macDigest(null)).toBe('');
+  expect(workflow).toContain('NEXT_PUBLIC_MAC_SHA256: ${{ needs.prepare.outputs.mac_sha256 }}');
+});

@@ -50,7 +50,8 @@ export function DownloadChoice() {
           <DownloadButton id={id} main />
           <p className="text-small text-muted">
             {APP_VERSION ? `For ${SYSTEMS[id].name}` : <ReleasesLink />}
-            {APP_VERSION && id === 'mac-arm64' && <span className="block max-w-[42ch]">{SYSTEMS[id].installNote}</span>}
+            {APP_VERSION && id === 'mac-arm64' && <span className="block max-w-[42ch]">{SYSTEMS[id].installNote}{' '}
+              <a href="/download/#mac" className="link font-semibold">Mac installation help</a></span>}
           </p>
         </>
       ) : visitor?.system === 'phone' || visitor?.intel ? (

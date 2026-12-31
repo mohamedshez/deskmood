@@ -4,9 +4,13 @@ _Last updated 2026-12-30._
 
 ## Downloads
 
-Website 0.2.3 offered Mac 0.1.2 and Windows and Ubuntu 0.1.1 separately. Website 0.2.4 uses the complete 0.1.2 release once GitHub marks it Latest. All three installers come from [the same trial](https://github.com/mohamedshez/deskmood/actions/runs/52733565589) at 07de346. The Mac build has an ad hoc signature and no Apple notarization. macOS may block it.
+Website 0.2.3 offered Mac 0.1.2 and Windows and Ubuntu 0.1.1 separately. Website 0.2.4 now offers the complete 0.1.2 release marked Latest on GitHub. All three installers come from [the same trial](https://github.com/mohamedshez/deskmood/actions/runs/52733565589) at 07de346. The Mac build has an ad hoc signature and no Apple notarization. macOS may block it.
 
-## Draft per-monitor drawing
+## Mac download help
+
+Awaiting review. The browser checks the selected disk image locally against the release digest supplied at build time. An absent digest leaves the manual instructions available. Both builds, type checks, lint, audits and 703 tests passed. A headless browser accepted the published 0.1.2 image and rejected an altered file at narrow and desktop widths without uploading either. Actual Gatekeeper prompts still need a clean Mac test before deployment.
+
+## Per-monitor drawing on main
 
 Unreleased. macOS and Windows report pixel sizes alongside display IDs. Matching resolutions share one drawing. GNOME uses a clipped span across the virtual desktop and falls back to one image for mirrored or oversized layouts. Photos are left alone. Local builds, type checks, lint, both audits, layouts and 699 tests passed. Browser checks rendered seven sizes and compared both tiles against standalone images for eight looks. Physical multi-monitor application remains untested.
 
